@@ -3,7 +3,6 @@ package catchrelease.campaign.fish.jobs.camp;
 import catchrelease.campaign.fish.jobs.FishJob;
 import catchrelease.campaign.fish.intel.FishIntelNotifications;
 import catchrelease.campaign.fish.jobs.DemandScore;
-import catchrelease.campaign.fish.jobs.QuestDuration;
 import catchrelease.campaign.fish.jobs.QuestRewards;
 import catchrelease.campaign.fish.jobs.QuestPond;
 import catchrelease.campaign.fish.shop.FishRequirement;
@@ -74,15 +73,9 @@ public abstract class CampedSpotJob extends FishJob implements FleetEventListene
         setReceiptAsk();
 
         // Add the camp's value to the receipt ask when scoring rewards.
-        // Allow time for both the confrontation and the catch.
         float score = size.value / QuestRewards.CREDITS_PER_POINT + DemandScore.of(asks);
         addRewards(QuestRewards.roll(rewardRequest(asks)
                 .score(score).random(genRandom)).rewards);
-
-        float ly = Misc.getDistanceLY(createdAt.getLocationInHyperspace(),
-                system.getLocation());
-        days = QuestDuration.daysForTravelLY(
-                ly, QuestDuration.WORKING_DAYS * 2f, asks);
 
         setUpSpine();
 
@@ -329,11 +322,7 @@ public abstract class CampedSpotJob extends FishJob implements FleetEventListene
                 Misc.getHighlightColor(), reward);
         FishRequirement.highlight(terms, getAsks(), null, reward);
 
-        // the same helper as the list row's clock, so the two surfaces say it the same way
-        if (days > 0f) {
-            addDays(info, "left before they give the spot up for good.", getDaysLeft(),
-                    getBulletColorForMode(ListInfoMode.IN_DESC), pad);
-        } else info.addPara("No deadline.", pad);
+        info.addPara("No deadline.", pad);
     }
 
     @Override

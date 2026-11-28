@@ -849,7 +849,9 @@ Call $catchrelease_jobRef updateData
 FireBest catchreleaseJobRemind
 FireAll JobSpecificOptions",,,
 catchrelease_ring_paid,catchreleaseJobPaid,"$missionId == catchrelease_ring
-$catchreleasePaid score:100",CatchReleaseCMD highlightJobText $catchreleaseLeft $catchreleaseRight $catchreleaseLeft,"The divider lifts.
+$catchreleasePaid score:100",CatchReleaseCMD highlightJobText $catchreleaseLeft $catchreleaseRight $catchreleaseLeft,"Two regulars carry your pair to the fight tank and lower one into each side of the divider. The Commissioner checks the tags against the board and nods to the barkeeper.
+
+The divider lifts.
 
 The room goes quiet for an instant, long enough to hear water strike the glass. Then both shift crews start shouting.
 
@@ -2259,7 +2261,8 @@ CatchReleaseCMD leaveEncounter","$PersonRank $personName studies you. ""All righ
 The claim file stays open when the link closes.",,
 ,,,,,,
 # tutorial wreck,,,,,,
-catchrelease_wreckOpen,OpenInteractionDialog,$catchrelease_tutorialWreck score:1000,ShowDefaultVisual,"Your sensors officer finds an old auxiliary in the debris. Most of its useful fittings have been stripped, but a large servicing frame remains clamped to the dorsal deck.
+catchrelease_wreckOpen,OpenInteractionDialog,$catchrelease_tutorialWreck score:1000,"ShowDefaultVisual
+SetOptionColor catchrelease_wreckTake highlight","Your sensors officer finds an old auxiliary in the debris. Most of its useful fittings have been stripped, but a large servicing frame remains clamped to the dorsal deck.
 
 The frame has its own maneuvering thrusters and a dead transponder. Its docking points could take something nearly the size of a fighter.
 
@@ -2274,7 +2277,7 @@ Your ops chief sends an image of the external frame.
 ""LYNE markings. Looks like rig-servicing equipment. Some of these codes aren't in our registry.""
 
 Someone has scratched maintenance intervals into the casing by hand. The most recent entry is worn almost smooth.",catchrelease_wreckLook2:Continue,
-catchrelease_wreckLook2,DialogOptionSelected,$option == catchrelease_wreckLook2,,"The crew can recover the assembly intact, although the cargo chief has some complaints about the clamps.
+catchrelease_wreckLook2,DialogOptionSelected,$option == catchrelease_wreckLook2,SetOptionColor catchrelease_wreckTake highlight,"The crew can recover the assembly intact, although the cargo chief has some complaints about the clamps.
 
 The dead transponder still holds its last service handshake. The source is listed as Fisherman.","catchrelease_wreckTake:Recover the assembly
 catchrelease_wreckExplore:Explore the derelict
@@ -2348,9 +2351,7 @@ OpenComms",,,
 catchrelease_fisherComms0,OpenCommLink,"$entity.catchrelease_fisherman score:1000
 CatchReleaseCMD tokens
 $catchreleaseDrift == 0","$menuState = catchreleaseFisher 0
-FireAll CatchReleaseFisherOptions","The Fisherman answers from a worktable. He puts down a dismantled control unit and wipes his hands before taking the call.
-
-""Evening, Captain. What can I do for you?""",,
+FireAll CatchReleaseFisherOptions","""Evening, Captain."" The Fisherman wipes his hands on a rag. ""What can I do for you?""",,
 catchrelease_fisherComms1,OpenCommLink,"$entity.catchrelease_fisherman score:1010
 CatchReleaseCMD tokens
 $catchreleaseDrift == 1","$menuState = catchreleaseFisher 0
@@ -2374,7 +2375,7 @@ CatchReleaseCMD tokens
 $catchreleaseStage == 0","CatchReleaseCMD point
 $menuState = catchreleaseFisher 0
 CatchReleaseCMD tokens
-FireAll CatchReleaseFisherOptions","An older man answers your hail. His beard is grey, and his working clothes have been patched at the elbows. He asks someone off-camera to take over, then settles himself in front of the pickup.
+FireAll CatchReleaseFisherOptions","An older man answers your hail. His beard is grey, and his working clothes have been patched at the elbows.
 
 ""Captain. Don't believe we've met. You here for the fishing?""",,
 catchrelease_fisherIntercept,OpenCommLink,"$entity.catchrelease_fisherman score:1100
@@ -2398,22 +2399,22 @@ $catchreleaseStage == 1
 !$catchreleaseCarrying
 !$global.catchrelease_castawayRescued
 !$catchreleaseRatingPlanetKnown
-!$catchreleaseTargetMet",,,0:catchrelease_fisherIntro:Ask about the fishing work,
+!$catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,0:catchrelease_fisherIntro:Ask about the fishing work,
 catchrelease_fisherOptIntroProperty,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage == 1
 $catchreleaseCarrying
-!$catchreleaseTargetMet",,,"0:catchrelease_fisherIntro:""I recovered something with your name on it.""",
+!$catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,"0:catchrelease_fisherIntro:""I recovered something with your name on it.""",
 catchrelease_fisherOptIntroCastaway,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage == 1
 !$catchreleaseCarrying
 $global.catchrelease_castawayRescued
-!$catchreleaseTargetMet",,,"0:catchrelease_fisherIntro:""I got your crewman aboard.""",
+!$catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,"0:catchrelease_fisherIntro:""I got your crewman aboard.""",
 catchrelease_fisherOptIntroRating,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage == 1
 !$catchreleaseCarrying
 !$global.catchrelease_castawayRescued
 $catchreleaseRatingPlanetKnown
-!$catchreleaseTargetMet",,,"0:catchrelease_fisherIntro:""Someone on $ratingPlanetName sent me.""",
+!$catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,"0:catchrelease_fisherIntro:""Someone on $ratingPlanetName sent me.""",
 catchrelease_fisherOptIntroHandIn,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage < 6
 $catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,"0:catchrelease_fisherIntro:""I've brought the catch you asked for.""",
@@ -2649,9 +2650,7 @@ $catchreleaseWorkInstructions",100:catchrelease_fisherBack:Continue,
 catchrelease_fisherCommsT1,OpenCommLink,"$entity.catchrelease_fisherman score:1040
 CatchReleaseCMD tokens
 $catchreleaseChainT1Pitch","$menuState = catchreleaseFisher 0
-CatchReleaseCMD t1Pitched","The Fisherman is sorting through a crate of salvaged fittings when the link opens. He leaves it to a deckhand and comes to the pickup.
-
-""Captain. I've heard of somewhere worth fishing, if you've a minute for it.""","catchrelease_introGetFreeRumor:""Go on.""
+CatchReleaseCMD t1Pitched","""Captain."" The Fisherman sets down a salvaged fitting. ""I've heard of somewhere worth fishing, if you've a minute for it.""","catchrelease_introGetFreeRumor:""Go on.""
 catchrelease_t1Later:""Not now.""",
 catchrelease_fisherOptT1,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseChainT1Offer",SetOptionColor catchrelease_introGetFreeRumor highlight,,"35:catchrelease_introGetFreeRumor:""Heard of anywhere worth fishing?""",
@@ -2686,7 +2685,7 @@ CatchReleaseCMD t1Done","""Good. Take it back to the $catchreleaseChainT1System 
 catchrelease_fisherOptT1Lost,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseChainT1Active
 $catchreleaseChainT1Pulled
-!$catchreleaseChainT1HasCompass",,,"36:catchrelease_t1Lost:""I found your compass. I've lost it since.""",
+!$catchreleaseChainT1HasCompass",SetOptionColor catchrelease_t1Lost highlight,,"36:catchrelease_t1Lost:""I found your compass. I've lost it since.""",
 catchrelease_t1Lost,DialogOptionSelected,$option == catchrelease_t1Lost,,"""Lost it? Are you sure?""","catchrelease_t1LostSure:""I'm sure.""
 catchrelease_fisherBack:""I'll look again.""",
 catchrelease_t1LostSure,DialogOptionSelected,$option == catchrelease_t1LostSure,"CatchReleaseCMD t1LostCheck
@@ -2997,7 +2996,11 @@ catchrelease_ask_largestFollow,DialogOptionSelected,$option == catchrelease_ask_
 catchrelease_fisherOptAsk_longliner,CatchReleaseFisherQuestions,"CatchReleaseCMD longlinerEncountered
 !$global.catchrelease_fisherAsked_longliner
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_longliner:""I just had you turn into a fish.""",
-catchrelease_ask_longliner,DialogOptionSelected,$option == catchrelease_ask_longliner,$global.catchrelease_fisherAsked_longliner = true,"""You put the lamps on a fishing boat and hauled in a whale.""
+catchrelease_ask_longliner,DialogOptionSelected,$option == catchrelease_ask_longliner,$global.catchrelease_fisherAsked_longliner = true,"""You put the lamps on a fishing boat and a whale came up instead.""
+
+The Fisherman pats his coat pockets, then checks the nearest display. ""No catch yet, then. It won't stay where you found it. Have the harpoon ready when it turns up again.""",0:catchrelease_fisherAskBack:Something else,
+catchrelease_ask_longlinerCaught,DialogOptionSelected,"$option == catchrelease_ask_longliner
+CatchReleaseCMD longlinerCaught",$global.catchrelease_fisherAsked_longliner = true,"""You put the lamps on a fishing boat and hauled in a whale.""
 
 The Fisherman pats his coat pockets, then checks the nearest display. ""You've got your catch. I'd leave it at that.""",0:catchrelease_fisherAskBack:Something else,
 catchrelease_fisherOptAsk_tackle,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
@@ -3006,8 +3009,8 @@ CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_tackle:""What are rig modul
 catchrelease_ask_tackle,DialogOptionSelected,$option == catchrelease_ask_tackle,$global.catchrelease_fisherAsked_tackle = true,"""Each rig takes one module at a time. Buy one and you can fit it whenever you like; you won't have to pay again to swap it back in. You'll need its schematic before I can build it, though. People sometimes offer those for jobs.""",0:catchrelease_fisherAskBack:Something else,
 catchrelease_fisherOptAsk_upgrade,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 !$global.catchrelease_fisherAsked_upgrade
-CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_upgrade:""What is an upgrade?""",
-catchrelease_ask_upgrade,DialogOptionSelected,$option == catchrelease_ask_upgrade,$global.catchrelease_fisherAsked_upgrade = true,"""An upgrade improves the equipment permanently. You keep the benefit when you change modules. I can do the early tiers with what I have here; the last two each need a schematic.""",0:catchrelease_fisherAskBack:Something else,
+CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_upgrade:""How are upgrades different from equipment?""",
+catchrelease_ask_upgrade,DialogOptionSelected,$option == catchrelease_ask_upgrade,$global.catchrelease_fisherAsked_upgrade = true,"""An upgrade improves the rig itself, and it's permanent. Equipment is a module you fit to the rig. Swap modules as often as you like; the upgrade stays. I can do the early tiers with what I have here. The last two each need a schematic.""",0:catchrelease_fisherAskBack:Something else,
 catchrelease_fisherOptAsk_outfitterPayment,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 !$global.catchrelease_fisherAsked_outfitterPayment
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_outfitterPayment:""Why does the outfitter take fish for payment?""",
@@ -3046,7 +3049,7 @@ $global.catchrelease_fisherAsked_tackle
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_tackle gray,,"50:catchrelease_ask_tackle:""What are rig modules?""",
 catchrelease_fisherAsked_upgrade,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 $global.catchrelease_fisherAsked_upgrade
-CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_upgrade gray,,"50:catchrelease_ask_upgrade:""What is an upgrade?""",
+CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_upgrade gray,,"50:catchrelease_ask_upgrade:""How are upgrades different from equipment?""",
 catchrelease_fisherAsked_outfitterPayment,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 $global.catchrelease_fisherAsked_outfitterPayment
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_outfitterPayment gray,,"50:catchrelease_ask_outfitterPayment:""Why does the outfitter take fish for payment?""",
@@ -3064,29 +3067,38 @@ catchrelease_ratingBarAdd,AddBarEvents,"$global.catchrelease_marketsSeen >= 2
 $global.catchrelease_intro_stage < 1
 CatchReleaseCMD tokens
 $catchreleaseFishWelcome","AddBarEvent catchrelease_ratingBar ""Approach the spacer in faded deck coveralls"" ""A spacer in faded deck coveralls has been working on the same drink for most of the evening. There is no ship patch on the shoulder, though the boots and knuckles both suggest recent employment."" highlight",,,
-catchrelease_ratingBarTalk,DialogOptionSelected,$option == catchrelease_ratingBar,"$global.catchrelease_metRating = true
+catchrelease_ratingBarTalk,DialogOptionSelected,$option == catchrelease_ratingBar,FireAll CatchReleaseRatingQuestions,"The spacer looks you over as you sit down, from your collar to your boots. ""Captain. You wouldn't be short a pair of hands for fishing, would you?""
+
+""I can pack a hold, run a crane and keep my fingers out of the machinery. Most of them, anyway.""",,
+catchrelease_ratingQuestionWhere,CatchReleaseRatingQuestions,"$catchrelease_ratingAskedFishing
+!$catchrelease_ratingAskedWhere",,,"0:catchrelease_ratingBarWhere:""Where do I find him?""",
+catchrelease_ratingQuestionFishing,CatchReleaseRatingQuestions,!$catchrelease_ratingAskedFishing,,,"0:catchrelease_ratingBarFishing:""Fishing. In space.""",
+catchrelease_ratingQuestionBack,CatchReleaseRatingQuestions,,"SetShortcut catchrelease_ratingBarBack ""ESCAPE""",,100:catchrelease_ratingBarBack:Go back to the bar,
+catchrelease_ratingBarFishing,DialogOptionSelected,$option == catchrelease_ratingBarFishing,"$global.catchrelease_metRating = true
 CatchReleaseCMD rememberRatingPlanet
 CatchReleaseCMD point
 CatchReleaseCMD showIntroIntel
-FireAll CatchReleaseRatingQuestions","""Looking for work, Captain? Try the fishing boats. I used to work their loading decks. Hard on the knees, but I ate better than I ever did hauling freight.""
-
-The old spacer shifts a chair out of the way. ""Ask for the Fisherman. Out past the settled traffic, usually. You'll see the rigs before you see the boats.""",,
-catchrelease_ratingQuestionWhere,CatchReleaseRatingQuestions,!$catchrelease_ratingAskedWhere,,,"0:catchrelease_ratingBarWhere:""Where do I find the trawler?""",
-catchrelease_ratingQuestionFishing,CatchReleaseRatingQuestions,!$catchrelease_ratingAskedFishing,,,"20:catchrelease_ratingBarFishing:""Fishing. In space.""",
-catchrelease_ratingQuestionBack,CatchReleaseRatingQuestions,,"SetShortcut catchrelease_ratingBarBack ""ESCAPE""",,100:catchrelease_ratingBarBack:Go back to the bar,
-catchrelease_ratingBarFishing,DialogOptionSelected,$option == catchrelease_ratingBarFishing,"$catchrelease_ratingAskedFishing = true 0
+$catchrelease_ratingAskedFishing = true 0
 FireAll CatchReleaseRatingQuestions","""Well, I wasn't shovelling it into an ore hopper. Catch came aboard, we packed it, somebody paid for it. Fishing.""
 
-The spacer takes a drink. ""You ought to try it. Beats watching a cargo timer.""",,
+The spacer puts the drink down. ""You've never worked it, then. You don't want me. You want the Fisherman.""
+
+The name comes out quieter than the rest, and the spacer knocks twice on the bar after saying it. ""Six years on his loading decks. Never once saw him hurry. Never heard him raise his voice, either. Never had to.""
+
+""I dropped a crate in front of him my first week. He just looked at me. Worst day of my life.""
+
+""Go and see him. Mind your manners when you do.""",,
 catchrelease_ratingBarWhere,DialogOptionSelected,$option == catchrelease_ratingBarWhere,"CatchReleaseCMD point
 $catchrelease_ratingAskedWhere = true 0
 FireAll CatchReleaseRatingQuestions","""Out past the settled orbits. Look for the trawlers and hail one. Ask for the Fisherman. Tell him you spoke to me.""
 
-The spacer gives you a nav reference. ""If he says I still owe him a wrench, he's got two of mine.""",,
+The spacer gives you a nav reference. ""If he says I still owe him a wrench, he's got two of mine.""
+
+The spacer knocks on the bar again. ""Don't tell him I said that.""",,
 catchrelease_ratingBarBack,DialogOptionSelected,$option == catchrelease_ratingBarBack,BarCMD returnFromEvent false,,,
 catchrelease_ratingLegendaryAdd,AddBarEvents,"CatchReleaseCMD hasRatingReport
 CatchReleaseCMD tokens
-$catchreleaseFishWelcome","AddBarEvent catchrelease_ratingLegendary ""Ask the spacer about the story"" ""A spacer in faded deck coveralls is telling a story to several off-duty crew. One listener has heard it before and keeps trying to supply the ending. \""That's a different captain,\"" the spacer says. \""Let me finish.\"""" highlight",,,
+$catchreleaseFishWelcome","AddBarEvent catchrelease_ratingLegendary ""Ask the spacer about the story"" ""A spacer in faded deck coveralls is telling a story to several off-duty crew. One listener has heard it before and keeps trying to supply the ending. \""That's a different captain,\"" the spacer says. \""Let me finish.\""""",,,
 catchrelease_ratingLegendaryTalk,DialogOptionSelected,$option == catchrelease_ratingLegendary,"HideMapMarker
 CatchReleaseCMD hearRatingReport
 $global.catchrelease_metRating = true
@@ -3597,7 +3609,7 @@ CatchReleaseCMD giveOutfitter
 CatchReleaseCMD tokens
 AddTextSmall ""Basic outfitter unlocked"" highlight","""There. See what I meant?"" The Fisherman has your catch brought up beside him. ""Nothing wrong with your rig. This is what you get working thinner fabric. Keep the retrieval records; a buyer may want to know where it came from.""
 
-He sends your fleet access to the outfitter. ""You ought to have a look at the rest of the gear, now you've used the basic equipment.""","0:catchrelease_introShopLook:""What's an outfitter?""
+He has your fleet entered on the outfitter's books. ""You ought to have a look at the rest of the gear, now you've used the basic equipment.""","0:catchrelease_introShopLook:""What's an outfitter?""
 10:catchrelease_introShopLater2:""Got it.""
 100:catchrelease_introShopLater:""I'll look later.""",
 catchrelease_introDeepResume,DialogOptionSelected,"$option == catchrelease_fisherIntro score:66
@@ -3605,7 +3617,7 @@ CatchReleaseCMD tokens
 $catchreleaseStage == 3
 $catchreleaseDeepHandoff","$option = catchrelease_introDeepGear 0
 FireBest DialogOptionSelected",,,
-catchrelease_introShopLook,DialogOptionSelected,$option == catchrelease_introShopLook,FireAll ShopIntroQuestions,"""Our workshop. We can build modules for your rig and improve the equipment you've already got. You'll find the prices listed. Have a look through it; ask if something isn't clear.""",,
+catchrelease_introShopLook,DialogOptionSelected,$option == catchrelease_introShopLook,FireAll ShopIntroQuestions,"""Our workshop. We can build modules for your rig and improve the equipment you've already got. You'll find the prices listed. Have a look through it whenever you hail me; ask if something isn't clear.""",,
 catchrelease_introAskTackleOption,ShopIntroQuestions,!$catchrelease_introAskedTackle,,,"0:catchrelease_introAskTackle:""What are rig modules?""",
 catchrelease_introAskUpgradeOption,ShopIntroQuestions,!$catchrelease_introAskedUpgrade,,,"0:catchrelease_introAskUpgrade:""What is an upgrade?""",
 catchrelease_introAskWhereOption,ShopIntroQuestions,!$catchrelease_introAskedWhere,,,"0:catchrelease_introAskWhere:""Where can I find schematics?""",
@@ -4042,11 +4054,11 @@ Weapons come up across the formation.",,
 catchrelease_campPirate_contactGreeting,catchreleaseJobGreeting,$missionId == catchrelease_campPirate score:100,,"""Captain. Have you done something about the pirates? They've sent me another demand. I'm not paying it.""",,
 catchrelease_campPirate_blurbBar,catchrelease_campPirate_blurbBar,,,A fisher is moving repair charges between columns on an account sheet. One recurring payment is larger than the rest combined.,,
 catchrelease_campPirate_optionBar,catchrelease_campPirate_optionBar,,,,catchrelease_campPirate_ask:Ask the fisher about the account sheet,
-catchrelease_campPirate_ask,DialogOptionSelected,$option == catchrelease_campPirate_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseDeadline $catchreleaseReward
+catchrelease_campPirate_ask,DialogOptionSelected,$option == catchrelease_campPirate_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseReward
 Call $catchrelease_jobRef showRewardDetails
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They called the first payment protection. I paid it. Then they wanted more because we were still fishing.""
+Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","The fisher slaps the account sheet down in front of you and keeps a thumb on the biggest line. ""They called the first payment protection. I paid it. Then they wanted more because we were still fishing.""
 
-The fisher shows you $catchreleaseCampMany at a rupture in $catchreleaseCampWhere.
+Under the sheet is a chart: $catchreleaseCampMany at a rupture in $catchreleaseCampWhere.
 
 ""They're charging me to work the spot that pays them. I can't keep doing it.""
 
@@ -4054,24 +4066,21 @@ The fisher shows you $catchreleaseCampMany at a rupture in $catchreleaseCampWher
 
 ""And bring me $catchreleaseAsk from that exact spot. It has to be caught after we make the deal, with the retrieval record intact.""
 
-""$catchreleaseDeadline I'll pay $catchreleaseReward when they're gone and you've brought the catch.""","catchrelease_jobAccept:Agree to clear the spot.
+""I'll pay $catchreleaseReward when they're gone and you've brought the catch.""","catchrelease_jobAccept:Agree to clear the spot.
 catchrelease_jobDecline:Decline.",
 catchrelease_campPirate_accepted,catchreleaseJobAccepted,$missionId == catchrelease_campPirate,,"The camp coordinates and pirate transponder codes are transferred.
 
 ""Whatever gets them off it. Just don't leave me owing them afterward.""",,
 catchrelease_campPirate_declined,catchreleaseJobDeclined,$missionId == catchrelease_campPirate,,The fisher closes the job entry and moves another maintenance payment into next month.,,
 catchrelease_campPirate_remindCamp,catchreleaseJobRemind,"$missionId == catchrelease_campPirate score:100
-!$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseDeadlineLeft
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They're still there. Still sending me invoices for my own fishing spot.""
-
-$catchreleaseDeadlineLeft",,
+!$catchreleaseCampCleared","Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They're still there. Still sending me invoices for my own fishing spot.""",,
 catchrelease_campPirate_remindFish,catchreleaseJobRemind,"$missionId == catchrelease_campPirate score:100
-$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk $catchreleaseDeadlineLeft
+$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They're gone. Good.""
 
 The fisher taps the rupture marker.
 
-""Now I need $catchreleaseAsk from that spot. Caught since you took the job, not some old cargo. $catchreleaseDeadlineLeft""",,
+""Now I need $catchreleaseAsk from that spot. Caught since you took the job, not some old cargo.""",,
 catchrelease_campPirate_paid,catchreleaseJobPaid,"$missionId == catchrelease_campPirate
 $catchreleasePaid",,"$HeOrShe checks the retrieval record, then deletes the protection payment from next month's accounts.
 
@@ -4081,7 +4090,7 @@ $catchreleasePaid",,"$HeOrShe checks the retrieval record, then deletes the prot
 catchrelease_campMerc_contactGreeting,catchreleaseJobGreeting,$missionId == catchrelease_campMerc score:100,,"""Captain, any progress? The claims office has asked for my original chart again. I've sent it four times.""",,
 catchrelease_campMerc_blurbBar,catchrelease_campMerc_blurbBar,,,A fisher has two survey charts open beside a rejected claim form. The disputed boundary occupies a different place on each chart.,,
 catchrelease_campMerc_optionBar,catchrelease_campMerc_optionBar,,,,catchrelease_campMerc_ask:Ask the fisher with the survey charts about the claim,
-catchrelease_campMerc_ask,DialogOptionSelected,$option == catchrelease_campMerc_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseDeadline $catchreleaseReward
+catchrelease_campMerc_ask,DialogOptionSelected,$option == catchrelease_campMerc_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseReward
 Call $catchrelease_jobRef showRewardDetails
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","The fisher overlays two survey charts. The same rupture sits on opposite sides of a lease boundary.
 
@@ -4093,7 +4102,7 @@ The traffic record shows $catchreleaseCampMany holding at the disputed site in $
 
 ""Get them off the rupture, then bring me $catchreleaseAsk from that exact spot. Any qualifying catch taken after we agree the job. I need the retrieval record for the claim.""
 
-""$catchreleaseDeadline The payment is $catchreleaseReward, once the site is clear and the catch is here.""","catchrelease_jobAccept:Agree to move them off.
+""The payment is $catchreleaseReward, once the site is clear and the catch is here.""","catchrelease_jobAccept:Agree to move them off.
 catchrelease_jobDecline:Decline.",
 catchrelease_campMerc_accepted,catchreleaseJobAccepted,$missionId == catchrelease_campMerc,,"""Try talking to them first. They're being paid to sit there; they may be willing to be paid to leave.""
 
@@ -4102,15 +4111,12 @@ The fisher sends both charts and the fleet code.
 ""I'd prefer to get this settled without more wreckage in the claim area.""",,
 catchrelease_campMerc_declined,catchreleaseJobDeclined,$missionId == catchrelease_campMerc,,$HeOrShe returns to the claim form and attaches the second survey chart again.,,
 catchrelease_campMerc_remindCamp,catchreleaseJobRemind,"$missionId == catchrelease_campMerc score:100
-!$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseDeadlineLeft
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""No change. The contractor won't move and the claims office won't decide. Have you had any luck with them?""
-
-$catchreleaseDeadlineLeft",,
+!$catchreleaseCampCleared","Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""No change. The contractor won't move and the claims office won't decide. Have you had any luck with them?""",,
 catchrelease_campMerc_remindFish,catchreleaseJobRemind,"$missionId == catchrelease_campMerc score:100
-$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk $catchreleaseDeadlineLeft
+$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""The exclusion notice is down. Now I need the retrieval record.""
 
-The fisher marks the rupture again. ""$catchreleaseAsk, from that exact spot since you took the job. $catchreleaseDeadlineLeft""",,
+The fisher marks the rupture again. ""$catchreleaseAsk, from that exact spot since you took the job.""",,
 catchrelease_campMerc_paid,catchreleaseJobPaid,"$missionId == catchrelease_campMerc
 $catchreleasePaid",,"$HeOrShe attaches the retrieval record to the claim. The disputed boundary disappears from $hisOrHer working chart.
 
@@ -4126,7 +4132,7 @@ catchrelease_campPath_blurbBar,catchrelease_campPath_blurbBar,,,A fisher sits wi
 catchrelease_campPath_blurbBarHegemony,catchrelease_campPath_blurbBar,$faction.id == hegemony score:10,,"A licensed fisher sits facing the door with a damaged power coupler beside the licence slate. Each time the door opens, the inspection of the coupler stops.",,
 catchrelease_campPath_blurbBarIndependent,catchrelease_campPath_blurbBar,$faction.id == independent score:10,,A fisher is turning a burnt drone-rack relay over in both hands. The seat chosen gives a clear view of the door.,,
 catchrelease_campPath_optionBar,catchrelease_campPath_optionBar,,,,catchrelease_campPath_ask:Ask the fisher about the damaged equipment,
-catchrelease_campPath_ask,DialogOptionSelected,$option == catchrelease_campPath_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseDeadline $catchreleaseReward
+catchrelease_campPath_ask,DialogOptionSelected,$option == catchrelease_campPath_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseReward
 Call $catchrelease_jobRef showRewardDetails
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""Pathers. They came to preach. Then they cut power to the drone rack.""
 
@@ -4140,22 +4146,17 @@ The transponder record shows $catchreleaseCampMany in $catchreleaseCampWhere.
 
 ""Bring me $catchreleaseAsk from the same rupture, too. It has to be a catch from after we agree the job. I want to know the spot can still be worked before I send anyone back.""
 
-""$catchreleaseDeadline I'll pay $catchreleaseReward when they're gone and you've brought it in.""","catchrelease_jobAccept:Agree to clear the spot.
+""I'll pay $catchreleaseReward when they're gone and you've brought it in.""","catchrelease_jobAccept:Agree to clear the spot.
 catchrelease_jobDecline:Decline.",
 catchrelease_campPath_accepted,catchreleaseJobAccepted,$missionId == catchrelease_campPath,,"The fisher checks the door before sending the camp coordinates and transponder record.
 
 ""How you move them is your business. Just get them away from the boats.""",,
 catchrelease_campPath_declined,catchreleaseJobDeclined,$missionId == catchrelease_campPath,,The fisher nods and deletes the transfer request. The damaged component goes back into a tool bag.,,
 catchrelease_campPath_remindCamp,catchreleaseJobRemind,"$missionId == catchrelease_campPath score:100
-!$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseDeadlineLeft
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""We've repaired the rack. Nobody will take a boat out while they're there.""
-
-$catchreleaseDeadlineLeft",,
+!$catchreleaseCampCleared","Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""We've repaired the rack. Nobody will take a boat out while they're there.""",,
 catchrelease_campPath_remindFish,catchreleaseJobRemind,"$missionId == catchrelease_campPath score:100
-$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk $catchreleaseDeadlineLeft
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""I've had word they left. Can you bring me $catchreleaseAsk from that rupture? Caught since you took the job. I'd like to see the retrieval record before the boats go out.""
-
-$catchreleaseDeadlineLeft",,
+$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk
+Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""I've had word they left. Can you bring me $catchreleaseAsk from that rupture? Caught since you took the job. I'd like to see the retrieval record before the boats go out.""",,
 catchrelease_campPath_paid,catchreleaseJobPaid,"$missionId == catchrelease_campPath
 $catchreleasePaid",,"The fisher checks the retrieval record and sends a launch order to the waiting boats.
 

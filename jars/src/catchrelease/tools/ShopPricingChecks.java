@@ -314,6 +314,21 @@ public final class ShopPricingChecks {
         f.cargo.put(FishItems.toItem(first), 2);
         require(FishCurrency.spend(req) && f.cargo.isEmpty(), "automatic currency uses the same matching rule");
 
+        FishCatch cheap = first.getValue() <= second.getValue() ? first : second;
+        FishCatch dear = cheap == first ? second : first;
+        FishRequirement batch = new FishRequirement();
+        batch.sameSpecies = true;
+        batch.count = 14;
+        List<FishCatch> hold = new ArrayList<>();
+        for (int i = 0; i < 13; i++) hold.add(cheap);
+        for (int i = 0; i < 14; i++) hold.add(dear);
+        f.cargo.put(FishItems.toBundle(hold), 1);
+        FishHandoffPicker.Selection large = FishHandoffPicker.autoSelect(List.of(batch), null);
+        require(large != null && large.getContents().size() == 14
+                        && large.getContents().stream().allMatch(fish -> fish.speciesId.equals(dear.speciesId)),
+                "a large matching batch skips a species that cannot fill it");
+        f.cargo.clear();
+
         FishSpec legendary = FishSpecLoader.getAllFishSpecs().stream()
                 .filter(spec -> spec.rarity == FishRarity.LEGENDARY).findFirst().orElseThrow();
         FishCatch trophy = new FishCatch(legendary.id, legendary.lengthMax, legendary.weightMax, 0f);

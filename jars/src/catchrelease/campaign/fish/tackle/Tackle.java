@@ -53,7 +53,8 @@ public enum Tackle {
         }
     },
     BAITED_RESONATOR("Baited Resonator", Fit.DRONE,
-            "Makes rarer species more likely to appear while fitted to the ROD.") {
+            "Makes rarer species more likely to appear in ruptures and under the Breach Lights."
+                    + " Fitted to the ROD, it also helps harpoon catches.") {
         {
             rarityBias = 1.6f;
         }
@@ -89,8 +90,8 @@ public enum Tackle {
         }
     },
     FATHOM_HEAD("Fathom Head", Fit.HARPOON,
-            "Lets the harpoon strike surfaced patterns while they are diving and buried patterns"
-                    + " revealed only as dents by the Breach Lights.") {
+            "Lets the harpoon hit patterns while they dive, and buried patterns the Breach Lights"
+                    + " show only as dents, without waiting for them to surface. Epics still need a lit beam.") {
         {
             deepStrike = true;
         }

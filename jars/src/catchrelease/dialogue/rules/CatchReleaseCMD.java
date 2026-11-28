@@ -364,6 +364,8 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
                 return FishermanBycatch.isExplained();
             case "longlinerEncountered":
                 return LegendaryChases.wasEncountered(LonglinerShield.SPECIES);
+            case "longlinerCaught":
+                return LegendaryChases.isCaught(LonglinerShield.SPECIES);
 
             case "lampStop":
                 return openLampStop(dialog);

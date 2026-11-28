@@ -332,13 +332,14 @@ public class FishingDroneSwarmScript implements EveryFrameScript {
 
     protected void checkChasers() {
         Vector2f center = getSearchCenter();
+        Set<SectorEntityToken> reached = new HashSet<>();
 
         for (SectorEntityToken drone : new ArrayList<>(drones)) {
             FishingDroneEntityPlugin plugin = getPlugin(drone);
             if (plugin == null || !plugin.isChasing()) continue;
 
             SectorEntityToken mote = plugin.getChaseTarget();
-            if (mote == null) continue;
+            if (mote == null || reached.contains(mote)) continue;
 
             if (!isReachable(mote)) {
                 plugin.returnToOrbit();
@@ -352,9 +353,33 @@ public class FishingDroneSwarmScript implements EveryFrameScript {
             }
 
             if (Misc.getDistance(drone.getLocation(), mote.getLocation()) <= RodConstants.DRONE_CATCH_DISTANCE) {
+                reached.add(mote);
                 onMoteReached(drone, mote);
+                continue;
+            }
+
+            // a chased fish that swims into an idle drone is caught there, not left to the chaser
+            SectorEntityToken idle = getIdleDroneAt(mote);
+            if (idle == null) continue;
+
+            reached.add(mote);
+            plugin.returnToOrbit();
+            getPlugin(idle).chase(mote);
+            onMoteReached(idle, mote);
+        }
+    }
+
+    protected SectorEntityToken getIdleDroneAt(SectorEntityToken mote) {
+        for (SectorEntityToken drone : drones) {
+            FishingDroneEntityPlugin plugin = getPlugin(drone);
+            if (plugin == null || !plugin.isAvailable()) continue;
+
+            if (Misc.getDistance(drone.getLocation(), mote.getLocation()) <= RodConstants.DRONE_CATCH_DISTANCE) {
+                return drone;
             }
         }
+
+        return null;
     }
 
     protected void onMoteReached(final SectorEntityToken drone, final SectorEntityToken mote) {

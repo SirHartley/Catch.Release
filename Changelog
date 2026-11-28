@@ -22,6 +22,7 @@ Fixed - Closed ruptures no longer keep their ripples in memory and the save
 Fixed - The aquarium no longer slows every frame looking for the colony screen
 Fixed - Fish motes no longer pile up in systems you have left (legendaries stay)
 Fixed - Treasure no longer contains system weapons like the Minelayer
+Fixed - Clicking a fish, drone or harpoon no longer reads "defaultName not set"
 
 Fisherman
 Added - Treasure rumour: after the tutorial, find the Fisherman's lost chest
@@ -46,12 +47,17 @@ Added - An early legendary report ends the earlier jobs and pays their rewards
 Added - "Hunting the legendary fish" intel lists the legendaries you know
 Added - Survival: the Fisherman replaces fishing ships you lost, at the market price
 Adjusted - Tidied Fisherman tutorial lines and the old captain's farewell
+Adjusted - The bar spacer asks to crew for you before sending you to the Fisherman
+Adjusted - Fisherman calls no longer describe what he did before answering
+Adjusted - "What is an upgrade?" now reads "How are upgrades different from equipment?"
+Adjusted - The tutorial makes clear the outfitter is the Fisherman's workshop
 Adjusted - New look for the Fisherman's lamps: soft warm beams with a pale purple heart, shadowed by planets
 Adjusted - Range data: picture tiles and a card for the selected chart
 Adjusted - Range data: a click selects a chart, the Buy button buys it
 Adjusted - Range data: closes with the game's Return button
 Adjusted - Survival: the tutorial wreck can no longer be recovered
 Fixed - Asking about the ROD now explains it instead of repeating a scene
+Fixed - Asking about The Imposter no longer says you caught it when it got away
 
 Fishing ships
 Added - Stigmata-class Harpoon Tug: fast, heavy destroyer, 180° omni shield, fighter bay
@@ -121,6 +127,7 @@ Adjusted - Equipment modules can no longer be paid for with common fish alone
 Adjusted - The Retrieval Head, Fanned Array and Lifting Rig are no longer sold
 Note - They come with the fishing ships now, copies you own are kept
 Adjusted - Neutrino Lens spikes also need the Breach Lights on
+Adjusted - Baited Resonator and Fathom Head descriptions say where they work
 Removed - Breach Coupler (withdrawn for now, a fitted one does nothing)
 
 Harpoon and ROD
@@ -129,6 +136,7 @@ Note - Needs Industrial Evolution 4.2.a or newer
 Adjusted - Harpoon and ROD aiming is blocked while an IE missile is aimed
 Note - Needs Industrial Evolution 4.2.a or newer
 Adjusted - Contract hunters are sized to your fleet as a hard fight, bribes follow their size
+Adjusted - An idle LYNE drone catches a chased fish that swims into it
 Fixed - Aiming the Harpoon or ROD from its button no longer leaves save data
 Fixed - Held Harpoon and ROD hotkeys fire on release, even if the bar changed
 Removed - Harpoon and ROD aiming debug lines in starsector.log
@@ -136,12 +144,16 @@ Removed - Harpoon and ROD aiming debug lines in starsector.log
 Fishing jobs
 Adjusted - Accepted job markers are steady gold (offers still pulse)
 Adjusted - Fight Night: fee option reads "Take the rewards." and lists them
+Adjusted - Fight Night: the pair goes into the tank before the divider lifts
 Adjusted - Survival: job pay grows with distance from the core, as vanilla bounties do (up to +65%)
 Adjusted - Survival: blueprint job rewards are valued at their market price
 Adjusted - Camped spots are sized to your fleet as a normal fight, bribes follow their size
+Adjusted - Camped spot jobs no longer have a deadline
+Adjusted - Pirates on the Rupture: the fisher's anger shows before the pitch
 Fixed - Fleets with a quest or marked important no longer take fishing jobs too
 Fixed - Attacking a mercenary camp now costs reputation with the independents
 Fixed - Talking a camp off its spot now gives the bonus XP for avoiding a fight
+Fixed - Large fish hand-ins and payments no longer freeze the game
 
 Treasure
 Added - With Industrial Evolution, treasure can hold a pet in a cryochamber
@@ -184,6 +196,7 @@ Text and UI
 Adjusted - Clearer fishing settings and AddFish help
 Adjusted - Fisherman sale screen: "Pack into crates" moved to the Sell row
 Note - Catch.Release now requires PatchLib
+Adjusted - Options that start or hand in a quest step are yellow, the spacer's story is not
 Fixed - Chart requests now describe the marked specimen's mote as gold, not cyan
 
 Development
