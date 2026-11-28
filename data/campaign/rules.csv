@@ -4056,9 +4056,9 @@ catchrelease_campPirate_blurbBar,catchrelease_campPirate_blurbBar,,,A fisher is 
 catchrelease_campPirate_optionBar,catchrelease_campPirate_optionBar,,,,catchrelease_campPirate_ask:Ask the fisher about the account sheet,
 catchrelease_campPirate_ask,DialogOptionSelected,$option == catchrelease_campPirate_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseReward
 Call $catchrelease_jobRef showRewardDetails
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They called the first payment protection. I paid it. Then they wanted more because we were still fishing.""
+Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","The fisher slaps the account sheet down in front of you and keeps a thumb on the biggest line. ""They called the first payment protection. I paid it. Then they wanted more because we were still fishing.""
 
-The fisher shows you $catchreleaseCampMany at a rupture in $catchreleaseCampWhere.
+Under the sheet is a chart: $catchreleaseCampMany at a rupture in $catchreleaseCampWhere.
 
 ""They're charging me to work the spot that pays them. I can't keep doing it.""
 
