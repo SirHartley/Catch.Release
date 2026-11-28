@@ -57,7 +57,7 @@ public final class LightCone {
 
     public static final float DRAWN_LENGTH_MULT = 1.1f;
     public static final float PLANET_RADIUS_MULT = 0.9f;
-    public static final float DUST_CELL = 50f;
+    public static final float DUST_CELL = 55f;
     public static final float DUST_WANDER = 14f;
     public static final float DUST_BIG_SHARE = 0.07f;
     public static final float DUST_MAX_ALPHA = 0.6f;
@@ -172,7 +172,7 @@ public final class LightCone {
                 }
                 if (light < DUST_MIN_LIGHT) continue;
 
-                float twinkle = 0.6f + 0.4f * (float) Math.sin(phase + time * (0.5f + 2f * unit(hash, 6)));
+                float twinkle = 0.7f + 0.3f * (float) Math.sin(phase + time * (0.5f + 2f * unit(hash, 6)));
                 float a = Math.min(DUST_MAX_ALPHA, light * style.dustGain * (0.4f + 0.8f * unit(hash, 2)) * twinkle);
 
                 if (unit(hash, 7) < DUST_BIG_SHARE && big < MAX_BIG_DUST) {

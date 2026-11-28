@@ -42,7 +42,7 @@ public class FishermanLampRenderer implements LunaCampaignRenderingPlugin {
         LIGHT.nearSoftShare = 0.01f;
         LIGHT.shadow = 0.95f;
         LIGHT.sourceRadius = 50f;
-        LIGHT.dustGain = 4f;
+        LIGHT.dustGain = 3.2f;
         LIGHT.dustColor = FishermanConstants.LIGHT_COLOR;
     }
 
