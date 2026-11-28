@@ -2998,7 +2998,11 @@ catchrelease_ask_largestFollow,DialogOptionSelected,$option == catchrelease_ask_
 catchrelease_fisherOptAsk_longliner,CatchReleaseFisherQuestions,"CatchReleaseCMD longlinerEncountered
 !$global.catchrelease_fisherAsked_longliner
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_longliner:""I just had you turn into a fish.""",
-catchrelease_ask_longliner,DialogOptionSelected,$option == catchrelease_ask_longliner,$global.catchrelease_fisherAsked_longliner = true,"""You put the lamps on a fishing boat and hauled in a whale.""
+catchrelease_ask_longliner,DialogOptionSelected,$option == catchrelease_ask_longliner,$global.catchrelease_fisherAsked_longliner = true,"""You put the lamps on a fishing boat and a whale came up instead.""
+
+The Fisherman pats his coat pockets, then checks the nearest display. ""No catch yet, then. It won't stay where you found it. Have the harpoon ready when it turns up again.""",0:catchrelease_fisherAskBack:Something else,
+catchrelease_ask_longlinerCaught,DialogOptionSelected,"$option == catchrelease_ask_longliner
+CatchReleaseCMD longlinerCaught",$global.catchrelease_fisherAsked_longliner = true,"""You put the lamps on a fishing boat and hauled in a whale.""
 
 The Fisherman pats his coat pockets, then checks the nearest display. ""You've got your catch. I'd leave it at that.""",0:catchrelease_fisherAskBack:Something else,
 catchrelease_fisherOptAsk_tackle,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4

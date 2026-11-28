@@ -239,7 +239,7 @@ Display names and internal IDs are separate. `LonglinerDecoy` and Longliner-name
 
 Both description displays pass the text to `addPara` verbatim. Spoken quotation marks belong in the `desc` value, escaped as doubled quotes in the CSV.
 
-The Imposter's active `longliner` fish row and nine matching rules supply its spawn, Fisherman questions, rumor intel and bar reports. It retains the boat disguise and has no range-data entry.
+The Imposter's active `longliner` fish row and ten matching rules supply its spawn, Fisherman questions, rumor intel and bar reports. Its Fisherman answer has a caught row (`CatchReleaseCMD longlinerCaught`) and an escaped one. It retains the boat disguise and has no range-data entry.
 
 `RatingBarEvent` and rating-named rule IDs, commands and memory keys still identify the tutorial crew referrals. Player-facing job descriptions do not rename these bindings or saved keys.
 
