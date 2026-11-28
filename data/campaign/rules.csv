@@ -2259,7 +2259,8 @@ CatchReleaseCMD leaveEncounter","$PersonRank $personName studies you. ""All righ
 The claim file stays open when the link closes.",,
 ,,,,,,
 # tutorial wreck,,,,,,
-catchrelease_wreckOpen,OpenInteractionDialog,$catchrelease_tutorialWreck score:1000,ShowDefaultVisual,"Your sensors officer finds an old auxiliary in the debris. Most of its useful fittings have been stripped, but a large servicing frame remains clamped to the dorsal deck.
+catchrelease_wreckOpen,OpenInteractionDialog,$catchrelease_tutorialWreck score:1000,"ShowDefaultVisual
+SetOptionColor catchrelease_wreckTake highlight","Your sensors officer finds an old auxiliary in the debris. Most of its useful fittings have been stripped, but a large servicing frame remains clamped to the dorsal deck.
 
 The frame has its own maneuvering thrusters and a dead transponder. Its docking points could take something nearly the size of a fighter.
 
@@ -2274,7 +2275,7 @@ Your ops chief sends an image of the external frame.
 ""LYNE markings. Looks like rig-servicing equipment. Some of these codes aren't in our registry.""
 
 Someone has scratched maintenance intervals into the casing by hand. The most recent entry is worn almost smooth.",catchrelease_wreckLook2:Continue,
-catchrelease_wreckLook2,DialogOptionSelected,$option == catchrelease_wreckLook2,,"The crew can recover the assembly intact, although the cargo chief has some complaints about the clamps.
+catchrelease_wreckLook2,DialogOptionSelected,$option == catchrelease_wreckLook2,SetOptionColor catchrelease_wreckTake highlight,"The crew can recover the assembly intact, although the cargo chief has some complaints about the clamps.
 
 The dead transponder still holds its last service handshake. The source is listed as Fisherman.","catchrelease_wreckTake:Recover the assembly
 catchrelease_wreckExplore:Explore the derelict
@@ -2398,22 +2399,22 @@ $catchreleaseStage == 1
 !$catchreleaseCarrying
 !$global.catchrelease_castawayRescued
 !$catchreleaseRatingPlanetKnown
-!$catchreleaseTargetMet",,,0:catchrelease_fisherIntro:Ask about the fishing work,
+!$catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,0:catchrelease_fisherIntro:Ask about the fishing work,
 catchrelease_fisherOptIntroProperty,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage == 1
 $catchreleaseCarrying
-!$catchreleaseTargetMet",,,"0:catchrelease_fisherIntro:""I recovered something with your name on it.""",
+!$catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,"0:catchrelease_fisherIntro:""I recovered something with your name on it.""",
 catchrelease_fisherOptIntroCastaway,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage == 1
 !$catchreleaseCarrying
 $global.catchrelease_castawayRescued
-!$catchreleaseTargetMet",,,"0:catchrelease_fisherIntro:""I got your crewman aboard.""",
+!$catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,"0:catchrelease_fisherIntro:""I got your crewman aboard.""",
 catchrelease_fisherOptIntroRating,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage == 1
 !$catchreleaseCarrying
 !$global.catchrelease_castawayRescued
 $catchreleaseRatingPlanetKnown
-!$catchreleaseTargetMet",,,"0:catchrelease_fisherIntro:""Someone on $ratingPlanetName sent me.""",
+!$catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,"0:catchrelease_fisherIntro:""Someone on $ratingPlanetName sent me.""",
 catchrelease_fisherOptIntroHandIn,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage < 6
 $catchreleaseTargetMet",SetOptionColor catchrelease_fisherIntro highlight,,"0:catchrelease_fisherIntro:""I've brought the catch you asked for.""",
@@ -2686,7 +2687,7 @@ CatchReleaseCMD t1Done","""Good. Take it back to the $catchreleaseChainT1System 
 catchrelease_fisherOptT1Lost,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseChainT1Active
 $catchreleaseChainT1Pulled
-!$catchreleaseChainT1HasCompass",,,"36:catchrelease_t1Lost:""I found your compass. I've lost it since.""",
+!$catchreleaseChainT1HasCompass",SetOptionColor catchrelease_t1Lost highlight,,"36:catchrelease_t1Lost:""I found your compass. I've lost it since.""",
 catchrelease_t1Lost,DialogOptionSelected,$option == catchrelease_t1Lost,,"""Lost it? Are you sure?""","catchrelease_t1LostSure:""I'm sure.""
 catchrelease_fisherBack:""I'll look again.""",
 catchrelease_t1LostSure,DialogOptionSelected,$option == catchrelease_t1LostSure,"CatchReleaseCMD t1LostCheck
@@ -3086,7 +3087,7 @@ The spacer gives you a nav reference. ""If he says I still owe him a wrench, he'
 catchrelease_ratingBarBack,DialogOptionSelected,$option == catchrelease_ratingBarBack,BarCMD returnFromEvent false,,,
 catchrelease_ratingLegendaryAdd,AddBarEvents,"CatchReleaseCMD hasRatingReport
 CatchReleaseCMD tokens
-$catchreleaseFishWelcome","AddBarEvent catchrelease_ratingLegendary ""Ask the spacer about the story"" ""A spacer in faded deck coveralls is telling a story to several off-duty crew. One listener has heard it before and keeps trying to supply the ending. \""That's a different captain,\"" the spacer says. \""Let me finish.\"""" highlight",,,
+$catchreleaseFishWelcome","AddBarEvent catchrelease_ratingLegendary ""Ask the spacer about the story"" ""A spacer in faded deck coveralls is telling a story to several off-duty crew. One listener has heard it before and keeps trying to supply the ending. \""That's a different captain,\"" the spacer says. \""Let me finish.\""""",,,
 catchrelease_ratingLegendaryTalk,DialogOptionSelected,$option == catchrelease_ratingLegendary,"HideMapMarker
 CatchReleaseCMD hearRatingReport
 $global.catchrelease_metRating = true
