@@ -143,6 +143,7 @@ Removed - Harpoon and ROD aiming debug lines in starsector.log
 Fishing jobs
 Adjusted - Accepted job markers are steady gold (offers still pulse)
 Adjusted - Fight Night: fee option reads "Take the rewards." and lists them
+Adjusted - Fight Night: the pair goes into the tank before the divider lifts
 Adjusted - Survival: job pay grows with distance from the core, as vanilla bounties do (up to +65%)
 Adjusted - Survival: blueprint job rewards are valued at their market price
 Adjusted - Camped spots are sized to your fleet as a normal fight, bribes follow their size

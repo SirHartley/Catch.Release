@@ -849,7 +849,9 @@ Call $catchrelease_jobRef updateData
 FireBest catchreleaseJobRemind
 FireAll JobSpecificOptions",,,
 catchrelease_ring_paid,catchreleaseJobPaid,"$missionId == catchrelease_ring
-$catchreleasePaid score:100",CatchReleaseCMD highlightJobText $catchreleaseLeft $catchreleaseRight $catchreleaseLeft,"The divider lifts.
+$catchreleasePaid score:100",CatchReleaseCMD highlightJobText $catchreleaseLeft $catchreleaseRight $catchreleaseLeft,"Two regulars carry your pair to the fight tank and lower one into each side of the divider. The Commissioner checks the tags against the board and nods to the barkeeper.
+
+The divider lifts.
 
 The room goes quiet for an instant, long enough to hear water strike the glass. Then both shift crews start shouting.
 
