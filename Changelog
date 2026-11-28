@@ -130,6 +130,7 @@ Note - Needs Industrial Evolution 4.2.a or newer
 Adjusted - Harpoon and ROD aiming is blocked while an IE missile is aimed
 Note - Needs Industrial Evolution 4.2.a or newer
 Adjusted - Contract hunters are sized to your fleet as a hard fight, bribes follow their size
+Adjusted - An idle LYNE drone catches a chased fish that swims into it
 Fixed - Aiming the Harpoon or ROD from its button no longer leaves save data
 Fixed - Held Harpoon and ROD hotkeys fire on release, even if the bar changed
 Removed - Harpoon and ROD aiming debug lines in starsector.log
