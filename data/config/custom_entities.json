@@ -7,7 +7,7 @@
 		"renderCircleIndicator":false,
 		"interactable":false,
 		"layers":[ABOVE],
-		"tags":["catchrelease_mote"],
+		"tags":["catchrelease_mote", "non_clickable"],
 		"pluginClass":"catchrelease.campaign.fish.entities.FishEntityPlugin"
 	},
 
@@ -19,7 +19,7 @@
 		"renderCircleIndicator":false,
 		"interactable":false,
 		"layers":[ABOVE],
-		"tags":["catchrelease_haunt"],
+		"tags":["catchrelease_haunt", "non_clickable"],
 		"pluginClass":"catchrelease.campaign.fish.entities.HauntMineEntityPlugin"
 	},
 
@@ -31,7 +31,7 @@
 		"renderCircleIndicator":false,
 		"interactable":false,
 		"layers":[ABOVE],
-		"tags":["catchrelease_RodMote"],
+		"tags":["catchrelease_RodMote", "non_clickable"],
 		"pluginClass":"catchrelease.abilities.rod.entities.RodMoteEntityPlugin"
 	},
 
@@ -43,7 +43,7 @@
 		"renderCircleIndicator":false,
 		"interactable":false,
 		"layers":[ABOVE],
-		"tags":["catchrelease_Harpoon"],
+		"tags":["catchrelease_Harpoon", "non_clickable"],
 		"pluginClass":"catchrelease.abilities.harpoon.entities.HarpoonEntityPlugin"
 	},
 
@@ -55,7 +55,7 @@
 		"renderCircleIndicator":false,
 		"interactable":false,
 		"layers":[ABOVE],
-		"tags":["catchrelease_buried_mote"],
+		"tags":["catchrelease_buried_mote", "non_clickable"],
 		"pluginClass":"catchrelease.campaign.fish.entities.BuriedMoteEntityPlugin"
 	},
 
@@ -105,7 +105,7 @@
 		"renderCircleIndicator":false,
 		"interactable":false,
 		"layers":[ABOVE],
-		"tags":["catchrelease_FishingDrone"],
+		"tags":["catchrelease_FishingDrone", "non_clickable"],
 		"pluginClass":"catchrelease.abilities.rod.entities.FishingDroneEntityPlugin"
 	}
 }
