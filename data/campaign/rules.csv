@@ -3010,7 +3010,7 @@ catchrelease_ask_tackle,DialogOptionSelected,$option == catchrelease_ask_tackle,
 catchrelease_fisherOptAsk_upgrade,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 !$global.catchrelease_fisherAsked_upgrade
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_upgrade:""How are upgrades different from equipment?""",
-catchrelease_ask_upgrade,DialogOptionSelected,$option == catchrelease_ask_upgrade,$global.catchrelease_fisherAsked_upgrade = true,"""An upgrade improves the rig itself, and it's permanent. Equipment is a module you fit to the rig. Swap modules as often as you like; the upgrade stays. I can do the early tiers with what I have here. The last two each need a schematic.""",0:catchrelease_fisherAskBack:Something else,
+catchrelease_ask_upgrade,DialogOptionSelected,$option == catchrelease_ask_upgrade,$global.catchrelease_fisherAsked_upgrade = true,"""An upgrade permanently improves your rig. Equipment is a module you fit to the rig to change how it works. Swap modules as often as you like; the upgrade will stay. I can do the early tiers with what I have here. The last two each need a schematic.""",0:catchrelease_fisherAskBack:Something else,
 catchrelease_fisherOptAsk_outfitterPayment,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 !$global.catchrelease_fisherAsked_outfitterPayment
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_outfitterPayment:""Why does the outfitter take fish for payment?""",
@@ -3083,9 +3083,7 @@ FireAll CatchReleaseRatingQuestions","""Well, I wasn't shovelling it into an ore
 
 The spacer puts the drink down. ""You've never worked it, then. You don't want me. You want the Fisherman.""
 
-The name comes out quieter than the rest, and the spacer knocks twice on the bar after saying it. ""Six years on his loading decks. Never once saw him hurry. Never heard him raise his voice, either. Never had to.""
-
-""I dropped a crate in front of him my first week. He just looked at me. Worst day of my life.""
+The name comes out quieter than the rest, and the spacer knocks twice on the bar after saying it.
 
 ""Go and see him. Mind your manners when you do.""",,
 catchrelease_ratingBarWhere,DialogOptionSelected,$option == catchrelease_ratingBarWhere,"CatchReleaseCMD point
