@@ -3007,8 +3007,8 @@ CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_tackle:""What are rig modul
 catchrelease_ask_tackle,DialogOptionSelected,$option == catchrelease_ask_tackle,$global.catchrelease_fisherAsked_tackle = true,"""Each rig takes one module at a time. Buy one and you can fit it whenever you like; you won't have to pay again to swap it back in. You'll need its schematic before I can build it, though. People sometimes offer those for jobs.""",0:catchrelease_fisherAskBack:Something else,
 catchrelease_fisherOptAsk_upgrade,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 !$global.catchrelease_fisherAsked_upgrade
-CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_upgrade:""What is an upgrade?""",
-catchrelease_ask_upgrade,DialogOptionSelected,$option == catchrelease_ask_upgrade,$global.catchrelease_fisherAsked_upgrade = true,"""An upgrade improves the equipment permanently. You keep the benefit when you change modules. I can do the early tiers with what I have here; the last two each need a schematic.""",0:catchrelease_fisherAskBack:Something else,
+CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_upgrade:""How are upgrades different from equipment?""",
+catchrelease_ask_upgrade,DialogOptionSelected,$option == catchrelease_ask_upgrade,$global.catchrelease_fisherAsked_upgrade = true,"""An upgrade improves the rig itself, and it's permanent. Equipment is a module you fit to the rig. Swap modules as often as you like; the upgrade stays. I can do the early tiers with what I have here. The last two each need a schematic.""",0:catchrelease_fisherAskBack:Something else,
 catchrelease_fisherOptAsk_outfitterPayment,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 !$global.catchrelease_fisherAsked_outfitterPayment
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_outfitterPayment:""Why does the outfitter take fish for payment?""",
@@ -3047,7 +3047,7 @@ $global.catchrelease_fisherAsked_tackle
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_tackle gray,,"50:catchrelease_ask_tackle:""What are rig modules?""",
 catchrelease_fisherAsked_upgrade,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 $global.catchrelease_fisherAsked_upgrade
-CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_upgrade gray,,"50:catchrelease_ask_upgrade:""What is an upgrade?""",
+CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_upgrade gray,,"50:catchrelease_ask_upgrade:""How are upgrades different from equipment?""",
 catchrelease_fisherAsked_outfitterPayment,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
 $global.catchrelease_fisherAsked_outfitterPayment
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_outfitterPayment gray,,"50:catchrelease_ask_outfitterPayment:""Why does the outfitter take fish for payment?""",
