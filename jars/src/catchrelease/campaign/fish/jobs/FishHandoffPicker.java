@@ -16,6 +16,7 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -322,13 +323,8 @@ public final class FishHandoffPicker {
             for (int i = 0; i < Math.max(0, asks.get(ask).count); i++) slots[at++] = ask;
         }
 
-        int[] assignment = new int[required];
-        boolean[] used = new boolean[candidates.size()];
-        int[] assignedPerAsk = new int[asks.size()];
-        String[] speciesPerAsk = new String[asks.size()];
-
-        if (!assign(0, slots, assignment, used, assignedPerAsk, speciesPerAsk,
-                candidates, asks, true)) return null;
+        int[] assignment = assign(slots, candidates, asks, true);
+        if (assignment == null) return null;
 
         List<SpecialItemData> items = new ArrayList<>();
         List<FishCatch> contents = new ArrayList<>();
@@ -359,13 +355,8 @@ public final class FishHandoffPicker {
             for (int i = 0; i < Math.max(0, asks.get(ask).count); i++) slots[at++] = ask;
         }
 
-        int[] assignment = new int[required];
-        boolean[] used = new boolean[candidates.size()];
-        int[] assignedPerAsk = new int[asks.size()];
-        String[] speciesPerAsk = new String[asks.size()];
-
-        if (!assign(0, slots, assignment, used, assignedPerAsk, speciesPerAsk,
-                candidates, asks, false)) return null;
+        int[] assignment = assign(slots, candidates, asks, false);
+        if (assignment == null) return null;
 
         List<SpecialItemData> items = new ArrayList<>();
         List<FishCatch> contents = new ArrayList<>();
@@ -385,40 +376,116 @@ public final class FishHandoffPicker {
         return new Selection(items, contents, best, false);
     }
 
-    protected static boolean assign(int slot, int[] slots, int[] assignment, boolean[] used,
-                                    int[] assignedPerAsk, String[] speciesPerAsk,
-                                    List<Candidate> candidates, List<FishRequirement> asks,
-                                    boolean automatic) {
-        if (slot >= slots.length) return true;
+    protected static int[] assign(int[] slots, List<Candidate> candidates,
+                                  List<FishRequirement> asks, boolean automatic) {
+        List<List<Integer>> allowed = new ArrayList<>();
+        List<List<String>> speciesChoices = new ArrayList<>();
 
-        int askIndex = slots[slot];
-        FishRequirement ask = asks.get(askIndex);
+        for (FishRequirement ask : asks) {
+            List<Integer> matching = new ArrayList<>();
+            Map<String, Integer> perSpecies = new LinkedHashMap<>();
 
-        for (int i = 0; i < candidates.size(); i++) {
-            if (used[i]) continue;
+            for (int i = 0; i < candidates.size(); i++) {
+                FishCatch fish = candidates.get(i).fish;
+                if (automatic ? !FishCurrency.isAutoPayable(ask, fish) : !ask.matches(fish)) continue;
 
-            FishCatch fish = candidates.get(i).fish;
-            if (automatic ? !FishCurrency.isAutoPayable(ask, fish) : !ask.matches(fish)) continue;
-
-            String chosenSpecies = speciesPerAsk[askIndex];
-            if (ask.sameSpecies && ask.speciesId == null && chosenSpecies != null
-                    && !chosenSpecies.equals(fish.speciesId)) continue;
-
-            boolean firstForAsk = assignedPerAsk[askIndex] == 0;
-            if (firstForAsk && ask.sameSpecies && ask.speciesId == null) {
-                speciesPerAsk[askIndex] = fish.speciesId;
+                matching.add(i);
+                perSpecies.merge(fish.speciesId, 1, Integer::sum);
             }
 
-            used[i] = true;
+            if (matching.size() < Math.max(0, ask.count)) return null;
+            allowed.add(matching);
+
+            if (!ask.sameSpecies || ask.speciesId != null) {
+                speciesChoices.add(null);
+                continue;
+            }
+
+            // candidates are worst first, so species keep the order of their cheapest specimen
+            List<String> species = new ArrayList<>();
+            for (Map.Entry<String, Integer> entry : perSpecies.entrySet()) {
+                if (entry.getValue() >= ask.count) species.add(entry.getKey());
+            }
+            if (species.isEmpty() && ask.count > 0) return null;
+            speciesChoices.add(species);
+        }
+
+        return assignWithSpecies(0, new String[asks.size()], slots, candidates, allowed, speciesChoices);
+    }
+
+    protected static int[] assignWithSpecies(int ask, String[] chosen, int[] slots,
+                                             List<Candidate> candidates, List<List<Integer>> allowed,
+                                             List<List<String>> speciesChoices) {
+        if (ask >= speciesChoices.size()) return matchSlots(chosen, slots, candidates, allowed);
+
+        List<String> choices = speciesChoices.get(ask);
+        if (choices == null || choices.isEmpty()) {
+            return assignWithSpecies(ask + 1, chosen, slots, candidates, allowed, speciesChoices);
+        }
+
+        for (String species : choices) {
+            chosen[ask] = species;
+            int[] assignment = assignWithSpecies(ask + 1, chosen, slots, candidates, allowed, speciesChoices);
+            if (assignment != null) return assignment;
+        }
+
+        chosen[ask] = null;
+        return null;
+    }
+
+    protected static int[] matchSlots(String[] chosen, int[] slots, List<Candidate> candidates,
+                                      List<List<Integer>> allowed) {
+        List<List<Integer>> perAsk = new ArrayList<>();
+        for (int ask = 0; ask < allowed.size(); ask++) {
+            if (chosen[ask] == null) {
+                perAsk.add(allowed.get(ask));
+                continue;
+            }
+
+            List<Integer> sameSpecies = new ArrayList<>();
+            for (int i : allowed.get(ask)) {
+                if (chosen[ask].equals(candidates.get(i).fish.speciesId)) sameSpecies.add(i);
+            }
+            perAsk.add(sameSpecies);
+        }
+
+        int[] owner = new int[candidates.size()];
+        Arrays.fill(owner, -1);
+        int[] assignment = new int[slots.length];
+
+        for (int slot = 0; slot < slots.length; slot++) {
+            if (takeFree(slot, slots, perAsk, owner, assignment)) continue;
+            if (!augment(slot, slots, perAsk, owner, assignment, new boolean[candidates.size()])) return null;
+        }
+
+        return assignment;
+    }
+
+    // the cheapest free fish first, so a request that needs no reshuffling stays worst first
+    protected static boolean takeFree(int slot, int[] slots, List<List<Integer>> perAsk,
+                                      int[] owner, int[] assignment) {
+        for (int i : perAsk.get(slots[slot])) {
+            if (owner[i] != -1) continue;
+
+            owner[i] = slot;
             assignment[slot] = i;
-            assignedPerAsk[askIndex]++;
+            return true;
+        }
 
-            if (assign(slot + 1, slots, assignment, used, assignedPerAsk, speciesPerAsk,
-                    candidates, asks, automatic)) return true;
+        return false;
+    }
 
-            assignedPerAsk[askIndex]--;
-            used[i] = false;
-            if (firstForAsk) speciesPerAsk[askIndex] = null;
+    protected static boolean augment(int slot, int[] slots, List<List<Integer>> perAsk,
+                                     int[] owner, int[] assignment, boolean[] visited) {
+        for (int i : perAsk.get(slots[slot])) {
+            if (visited[i]) continue;
+            visited[i] = true;
+
+            if (owner[i] == -1 || augment(owner[i], slots, perAsk, owner, assignment, visited)) {
+                owner[i] = slot;
+                assignment[slot] = i;
+                return true;
+            }
         }
 
         return false;
