@@ -2349,9 +2349,7 @@ OpenComms",,,
 catchrelease_fisherComms0,OpenCommLink,"$entity.catchrelease_fisherman score:1000
 CatchReleaseCMD tokens
 $catchreleaseDrift == 0","$menuState = catchreleaseFisher 0
-FireAll CatchReleaseFisherOptions","The Fisherman answers from a worktable. He puts down a dismantled control unit and wipes his hands before taking the call.
-
-""Evening, Captain. What can I do for you?""",,
+FireAll CatchReleaseFisherOptions","""Evening, Captain."" The Fisherman wipes his hands on a rag. ""What can I do for you?""",,
 catchrelease_fisherComms1,OpenCommLink,"$entity.catchrelease_fisherman score:1010
 CatchReleaseCMD tokens
 $catchreleaseDrift == 1","$menuState = catchreleaseFisher 0
@@ -2375,7 +2373,7 @@ CatchReleaseCMD tokens
 $catchreleaseStage == 0","CatchReleaseCMD point
 $menuState = catchreleaseFisher 0
 CatchReleaseCMD tokens
-FireAll CatchReleaseFisherOptions","An older man answers your hail. His beard is grey, and his working clothes have been patched at the elbows. He asks someone off-camera to take over, then settles himself in front of the pickup.
+FireAll CatchReleaseFisherOptions","An older man answers your hail. His beard is grey, and his working clothes have been patched at the elbows.
 
 ""Captain. Don't believe we've met. You here for the fishing?""",,
 catchrelease_fisherIntercept,OpenCommLink,"$entity.catchrelease_fisherman score:1100
@@ -2650,9 +2648,7 @@ $catchreleaseWorkInstructions",100:catchrelease_fisherBack:Continue,
 catchrelease_fisherCommsT1,OpenCommLink,"$entity.catchrelease_fisherman score:1040
 CatchReleaseCMD tokens
 $catchreleaseChainT1Pitch","$menuState = catchreleaseFisher 0
-CatchReleaseCMD t1Pitched","The Fisherman is sorting through a crate of salvaged fittings when the link opens. He leaves it to a deckhand and comes to the pickup.
-
-""Captain. I've heard of somewhere worth fishing, if you've a minute for it.""","catchrelease_introGetFreeRumor:""Go on.""
+CatchReleaseCMD t1Pitched","""Captain."" The Fisherman sets down a salvaged fitting. ""I've heard of somewhere worth fishing, if you've a minute for it.""","catchrelease_introGetFreeRumor:""Go on.""
 catchrelease_t1Later:""Not now.""",
 catchrelease_fisherOptT1,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseChainT1Offer",SetOptionColor catchrelease_introGetFreeRumor highlight,,"35:catchrelease_introGetFreeRumor:""Heard of anywhere worth fishing?""",
