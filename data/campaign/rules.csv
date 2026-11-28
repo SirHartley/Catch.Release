@@ -3069,25 +3069,34 @@ catchrelease_ratingBarAdd,AddBarEvents,"$global.catchrelease_marketsSeen >= 2
 $global.catchrelease_intro_stage < 1
 CatchReleaseCMD tokens
 $catchreleaseFishWelcome","AddBarEvent catchrelease_ratingBar ""Approach the spacer in faded deck coveralls"" ""A spacer in faded deck coveralls has been working on the same drink for most of the evening. There is no ship patch on the shoulder, though the boots and knuckles both suggest recent employment."" highlight",,,
-catchrelease_ratingBarTalk,DialogOptionSelected,$option == catchrelease_ratingBar,"$global.catchrelease_metRating = true
+catchrelease_ratingBarTalk,DialogOptionSelected,$option == catchrelease_ratingBar,FireAll CatchReleaseRatingQuestions,"The spacer looks you over as you sit down, from your collar to your boots. ""Captain. You wouldn't be short a pair of hands for fishing, would you?""
+
+""I can pack a hold, run a crane and keep my fingers out of the machinery. Most of them, anyway.""",,
+catchrelease_ratingQuestionWhere,CatchReleaseRatingQuestions,"$catchrelease_ratingAskedFishing
+!$catchrelease_ratingAskedWhere",,,"0:catchrelease_ratingBarWhere:""Where do I find him?""",
+catchrelease_ratingQuestionFishing,CatchReleaseRatingQuestions,!$catchrelease_ratingAskedFishing,,,"0:catchrelease_ratingBarFishing:""Fishing. In space.""",
+catchrelease_ratingQuestionBack,CatchReleaseRatingQuestions,,"SetShortcut catchrelease_ratingBarBack ""ESCAPE""",,100:catchrelease_ratingBarBack:Go back to the bar,
+catchrelease_ratingBarFishing,DialogOptionSelected,$option == catchrelease_ratingBarFishing,"$global.catchrelease_metRating = true
 CatchReleaseCMD rememberRatingPlanet
 CatchReleaseCMD point
 CatchReleaseCMD showIntroIntel
-FireAll CatchReleaseRatingQuestions","""Looking for work, Captain? Try the fishing boats. I used to work their loading decks. Hard on the knees, but I ate better than I ever did hauling freight.""
-
-The old spacer shifts a chair out of the way. ""Ask for the Fisherman. Out past the settled traffic, usually. You'll see the rigs before you see the boats.""",,
-catchrelease_ratingQuestionWhere,CatchReleaseRatingQuestions,!$catchrelease_ratingAskedWhere,,,"0:catchrelease_ratingBarWhere:""Where do I find the trawler?""",
-catchrelease_ratingQuestionFishing,CatchReleaseRatingQuestions,!$catchrelease_ratingAskedFishing,,,"20:catchrelease_ratingBarFishing:""Fishing. In space.""",
-catchrelease_ratingQuestionBack,CatchReleaseRatingQuestions,,"SetShortcut catchrelease_ratingBarBack ""ESCAPE""",,100:catchrelease_ratingBarBack:Go back to the bar,
-catchrelease_ratingBarFishing,DialogOptionSelected,$option == catchrelease_ratingBarFishing,"$catchrelease_ratingAskedFishing = true 0
+$catchrelease_ratingAskedFishing = true 0
 FireAll CatchReleaseRatingQuestions","""Well, I wasn't shovelling it into an ore hopper. Catch came aboard, we packed it, somebody paid for it. Fishing.""
 
-The spacer takes a drink. ""You ought to try it. Beats watching a cargo timer.""",,
+The spacer puts the drink down. ""You've never worked it, then. You don't want me. You want the Fisherman.""
+
+The name comes out quieter than the rest, and the spacer knocks twice on the bar after saying it. ""Six years on his loading decks. Never once saw him hurry. Never heard him raise his voice, either. Never had to.""
+
+""I dropped a crate in front of him my first week. He just looked at me. Worst day of my life.""
+
+""Go and see him. Mind your manners when you do.""",,
 catchrelease_ratingBarWhere,DialogOptionSelected,$option == catchrelease_ratingBarWhere,"CatchReleaseCMD point
 $catchrelease_ratingAskedWhere = true 0
 FireAll CatchReleaseRatingQuestions","""Out past the settled orbits. Look for the trawlers and hail one. Ask for the Fisherman. Tell him you spoke to me.""
 
-The spacer gives you a nav reference. ""If he says I still owe him a wrench, he's got two of mine.""",,
+The spacer gives you a nav reference. ""If he says I still owe him a wrench, he's got two of mine.""
+
+The spacer knocks on the bar again. ""Don't tell him I said that.""",,
 catchrelease_ratingBarBack,DialogOptionSelected,$option == catchrelease_ratingBarBack,BarCMD returnFromEvent false,,,
 catchrelease_ratingLegendaryAdd,AddBarEvents,"CatchReleaseCMD hasRatingReport
 CatchReleaseCMD tokens
