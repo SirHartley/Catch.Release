@@ -3609,7 +3609,7 @@ CatchReleaseCMD giveOutfitter
 CatchReleaseCMD tokens
 AddTextSmall ""Basic outfitter unlocked"" highlight","""There. See what I meant?"" The Fisherman has your catch brought up beside him. ""Nothing wrong with your rig. This is what you get working thinner fabric. Keep the retrieval records; a buyer may want to know where it came from.""
 
-He sends your fleet access to the outfitter. ""You ought to have a look at the rest of the gear, now you've used the basic equipment.""","0:catchrelease_introShopLook:""What's an outfitter?""
+He has your fleet entered on the outfitter's books. ""You ought to have a look at the rest of the gear, now you've used the basic equipment.""","0:catchrelease_introShopLook:""What's an outfitter?""
 10:catchrelease_introShopLater2:""Got it.""
 100:catchrelease_introShopLater:""I'll look later.""",
 catchrelease_introDeepResume,DialogOptionSelected,"$option == catchrelease_fisherIntro score:66
@@ -3617,7 +3617,7 @@ CatchReleaseCMD tokens
 $catchreleaseStage == 3
 $catchreleaseDeepHandoff","$option = catchrelease_introDeepGear 0
 FireBest DialogOptionSelected",,,
-catchrelease_introShopLook,DialogOptionSelected,$option == catchrelease_introShopLook,FireAll ShopIntroQuestions,"""Our workshop. We can build modules for your rig and improve the equipment you've already got. You'll find the prices listed. Have a look through it; ask if something isn't clear.""",,
+catchrelease_introShopLook,DialogOptionSelected,$option == catchrelease_introShopLook,FireAll ShopIntroQuestions,"""Our workshop. We can build modules for your rig and improve the equipment you've already got. You'll find the prices listed. Have a look through it whenever you hail me; ask if something isn't clear.""",,
 catchrelease_introAskTackleOption,ShopIntroQuestions,!$catchrelease_introAskedTackle,,,"0:catchrelease_introAskTackle:""What are rig modules?""",
 catchrelease_introAskUpgradeOption,ShopIntroQuestions,!$catchrelease_introAskedUpgrade,,,"0:catchrelease_introAskUpgrade:""What is an upgrade?""",
 catchrelease_introAskWhereOption,ShopIntroQuestions,!$catchrelease_introAskedWhere,,,"0:catchrelease_introAskWhere:""Where can I find schematics?""",
