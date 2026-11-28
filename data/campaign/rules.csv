@@ -4054,7 +4054,7 @@ Weapons come up across the formation.",,
 catchrelease_campPirate_contactGreeting,catchreleaseJobGreeting,$missionId == catchrelease_campPirate score:100,,"""Captain. Have you done something about the pirates? They've sent me another demand. I'm not paying it.""",,
 catchrelease_campPirate_blurbBar,catchrelease_campPirate_blurbBar,,,A fisher is moving repair charges between columns on an account sheet. One recurring payment is larger than the rest combined.,,
 catchrelease_campPirate_optionBar,catchrelease_campPirate_optionBar,,,,catchrelease_campPirate_ask:Ask the fisher about the account sheet,
-catchrelease_campPirate_ask,DialogOptionSelected,$option == catchrelease_campPirate_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseDeadline $catchreleaseReward
+catchrelease_campPirate_ask,DialogOptionSelected,$option == catchrelease_campPirate_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseReward
 Call $catchrelease_jobRef showRewardDetails
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They called the first payment protection. I paid it. Then they wanted more because we were still fishing.""
 
@@ -4066,24 +4066,21 @@ The fisher shows you $catchreleaseCampMany at a rupture in $catchreleaseCampWher
 
 ""And bring me $catchreleaseAsk from that exact spot. It has to be caught after we make the deal, with the retrieval record intact.""
 
-""$catchreleaseDeadline I'll pay $catchreleaseReward when they're gone and you've brought the catch.""","catchrelease_jobAccept:Agree to clear the spot.
+""I'll pay $catchreleaseReward when they're gone and you've brought the catch.""","catchrelease_jobAccept:Agree to clear the spot.
 catchrelease_jobDecline:Decline.",
 catchrelease_campPirate_accepted,catchreleaseJobAccepted,$missionId == catchrelease_campPirate,,"The camp coordinates and pirate transponder codes are transferred.
 
 ""Whatever gets them off it. Just don't leave me owing them afterward.""",,
 catchrelease_campPirate_declined,catchreleaseJobDeclined,$missionId == catchrelease_campPirate,,The fisher closes the job entry and moves another maintenance payment into next month.,,
 catchrelease_campPirate_remindCamp,catchreleaseJobRemind,"$missionId == catchrelease_campPirate score:100
-!$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseDeadlineLeft
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They're still there. Still sending me invoices for my own fishing spot.""
-
-$catchreleaseDeadlineLeft",,
+!$catchreleaseCampCleared","Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They're still there. Still sending me invoices for my own fishing spot.""",,
 catchrelease_campPirate_remindFish,catchreleaseJobRemind,"$missionId == catchrelease_campPirate score:100
-$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk $catchreleaseDeadlineLeft
+$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""They're gone. Good.""
 
 The fisher taps the rupture marker.
 
-""Now I need $catchreleaseAsk from that spot. Caught since you took the job, not some old cargo. $catchreleaseDeadlineLeft""",,
+""Now I need $catchreleaseAsk from that spot. Caught since you took the job, not some old cargo.""",,
 catchrelease_campPirate_paid,catchreleaseJobPaid,"$missionId == catchrelease_campPirate
 $catchreleasePaid",,"$HeOrShe checks the retrieval record, then deletes the protection payment from next month's accounts.
 
@@ -4093,7 +4090,7 @@ $catchreleasePaid",,"$HeOrShe checks the retrieval record, then deletes the prot
 catchrelease_campMerc_contactGreeting,catchreleaseJobGreeting,$missionId == catchrelease_campMerc score:100,,"""Captain, any progress? The claims office has asked for my original chart again. I've sent it four times.""",,
 catchrelease_campMerc_blurbBar,catchrelease_campMerc_blurbBar,,,A fisher has two survey charts open beside a rejected claim form. The disputed boundary occupies a different place on each chart.,,
 catchrelease_campMerc_optionBar,catchrelease_campMerc_optionBar,,,,catchrelease_campMerc_ask:Ask the fisher with the survey charts about the claim,
-catchrelease_campMerc_ask,DialogOptionSelected,$option == catchrelease_campMerc_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseDeadline $catchreleaseReward
+catchrelease_campMerc_ask,DialogOptionSelected,$option == catchrelease_campMerc_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseReward
 Call $catchrelease_jobRef showRewardDetails
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","The fisher overlays two survey charts. The same rupture sits on opposite sides of a lease boundary.
 
@@ -4105,7 +4102,7 @@ The traffic record shows $catchreleaseCampMany holding at the disputed site in $
 
 ""Get them off the rupture, then bring me $catchreleaseAsk from that exact spot. Any qualifying catch taken after we agree the job. I need the retrieval record for the claim.""
 
-""$catchreleaseDeadline The payment is $catchreleaseReward, once the site is clear and the catch is here.""","catchrelease_jobAccept:Agree to move them off.
+""The payment is $catchreleaseReward, once the site is clear and the catch is here.""","catchrelease_jobAccept:Agree to move them off.
 catchrelease_jobDecline:Decline.",
 catchrelease_campMerc_accepted,catchreleaseJobAccepted,$missionId == catchrelease_campMerc,,"""Try talking to them first. They're being paid to sit there; they may be willing to be paid to leave.""
 
@@ -4114,15 +4111,12 @@ The fisher sends both charts and the fleet code.
 ""I'd prefer to get this settled without more wreckage in the claim area.""",,
 catchrelease_campMerc_declined,catchreleaseJobDeclined,$missionId == catchrelease_campMerc,,$HeOrShe returns to the claim form and attaches the second survey chart again.,,
 catchrelease_campMerc_remindCamp,catchreleaseJobRemind,"$missionId == catchrelease_campMerc score:100
-!$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseDeadlineLeft
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""No change. The contractor won't move and the claims office won't decide. Have you had any luck with them?""
-
-$catchreleaseDeadlineLeft",,
+!$catchreleaseCampCleared","Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""No change. The contractor won't move and the claims office won't decide. Have you had any luck with them?""",,
 catchrelease_campMerc_remindFish,catchreleaseJobRemind,"$missionId == catchrelease_campMerc score:100
-$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk $catchreleaseDeadlineLeft
+$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""The exclusion notice is down. Now I need the retrieval record.""
 
-The fisher marks the rupture again. ""$catchreleaseAsk, from that exact spot since you took the job. $catchreleaseDeadlineLeft""",,
+The fisher marks the rupture again. ""$catchreleaseAsk, from that exact spot since you took the job.""",,
 catchrelease_campMerc_paid,catchreleaseJobPaid,"$missionId == catchrelease_campMerc
 $catchreleasePaid",,"$HeOrShe attaches the retrieval record to the claim. The disputed boundary disappears from $hisOrHer working chart.
 
@@ -4138,7 +4132,7 @@ catchrelease_campPath_blurbBar,catchrelease_campPath_blurbBar,,,A fisher sits wi
 catchrelease_campPath_blurbBarHegemony,catchrelease_campPath_blurbBar,$faction.id == hegemony score:10,,"A licensed fisher sits facing the door with a damaged power coupler beside the licence slate. Each time the door opens, the inspection of the coupler stops.",,
 catchrelease_campPath_blurbBarIndependent,catchrelease_campPath_blurbBar,$faction.id == independent score:10,,A fisher is turning a burnt drone-rack relay over in both hands. The seat chosen gives a clear view of the door.,,
 catchrelease_campPath_optionBar,catchrelease_campPath_optionBar,,,,catchrelease_campPath_ask:Ask the fisher about the damaged equipment,
-catchrelease_campPath_ask,DialogOptionSelected,$option == catchrelease_campPath_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseDeadline $catchreleaseReward
+catchrelease_campPath_ask,DialogOptionSelected,$option == catchrelease_campPath_ask,"CatchReleaseCMD highlightJobText $catchreleaseCampMany $catchreleaseCampWhere $catchreleaseAsk $catchreleaseReward
 Call $catchrelease_jobRef showRewardDetails
 Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""Pathers. They came to preach. Then they cut power to the drone rack.""
 
@@ -4152,22 +4146,17 @@ The transponder record shows $catchreleaseCampMany in $catchreleaseCampWhere.
 
 ""Bring me $catchreleaseAsk from the same rupture, too. It has to be a catch from after we agree the job. I want to know the spot can still be worked before I send anyone back.""
 
-""$catchreleaseDeadline I'll pay $catchreleaseReward when they're gone and you've brought it in.""","catchrelease_jobAccept:Agree to clear the spot.
+""I'll pay $catchreleaseReward when they're gone and you've brought it in.""","catchrelease_jobAccept:Agree to clear the spot.
 catchrelease_jobDecline:Decline.",
 catchrelease_campPath_accepted,catchreleaseJobAccepted,$missionId == catchrelease_campPath,,"The fisher checks the door before sending the camp coordinates and transponder record.
 
 ""How you move them is your business. Just get them away from the boats.""",,
 catchrelease_campPath_declined,catchreleaseJobDeclined,$missionId == catchrelease_campPath,,The fisher nods and deletes the transfer request. The damaged component goes back into a tool bag.,,
 catchrelease_campPath_remindCamp,catchreleaseJobRemind,"$missionId == catchrelease_campPath score:100
-!$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseDeadlineLeft
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""We've repaired the rack. Nobody will take a boat out while they're there.""
-
-$catchreleaseDeadlineLeft",,
+!$catchreleaseCampCleared","Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""We've repaired the rack. Nobody will take a boat out while they're there.""",,
 catchrelease_campPath_remindFish,catchreleaseJobRemind,"$missionId == catchrelease_campPath score:100
-$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk $catchreleaseDeadlineLeft
-Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""I've had word they left. Can you bring me $catchreleaseAsk from that rupture? Caught since you took the job. I'd like to see the retrieval record before the boats go out.""
-
-$catchreleaseDeadlineLeft",,
+$catchreleaseCampCleared","CatchReleaseCMD highlightJobText $catchreleaseAsk
+Call $catchrelease_jobRef showRemoteMap ""Target: $catchreleaseCampWhere""","""I've had word they left. Can you bring me $catchreleaseAsk from that rupture? Caught since you took the job. I'd like to see the retrieval record before the boats go out.""",,
 catchrelease_campPath_paid,catchreleaseJobPaid,"$missionId == catchrelease_campPath
 $catchreleasePaid",,"The fisher checks the retrieval record and sends a launch order to the waiting boats.
 
