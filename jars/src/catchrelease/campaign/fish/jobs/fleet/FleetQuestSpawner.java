@@ -162,7 +162,7 @@ public class FleetQuestSpawner implements EveryFrameScript {
         FleetQuestType type = pickType(system);
         if (type == null) return;
 
-        if (adopt(type)) markOffered(type);
+        if (adopt(system, type)) markOffered(type);
     }
 
     protected boolean canOffer() {
@@ -176,13 +176,11 @@ public class FleetQuestSpawner implements EveryFrameScript {
         return countActive() < MAX_ACTIVE;
     }
 
-    // A dedicated offer is only rolled while one of its fleets is here, so it does not use up
-    // the roll of the offers that any scavenger or convoy can carry.
     protected FleetQuestType pickType(StarSystemAPI system) {
         WeightedRandomPicker<FleetQuestType> picker = new WeightedRandomPicker<>(random);
         for (FleetQuestType type : FleetQuestType.getLocalOffers()) {
             if (!type.canSpawnIn(system)) continue;
-            if (type.hasDedicatedGivers() && findDedicatedGivers(system, type).isEmpty()) continue;
+            if (findCarriers(system, type).isEmpty()) continue;
 
             picker.add(type, type.getOfferWeight());
         }
@@ -291,18 +289,28 @@ public class FleetQuestSpawner implements EveryFrameScript {
         return detail.toString();
     }
 
-    protected boolean adopt(FleetQuestType type) {
-        LocationAPI location = Global.getSector().getPlayerFleet().getContainingLocation();
+    protected boolean adopt(StarSystemAPI system, FleetQuestType type) {
+        List<CampaignFleetAPI> carriers = findCarriers(system, type);
+        if (carriers.isEmpty()) return false;
 
-        if (type.hasDedicatedGivers()) {
-            List<CampaignFleetAPI> givers = findDedicatedGivers(location, type);
-            if (givers.isEmpty()) return false;
+        return startOffer(carriers.get(random.nextInt(carriers.size())), type);
+    }
 
-            return startOffer(givers.get(random.nextInt(givers.size())), type);
-        }
+    protected boolean startOffer(CampaignFleetAPI giver, FleetQuestType type) {
+        FleetQuest quest = FleetQuest.startOn(giver, type);
+        if (quest == null) return false;
+
+        FleetQuestEncounter.attach(giver, quest);
+
+        return true;
+    }
+
+    protected static List<CampaignFleetAPI> findCarriers(LocationAPI location, FleetQuestType type) {
+        if (type.hasDedicatedGivers()) return findDedicatedGivers(location, type);
 
         List<CampaignFleetAPI> any = new ArrayList<>();
         List<CampaignFleetAPI> matching = new ArrayList<>();
+        if (location == null) return any;
 
         for (CampaignFleetAPI fleet : location.getFleets()) {
             if (!canCarryAnOffer(fleet, type)) continue;
@@ -317,20 +325,7 @@ public class FleetQuestSpawner implements EveryFrameScript {
             }
         }
 
-        List<CampaignFleetAPI> pool = type.requiresIndependentFleet()
-                ? matching : (matching.isEmpty() ? any : matching);
-        if (pool.isEmpty()) return false;
-
-        return startOffer(pool.get(random.nextInt(pool.size())), type);
-    }
-
-    protected boolean startOffer(CampaignFleetAPI giver, FleetQuestType type) {
-        FleetQuest quest = FleetQuest.startOn(giver, type);
-        if (quest == null) return false;
-
-        FleetQuestEncounter.attach(giver, quest);
-
-        return true;
+        return type.requiresIndependentFleet() || !matching.isEmpty() ? matching : any;
     }
 
     protected static List<CampaignFleetAPI> findDedicatedGivers(LocationAPI location,
@@ -391,7 +386,7 @@ public class FleetQuestSpawner implements EveryFrameScript {
                 || FleetTypes.SCAVENGER_LARGE.equals(type);
     }
 
-    protected boolean canCarryAnOffer(CampaignFleetAPI fleet, FleetQuestType type) {
+    protected static boolean canCarryAnOffer(CampaignFleetAPI fleet, FleetQuestType type) {
         String fleetType = fleet == null ? null : fleet.getMemoryWithoutUpdate()
                 .getString(MemFlags.MEMORY_KEY_FLEET_TYPE);
         if (type.usesTradeConvoy()) {
