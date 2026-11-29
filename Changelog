@@ -198,6 +198,7 @@ Adjusted - Clearer fishing settings and AddFish help
 Adjusted - Fisherman sale screen: "Pack into crates" moved to the Sell row
 Note - Catch.Release now requires PatchLib
 Adjusted - Options that start or hand in a quest step are yellow, the spacer's story is not
+Adjusted - Planet intel: Patterns is two fish wide instead of stretching on wide screens
 Fixed - Chart requests now describe the marked specimen's mote as gold, not cyan
 
 Development

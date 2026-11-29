@@ -26,6 +26,7 @@ public class FishIntelPlanetPanel implements EveryFrameScript {
     public static final float GAP = 10f;
     public static final float CELL = 38f;
     public static final float CELL_GAP = 6f;
+    public static final int MAX_COLUMNS = 2;
 
     public static final float TITLE_HEIGHT = 30f;
     public static final float INNER_PAD = 10f;
@@ -183,7 +184,8 @@ public class FishIntelPlanetPanel implements EveryFrameScript {
         float y = (panelPos.getY() + panelPos.getHeight())
                 - (cardPos.getY() + cardPos.getHeight());
 
-        float width = panelPos.getWidth() - x - GAP;
+        float maxWidth = MAX_COLUMNS * CELL + (MAX_COLUMNS - 1) * CELL_GAP + INNER_PAD * 2f;
+        float width = Math.min(maxWidth, panelPos.getWidth() - x - GAP);
         if (width < CELL + 30f) return;
 
         float height = cardPos.getHeight();
