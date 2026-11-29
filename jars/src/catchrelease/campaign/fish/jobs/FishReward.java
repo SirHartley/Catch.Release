@@ -254,8 +254,7 @@ public abstract class FishReward {
             if (pos == null || alphaMult <= 0f) return;
             if (!marked.getAsBoolean()) return;
 
-            ShopMarks.drawStar(pos.getX() + pos.getWidth() - ShopMarks.STAR_INSET,
-                    pos.getY() + ShopMarks.STAR_INSET, ShopMarks.STAR_SIZE, alphaMult);
+            ShopMarks.drawItemStar(pos.getX(), pos.getY(), pos.getWidth(), alphaMult);
         }
     }
 

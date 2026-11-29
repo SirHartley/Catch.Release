@@ -122,8 +122,7 @@ public class FishBundleItemPlugin extends BaseSpecialItemPlugin {
 
         for (FishCatch entry : contents) {
             if (ShopMarks.isWanted(entry)) {
-                ShopMarks.drawStar(x + w - ShopMarks.STAR_INSET, y + ShopMarks.STAR_INSET,
-                        ShopMarks.STAR_SIZE, alphaMult);
+                ShopMarks.drawItemStar(x, y, w, alphaMult);
                 break;
             }
         }

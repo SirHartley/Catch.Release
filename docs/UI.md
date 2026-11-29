@@ -164,6 +164,12 @@ therefore reconcile these markers; no separate sector-wide polling script is nee
 - `SpriteLoader` and `FishIcons` use fresh sprite wrappers. Never retain mutable
   sprite state across screens. `FishIcons.draw` owns the fish/silhouette rendering;
   `drawBacklit` adds the rarity backlight. Both use the shared Codex unlock state.
+- The shopping-list star (`ShopMarks.Star`) is one white texture per size (`star_9`,
+  `star_13`, `star_17`, and `star_17_open` for the shop row's unset rim around a black
+  face), antialiased for exactly that size. `ShopMarks` draws it at native size on
+  whole pixels and tints it; a scaled or half-pixel star blurs, and a polygon drawn
+  with GL at these sizes is jagged. Add a texture for a new size. On an item picture
+  (`drawItemStar`) the 9 px star's box sits 5 px in from the right and bottom edge.
 - Cargo crate labels use pixel coordinates in the native 80×80 `fishbarrel.png`,
   centred in the supplied item cell. Do not scale those coordinates by cell width
   or height: vanilla's `CargoStackView.renderAtCenter` draws the base sprite at
