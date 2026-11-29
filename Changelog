@@ -143,6 +143,7 @@ Fixed - Held Harpoon and ROD hotkeys fire on release, even if the bar changed
 Removed - Harpoon and ROD aiming debug lines in starsector.log
 
 Fishing jobs
+Added - When no fleet in the system can offer a job, a scavenger comes in with one
 Adjusted - Accepted job markers are steady gold (offers still pulse)
 Adjusted - Fight Night: fee option reads "Take the rewards." and lists them
 Adjusted - Fight Night: the pair goes into the tank before the divider lifts
