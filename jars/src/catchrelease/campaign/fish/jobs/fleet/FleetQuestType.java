@@ -587,6 +587,11 @@ public enum FleetQuestType {
                 || this == HEADLINER;
     }
 
+    // the hail and pitch name a scavenger fleet or a salvage claim, so a convoy cannot carry them
+    public boolean needsScavenger() {
+        return this == TRIBUTE || this == WAGER;
+    }
+
     public float getMaximumTravelLY() {
         return this == LAST_ENTRY ? LAST_ENTRY_MAX_LY
                 : this == CALIBRATION_PAIR ? Float.MAX_VALUE

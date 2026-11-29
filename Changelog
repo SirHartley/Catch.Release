@@ -143,6 +143,7 @@ Fixed - Held Harpoon and ROD hotkeys fire on release, even if the bar changed
 Removed - Harpoon and ROD aiming debug lines in starsector.log
 
 Fishing jobs
+Added - When no fleet in the system can offer a job, a scavenger comes in with one
 Adjusted - Accepted job markers are steady gold (offers still pulse)
 Adjusted - Fight Night: fee option reads "Take the rewards." and lists them
 Adjusted - Fight Night: the pair goes into the tank before the divider lifts
@@ -151,6 +152,8 @@ Adjusted - Survival: blueprint job rewards are valued at their market price
 Adjusted - Camped spots are sized to your fleet as a normal fight, bribes follow their size
 Adjusted - Camped spot jobs no longer have a deadline
 Adjusted - Pirates on the Rupture: the fisher's anger shows before the pitch
+Adjusted - More fleet job offers: rolls skip jobs no fleet in the system can offer
+Adjusted - Scavengers of any size and independent convoys can offer most fleet jobs
 Fixed - Fleets with a quest or marked important no longer take fishing jobs too
 Fixed - Attacking a mercenary camp now costs reputation with the independents
 Fixed - Talking a camp off its spot now gives the bonus XP for avoiding a fight

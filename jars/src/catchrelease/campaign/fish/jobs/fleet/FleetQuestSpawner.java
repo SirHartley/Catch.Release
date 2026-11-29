@@ -8,6 +8,7 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
+import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
@@ -52,6 +53,10 @@ public class FleetQuestSpawner implements EveryFrameScript {
     // Nexerelin's MiningFleetManagerV2 writes this $fleetType as a plain literal.
     public static final String NEX_MINING_FLEET_TYPE = "exerelinMiningFleet";
 
+    public static final String CARRIER_ROUTE_SOURCE = "catchrelease_fleet_quest_carrier";
+    public static final float CARRIER_MIN_DAYS = FleetQuestEncounter.OFFER_DAYS;
+    public static final float CARRIER_MAX_DAYS = FleetQuestEncounter.OFFER_DAYS + 10f;
+
     public static final String TEST_ROUTE_SOURCE = "catchrelease_test_fleet_quest";
     public static final float TEST_ROUTE_DAYS = 60f;
     public static final float TEST_SPAWN_DISTANCE = 1200f;
@@ -59,15 +64,18 @@ public class FleetQuestSpawner implements EveryFrameScript {
     protected IntervalUtil interval = new IntervalUtil(CHECK_MIN_DAYS, CHECK_MAX_DAYS);
     protected Random random = new Random();
 
-    private static class TestRouteSpawner implements RouteFleetSpawner {
+    private static class CarrierRouteSpawner implements RouteFleetSpawner {
 
         private final StarSystemAPI system;
         private final FleetQuestType type;
+        private final boolean test;
+        private boolean offered;
         private transient String failureReason;
 
-        private TestRouteSpawner(StarSystemAPI system, FleetQuestType type) {
+        private CarrierRouteSpawner(StarSystemAPI system, FleetQuestType type, boolean test) {
             this.system = system;
             this.type = type;
+            this.test = test;
         }
 
         @Override
@@ -100,11 +108,18 @@ public class FleetQuestSpawner implements EveryFrameScript {
                 fleet.addScript(new ScavengerFleetAssignmentAI(fleet, route, false));
             }
 
+            // RouteManager respawns the fleet when the player comes back; the offer went with the first hull
+            if (offered) return fleet;
+
             CampaignFleetAPI player = Global.getSector().getPlayerFleet();
             if (player != null && player.getContainingLocation() == system) {
-                Vector2f location = Misc.getPointAtRadius(
-                        player.getLocation(), TEST_SPAWN_DISTANCE, random);
-                fleet.setLocation(location.x, location.y);
+                if (test) {
+                    Vector2f location = Misc.getPointAtRadius(
+                            player.getLocation(), TEST_SPAWN_DISTANCE, random);
+                    fleet.setLocation(location.x, location.y);
+                } else {
+                    placeAtJumpPoint(fleet, player);
+                }
             }
 
             FleetQuest quest = FleetQuest.startOn(fleet, type, reason -> failureReason = reason);
@@ -113,8 +128,24 @@ public class FleetQuestSpawner implements EveryFrameScript {
                 return null;
             }
 
+            offered = true;
             FleetQuestEncounter.attach(fleet, quest);
             return fleet;
+        }
+
+        // the farthest jump point is usually outside sensor range, so the carrier is seen coming in
+        private void placeAtJumpPoint(CampaignFleetAPI fleet, CampaignFleetAPI player) {
+            SectorEntityToken farthest = null;
+            float farthestDistance = -1f;
+            for (SectorEntityToken point : system.getJumpPoints()) {
+                float distance = Misc.getDistance(point.getLocation(), player.getLocation());
+                if (distance <= farthestDistance) continue;
+
+                farthest = point;
+                farthestDistance = distance;
+            }
+
+            if (farthest != null) fleet.setLocation(farthest.getLocation().x, farthest.getLocation().y);
         }
 
         @Override
@@ -162,7 +193,7 @@ public class FleetQuestSpawner implements EveryFrameScript {
         FleetQuestType type = pickType(system);
         if (type == null) return;
 
-        if (adopt(type)) markOffered(type);
+        if (adopt(system, type)) markOffered(type);
     }
 
     protected boolean canOffer() {
@@ -176,13 +207,11 @@ public class FleetQuestSpawner implements EveryFrameScript {
         return countActive() < MAX_ACTIVE;
     }
 
-    // A dedicated offer is only rolled while one of its fleets is here, so it does not use up
-    // the roll of the offers that any scavenger or convoy can carry.
     protected FleetQuestType pickType(StarSystemAPI system) {
         WeightedRandomPicker<FleetQuestType> picker = new WeightedRandomPicker<>(random);
         for (FleetQuestType type : FleetQuestType.getLocalOffers()) {
             if (!type.canSpawnIn(system)) continue;
-            if (type.hasDedicatedGivers() && findDedicatedGivers(system, type).isEmpty()) continue;
+            if (findCarriers(system, type).isEmpty() && !canSendScavenger(system, type)) continue;
 
             picker.add(type, type.getOfferWeight());
         }
@@ -235,28 +264,41 @@ public class FleetQuestSpawner implements EveryFrameScript {
             return giver;
         }
 
-        RuinsFleetRouteManager scavengers = new RuinsFleetRouteManager(system);
-        MarketAPI source = scavengers.pickSourceMarket();
+        return sendCarrier(system, type, true, new Random(), onFailure);
+    }
+
+    private static CampaignFleetAPI sendCarrier(StarSystemAPI system, FleetQuestType type, boolean test,
+                                                Random random, Consumer<String> onFailure) {
+        MarketAPI source = new RuinsFleetRouteManager(system).pickSourceMarket();
         if (source == null) {
             return failSpawn(onFailure, "No source market is available: it must be visible, inside a system,"
                     + " and non-hostile to the Independents.");
         }
 
         RouteManager routes = RouteManager.getInstance();
-        OptionalFleetData optional = new OptionalFleetData(source);
-        TestRouteSpawner spawner = new TestRouteSpawner(system, type);
-        RouteData route = routes.addRoute(TEST_ROUTE_SOURCE, source, Misc.genRandomSeed(),
-                optional, spawner);
-        route.addSegment(new RouteSegment(TEST_ROUTE_DAYS, system.getCenter()));
+        CarrierRouteSpawner spawner = new CarrierRouteSpawner(system, type, test);
+        RouteData route = routes.addRoute(test ? TEST_ROUTE_SOURCE : CARRIER_ROUTE_SOURCE, source,
+                Misc.genRandomSeed(), new OptionalFleetData(source), spawner);
+        if (test) {
+            route.addSegment(new RouteSegment(TEST_ROUTE_DAYS, system.getCenter()));
+        } else {
+            float stayDays = CARRIER_MIN_DAYS + random.nextFloat() * (CARRIER_MAX_DAYS - CARRIER_MIN_DAYS);
+            float travelDays = 2f + Misc.getDistanceLY(system.getLocation(),
+                    source.getLocationInHyperspace()) * 1.5f;
 
-        // RouteManager owns activeFleet; a zero-day advance keeps the test hull on its normal lifecycle.
+            route.addSegment(new RouteSegment(stayDays, system.getCenter()));
+            route.addSegment(new RouteSegment(travelDays, system.getCenter(), source.getPrimaryEntity()));
+            route.addSegment(new RouteSegment(3f + random.nextFloat() * 3f, source.getPrimaryEntity()));
+        }
+
+        // RouteManager owns activeFleet; a zero-day advance keeps the carrier on its normal lifecycle
         routes.advance(0f);
 
         CampaignFleetAPI fleet = route.getActiveFleet();
         if (fleet == null) {
             routes.removeRoute(route);
             return failSpawn(onFailure, spawner.failureReason != null ? spawner.failureReason
-                    : "RouteManager did not activate the test fleet during its spawn pass.");
+                    : "RouteManager did not activate the quest fleet during its spawn pass.");
         }
         return fleet;
     }
@@ -291,37 +333,16 @@ public class FleetQuestSpawner implements EveryFrameScript {
         return detail.toString();
     }
 
-    protected boolean adopt(FleetQuestType type) {
-        LocationAPI location = Global.getSector().getPlayerFleet().getContainingLocation();
+    protected boolean adopt(StarSystemAPI system, FleetQuestType type) {
+        List<CampaignFleetAPI> carriers = findCarriers(system, type);
+        if (!carriers.isEmpty()) return startOffer(carriers.get(random.nextInt(carriers.size())), type);
 
-        if (type.hasDedicatedGivers()) {
-            List<CampaignFleetAPI> givers = findDedicatedGivers(location, type);
-            if (givers.isEmpty()) return false;
+        return canSendScavenger(system, type) && sendCarrier(system, type, false, random, null) != null;
+    }
 
-            return startOffer(givers.get(random.nextInt(givers.size())), type);
-        }
-
-        List<CampaignFleetAPI> any = new ArrayList<>();
-        List<CampaignFleetAPI> matching = new ArrayList<>();
-
-        for (CampaignFleetAPI fleet : location.getFleets()) {
-            if (!canCarryAnOffer(fleet, type)) continue;
-            if (type.requiresIndependentFleet()
-                    && !Factions.INDEPENDENT.equals(fleet.getFaction().getId())) continue;
-
-            any.add(fleet);
-
-            if (type.fleetType.equals(fleet.getMemoryWithoutUpdate()
-                    .getString(MemFlags.MEMORY_KEY_FLEET_TYPE))) {
-                matching.add(fleet);
-            }
-        }
-
-        List<CampaignFleetAPI> pool = type.requiresIndependentFleet()
-                ? matching : (matching.isEmpty() ? any : matching);
-        if (pool.isEmpty()) return false;
-
-        return startOffer(pool.get(random.nextInt(pool.size())), type);
+    protected static boolean canSendScavenger(StarSystemAPI system, FleetQuestType type) {
+        return !type.hasDedicatedGivers() && !type.usesTradeConvoy()
+                && QuestRouteManager.isOrdinaryDestination(system);
     }
 
     protected boolean startOffer(CampaignFleetAPI giver, FleetQuestType type) {
@@ -331,6 +352,27 @@ public class FleetQuestSpawner implements EveryFrameScript {
         FleetQuestEncounter.attach(giver, quest);
 
         return true;
+    }
+
+    protected static List<CampaignFleetAPI> findCarriers(LocationAPI location, FleetQuestType type) {
+        if (type.hasDedicatedGivers()) return findDedicatedGivers(location, type);
+
+        List<CampaignFleetAPI> any = new ArrayList<>();
+        List<CampaignFleetAPI> matching = new ArrayList<>();
+        if (location == null) return any;
+
+        for (CampaignFleetAPI fleet : location.getFleets()) {
+            if (!canCarryAnOffer(fleet, type)) continue;
+
+            any.add(fleet);
+
+            if (type.fleetType.equals(fleet.getMemoryWithoutUpdate()
+                    .getString(MemFlags.MEMORY_KEY_FLEET_TYPE))) {
+                matching.add(fleet);
+            }
+        }
+
+        return matching.isEmpty() ? any : matching;
     }
 
     protected static List<CampaignFleetAPI> findDedicatedGivers(LocationAPI location,
@@ -391,19 +433,24 @@ public class FleetQuestSpawner implements EveryFrameScript {
                 || FleetTypes.SCAVENGER_LARGE.equals(type);
     }
 
-    protected boolean canCarryAnOffer(CampaignFleetAPI fleet, FleetQuestType type) {
-        String fleetType = fleet == null ? null : fleet.getMemoryWithoutUpdate()
-                .getString(MemFlags.MEMORY_KEY_FLEET_TYPE);
-        if (type.usesTradeConvoy()) {
-            if (!FleetTypes.TRADE_SMALL.equals(fleetType)) return false;
-            if (!fleet.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_TRADE_FLEET)) {
-                return false;
-            }
-        } else if (!isScavenger(fleet)) {
-            return false;
-        }
+    protected static boolean canCarryAnOffer(CampaignFleetAPI fleet, FleetQuestType type) {
+        if (!isAvailableGiver(fleet) || HarpoonOffence.isCombatCrew(fleet)) return false;
 
-        return !HarpoonOffence.isCombatCrew(fleet) && isAvailableGiver(fleet);
+        if (type.usesTradeConvoy()) return isIndependentConvoy(fleet);
+        if (isScavenger(fleet)) return !type.requiresIndependentFleet() || isIndependent(fleet);
+
+        return !type.needsScavenger() && isIndependentConvoy(fleet);
+    }
+
+    protected static boolean isIndependent(CampaignFleetAPI fleet) {
+        return Factions.INDEPENDENT.equals(fleet.getFaction().getId());
+    }
+
+    protected static boolean isIndependentConvoy(CampaignFleetAPI fleet) {
+        MemoryAPI memory = fleet.getMemoryWithoutUpdate();
+
+        return isIndependent(fleet) && memory.getBoolean(MemFlags.MEMORY_KEY_TRADE_FLEET)
+                && isTradeConvoy(memory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE));
     }
 
     // Pirate-base patrols pass through here too, so the combat-crew filter stays with the callers.
