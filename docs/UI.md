@@ -123,7 +123,8 @@ Navigation owners: `FishIntelMapButton`, `FishJob`, `FishingIntro`, `FishermanQu
 and `FishRumors`. Quest-specific destinations come from their saved state.
 
 In Intel's Planets view, Patterns keeps the selected planet detail card's full
-height even with few fish. Its width fills the remaining right-hand column.
+height even with few fish. Its width holds at most two fish columns, less when
+the right-hand space is narrower, so wide screens do not stretch it.
 Top-align the non-scrolling grid below the heading with ten units of padding.
 Centre each row horizontally, including an incomplete last row. Scale cells and
 gaps down together only if needed to fit the available height. Clear
