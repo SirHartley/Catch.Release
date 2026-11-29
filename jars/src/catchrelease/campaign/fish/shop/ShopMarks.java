@@ -5,11 +5,12 @@ import catchrelease.campaign.fish.data.FishSpec;
 import catchrelease.campaign.fish.ships.FishingShips;
 import catchrelease.campaign.fish.tackle.Tackle;
 import catchrelease.campaign.fish.tackle.TackleManager;
+import catchrelease.helper.loading.SpriteLoader;
 import catchrelease.memory.upgrades.UpgradeManager;
 import catchrelease.memory.upgrades.UpgradeStat;
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.Misc;
-import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -19,22 +20,28 @@ import java.util.Set;
 
 public class ShopMarks {
 
-    public static final String KEY = "$catchrelease_shop_marks";
-    // the mark on wanted fish and marked offers outside the shop, centred this far in from its corner
-    public static final float STAR_SIZE = 14f;
-    public static final float STAR_SMALL = 12f;
-    public static final float STAR_INSET = 8f;
+    // white textures drawn at native size and tinted; a new size needs its own texture
+    public enum Star {
 
-    // ten points of a star in an 18 unit box, y up, from the top tip
-    protected static final float[] STAR = {9f, 18f, 11.2f, 12f, 17.6f, 11.8f, 12.5f, 7.9f,
-            14.3f, 1.7f, 9f, 5.3f, 3.7f, 1.7f, 5.5f, 7.9f, 0.4f, 11.8f, 6.8f, 12f};
-    protected static final float STAR_BOX = 18f;
-    protected static final float STAR_MID_X = 9f;
-    protected static final float STAR_MID_Y = 9.85f;
-    // the fan's hub; the star is star-shaped around it, so one fan covers it
-    protected static final float STAR_FAN_Y = 9.4f;
-    protected static final float STAR_RIM = 1f;
-    protected static final int STAR_STAMPS = 12;
+        ITEM("star_9", 9f),
+        SMALL("star_13", 13f),
+        ROW("star_17", 17f);
+
+        public final String id;
+        public final float size;
+
+        Star(String id, float size) {
+            this.id = id;
+            this.size = size;
+        }
+    }
+
+    public static final String KEY = "$catchrelease_shop_marks";
+    protected static final String OPEN_STAR = "star_17_open";
+    // an item star's box sits this far in from the picture's right and bottom edge
+    public static final float ITEM_STAR_INSET = 5f;
+    // a list row's star is centred this far in from the row's right end
+    public static final float STAR_INSET = 8f;
 
     protected static final long WANTED_CACHE_MS = 250L;
     protected static final catchrelease.helper.cache.TimedValue<List<Ask>> wantedAsks =
@@ -351,52 +358,33 @@ public class ShopMarks {
         return out;
     }
 
-    // set: filled in highlight; not set: a rim in the given colour around a black face
-    public static void drawStar(float centerX, float centerY, float size, boolean set, Color rim,
-                                float alphaMult) {
-        if (alphaMult <= 0f || size <= 0f) return;
-
-        float scale = size / STAR_BOX;
-        Color face = set ? Misc.getHighlightColor() : rim;
-
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT);
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-
-        stampStar(centerX, centerY, scale, STAR_RIM, face, alphaMult);
-        fanStar(centerX, centerY, scale, set ? face : Color.BLACK, alphaMult);
-
-        GL11.glPopAttrib();
+    public static void drawStar(float centerX, float centerY, Star star, float alphaMult) {
+        drawSprite(star.id, star.size, centerX, centerY, Misc.getHighlightColor(), alphaMult);
     }
 
-    protected static void stampStar(float centerX, float centerY, float scale, float offset,
-                                    Color color, float alphaMult) {
-        for (int i = 0; i < STAR_STAMPS; i++) {
-            double angle = Math.PI * 2.0 * i / STAR_STAMPS;
-
-            fanStar(centerX + (float) Math.cos(angle) * offset,
-                    centerY + (float) Math.sin(angle) * offset, scale, color, alphaMult);
-        }
+    // the shop row's star while not set: a rim in the given colour around a black face
+    public static void drawOpenStar(float centerX, float centerY, Color rim, float alphaMult) {
+        drawSprite(OPEN_STAR, Star.ROW.size, centerX, centerY, rim, alphaMult);
     }
 
-    protected static void fanStar(float centerX, float centerY, float scale, Color color,
-                                  float alphaMult) {
-        GL11.glColor4f(color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f,
-                color.getAlpha() / 255f * alphaMult);
+    public static void drawItemStar(float x, float y, float w, float alphaMult) {
+        float half = Star.ITEM.size * 0.5f;
 
-        GL11.glBegin(GL11.GL_TRIANGLE_FAN);
-        GL11.glVertex2f(centerX, centerY + (STAR_FAN_Y - STAR_MID_Y) * scale);
-        for (int i = 0; i <= STAR.length / 2; i++) {
-            int j = (i % (STAR.length / 2)) * 2;
-
-            GL11.glVertex2f(centerX + (STAR[j] - STAR_MID_X) * scale,
-                    centerY + (STAR[j + 1] - STAR_MID_Y) * scale);
-        }
-        GL11.glEnd();
+        drawStar(x + w - ITEM_STAR_INSET - half, y + ITEM_STAR_INSET + half, Star.ITEM, alphaMult);
     }
 
-    public static void drawStar(float centerX, float centerY, float size, float alphaMult) {
-        drawStar(centerX, centerY, size, true, Misc.getHighlightColor(), alphaMult);
+    protected static void drawSprite(String id, float size, float centerX, float centerY,
+                                     Color color, float alphaMult) {
+        if (alphaMult <= 0f) return;
+
+        SpriteAPI sprite = SpriteLoader.getSprite(id);
+        if (sprite == null || sprite.getWidth() <= 0f) return;
+
+        // native size on whole pixels: each texture is antialiased for its own size and blurs when scaled or offset
+        sprite.setSize(size, size);
+        sprite.setColor(color);
+        sprite.setNormalBlend();
+        sprite.setAlphaMult(alphaMult);
+        sprite.render(Math.round(centerX - size * 0.5f), Math.round(centerY - size * 0.5f));
     }
 }

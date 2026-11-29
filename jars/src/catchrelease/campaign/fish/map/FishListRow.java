@@ -68,7 +68,7 @@ public abstract class FishListRow extends ListRow {
 
         if (marked) {
             ShopMarks.drawStar(x + width - ShopMarks.STAR_INSET, y + height * 0.5f,
-                    ShopMarks.STAR_SMALL, alphaMult);
+                    ShopMarks.Star.SMALL, alphaMult);
         }
     }
 

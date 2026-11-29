@@ -147,9 +147,14 @@ public class ShopRowPlugin extends ListRow {
 
         Color rim = isMouseOverMark() ? Misc.getBasePlayerColor() : Misc.getGrayColor();
 
-        ShopMarks.drawStar(Math.round(x + MARK_LEFT + MARK_SIZE * 0.5f),
-                Math.round(y + height * 0.5f), MARK_SIZE, ShopMarks.isMarked(entry), rim,
-                alphaMult);
+        float centerX = x + MARK_LEFT + MARK_SIZE * 0.5f;
+        float centerY = y + height * 0.5f;
+
+        if (ShopMarks.isMarked(entry)) {
+            ShopMarks.drawStar(centerX, centerY, ShopMarks.Star.ROW, alphaMult);
+        } else {
+            ShopMarks.drawOpenStar(centerX, centerY, rim, alphaMult);
+        }
     }
 
     // no name, mark or price: the player has not come across the schematic

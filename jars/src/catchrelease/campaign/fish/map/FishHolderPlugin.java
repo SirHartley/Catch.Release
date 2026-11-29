@@ -62,7 +62,7 @@ public class FishHolderPlugin extends BaseCustomUIPanelPlugin {
 
         if (ShopMarks.isWanted(spec)) {
             float off = radius * 0.707f;
-            ShopMarks.drawStar(x + off, y - off, ShopMarks.STAR_SMALL, alphaMult);
+            ShopMarks.drawStar(x + off, y - off, ShopMarks.Star.SMALL, alphaMult);
         }
     }
 
