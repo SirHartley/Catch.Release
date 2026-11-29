@@ -249,8 +249,12 @@ public class FishEntityPlugin extends BaseCustomEntityPlugin {
     private transient SectorEntityToken lureTarget;
     private transient float lureLeft;
 
-    // surfaced by the player's Breach Lights: seen only in the light, and held there by the tracking upgrade
+    // surfaced by the player's Breach Lights: seen only in the light, held by the tracking upgrade, on the buried drift
     private boolean lampSurfaced;
+    private float driftHeading;
+    private float driftLeft;
+    private float driftTime;
+    private float driftVariance;
     private transient float lampHold;
 
     // lamp-bound extras fade with the player's beam; the shield gets a lens on top
@@ -267,6 +271,10 @@ public class FishEntityPlugin extends BaseCustomEntityPlugin {
         public SectorEntityToken decoyAnchor;
         public float movementDelay;
         public boolean lampSurfaced;
+        public float driftHeading;
+        public float driftLeft;
+        public float driftTime;
+        public float driftVariance;
 
         public Params(Vector2f target, String fishId) {
             this(target, fishId, null);
@@ -276,6 +284,14 @@ public class FishEntityPlugin extends BaseCustomEntityPlugin {
             this.target = target;
             this.fishId = fishId;
             this.pond = pond;
+        }
+
+        public void lampDrift(float heading, float headingLeft, float time, float sineVariance) {
+            lampSurfaced = true;
+            driftHeading = heading;
+            driftLeft = headingLeft;
+            driftTime = time;
+            driftVariance = sineVariance;
         }
     }
 
@@ -291,9 +307,8 @@ public class FishEntityPlugin extends BaseCustomEntityPlugin {
         return lampSurfaced;
     }
 
-    // lamp fish keep the slower buried pace so they can still be chased down under the beam
     protected float getBaseSpeed() {
-        return lampSurfaced ? MOVE_SPEED * Setting.LAMP_FISH_SPEED.mult() : MOVE_SPEED;
+        return lampSurfaced ? FishConstants.BURIED_SPEED * Setting.LAMP_FISH_SPEED.mult() : MOVE_SPEED;
     }
 
     public SectorEntityToken getPond() {
@@ -352,6 +367,10 @@ public class FishEntityPlugin extends BaseCustomEntityPlugin {
         this.orbitAnchor = p.orbitAnchor;
         this.decoyAnchor = p.decoyAnchor;
         this.lampSurfaced = p.lampSurfaced;
+        this.driftHeading = p.driftHeading;
+        this.driftLeft = p.driftLeft;
+        this.driftTime = p.driftTime;
+        this.driftVariance = p.driftVariance;
         this.stunLeft = Math.max(0f, p.movementDelay);
         this.color = resolveColor();
         this.sineVariance = MathUtils.getRandomNumberInRange(
@@ -449,10 +468,14 @@ public class FishEntityPlugin extends BaseCustomEntityPlugin {
         if (LegendaryShields.isFleeing(this)) advanceFleeMode();
         if (QuorumShellGame.advance(this, amount)) return;
         if (advanceLure(amount)) return;
+        if (lampSurfaced) {
+            advanceLampDrift(amount);
+            return;
+        }
         boolean pursuing = (hunting || getLungePhase() == LungePhase.DASH) && evasiveLeft <= 0f;
         if (pursuing) keepSurfaced(1f);
 
-        float motionMult = diving || pursuing || isStraightLampSwim() ? 1f : advanceMode(amount);
+        float motionMult = diving || pursuing ? 1f : advanceMode(amount);
         if (LegendaryShields.MORAY_SPECIES.equals(getFishId())) {
             motionMult = Math.min(motionMult, MORAY_MOTION_SPEED_CAP);
         } else if (LegendaryShields.DAWN_SPECIES.equals(getFishId()) && LegendaryShields.isFleeing(this)) {
@@ -531,24 +554,32 @@ public class FishEntityPlugin extends BaseCustomEntityPlugin {
     }
 
     // The swing runs on a clock, not per distance travelled: at a slower pace the same swing curls the path into
-    // loops and a restless fish barely advances. Lamp-surfaced and beam-slowed fish shrink it with their pace, as a
-    // dormant epic does (EpicHunt.getWanderMult).
+    // loops and a restless fish barely advances. Beam-slowed fish shrink it with their pace, as a dormant epic does
+    // (EpicHunt.getWanderMult).
     protected float getWander() {
         float wanderMult = getWanderMult();
-        if (isStraightLampSwim()) return (float) Math.sin(time * 0.9f) * FishConstants.BURIED_WEAVE * wanderMult;
-
         float wander = (float) Math.sin(time * 1.5f) * sineVariance;
         float extra = (float) Math.sin(time * 2.63f + sineVariance) * sineVariance * 0.6f;
-        float pace = Math.min(1f, getBaseSpeed() / MOVE_SPEED * getSlowMult());
+        float pace = Math.min(1f, getSlowMult());
 
         return ((wander + extra * (wanderMult - 1f)) * wanderMult + getModeWander())
                 * getJackAgilityMult() * EpicHunt.getWanderMult(this) * pace;
     }
 
-    // The straight lamp-swim setting: a lamp-surfaced fish keeps the hidden drift's straight course and gentle weave,
-    // with no species movement pattern and no dives.
-    protected boolean isStraightLampSwim() {
-        return lampSurfaced && Setting.LAMP_STRAIGHT_SWIM.enabled();
+    // the buried drift carried on (BuriedMoteEntityPlugin.advanceFish): no modes, dives or destination to fade at
+    protected void advanceLampDrift(float amount) {
+        float wanderMult = getWanderMult();
+        driftTime += amount;
+        driftLeft -= amount;
+
+        if (driftLeft <= 0f) {
+            driftHeading = BuriedMoteEntityPlugin.turn(driftHeading, wanderMult);
+            driftLeft = BuriedMoteEntityPlugin.headingTime(wanderMult);
+        }
+
+        float step = getBaseSpeed() * getSpeedMult() * getSlowMult() * amount;
+        moveTo(MathUtils.getPointOnCircumference(entity.getLocation(), step,
+                driftHeading + BuriedMoteEntityPlugin.weave(driftTime, driftVariance, wanderMult)));
     }
 
     protected float advanceMode(float amount) {
@@ -639,7 +670,7 @@ public class FishEntityPlugin extends BaseCustomEntityPlugin {
     }
 
     protected boolean dives() {
-        if (isStraightLampSwim()) return false;
+        if (lampSurfaced) return false;
 
         FishRarity rarity = getRarity();
 

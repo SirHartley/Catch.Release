@@ -115,8 +115,8 @@ Fixed - Epic and legendary shields now fade out with the fish when it dives
 
 Breach Lights
 Added - Setting for surfaced lamp-fish speed (100% by default)
-Added - Settings to turn off fish surfacing or keep the old straight course
-Adjusted - Ordinary fish surface in Breach Lights and swim in their own style
+Added - Setting to turn off fish surfacing
+Adjusted - Ordinary fish surface in Breach Lights and keep drifting until caught
 Adjusted - The Tracking Gimbal and its upgrade follow surfaced fish
 
 Equipment
