@@ -314,8 +314,6 @@ public class FleetQuestSpawner implements EveryFrameScript {
 
         for (CampaignFleetAPI fleet : location.getFleets()) {
             if (!canCarryAnOffer(fleet, type)) continue;
-            if (type.requiresIndependentFleet()
-                    && !Factions.INDEPENDENT.equals(fleet.getFaction().getId())) continue;
 
             any.add(fleet);
 
@@ -325,7 +323,7 @@ public class FleetQuestSpawner implements EveryFrameScript {
             }
         }
 
-        return type.requiresIndependentFleet() || !matching.isEmpty() ? matching : any;
+        return matching.isEmpty() ? any : matching;
     }
 
     protected static List<CampaignFleetAPI> findDedicatedGivers(LocationAPI location,
@@ -387,18 +385,23 @@ public class FleetQuestSpawner implements EveryFrameScript {
     }
 
     protected static boolean canCarryAnOffer(CampaignFleetAPI fleet, FleetQuestType type) {
-        String fleetType = fleet == null ? null : fleet.getMemoryWithoutUpdate()
-                .getString(MemFlags.MEMORY_KEY_FLEET_TYPE);
-        if (type.usesTradeConvoy()) {
-            if (!FleetTypes.TRADE_SMALL.equals(fleetType)) return false;
-            if (!fleet.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_TRADE_FLEET)) {
-                return false;
-            }
-        } else if (!isScavenger(fleet)) {
-            return false;
-        }
+        if (!isAvailableGiver(fleet) || HarpoonOffence.isCombatCrew(fleet)) return false;
 
-        return !HarpoonOffence.isCombatCrew(fleet) && isAvailableGiver(fleet);
+        if (type.usesTradeConvoy()) return isIndependentConvoy(fleet);
+        if (isScavenger(fleet)) return !type.requiresIndependentFleet() || isIndependent(fleet);
+
+        return !type.needsScavenger() && isIndependentConvoy(fleet);
+    }
+
+    protected static boolean isIndependent(CampaignFleetAPI fleet) {
+        return Factions.INDEPENDENT.equals(fleet.getFaction().getId());
+    }
+
+    protected static boolean isIndependentConvoy(CampaignFleetAPI fleet) {
+        MemoryAPI memory = fleet.getMemoryWithoutUpdate();
+
+        return isIndependent(fleet) && memory.getBoolean(MemFlags.MEMORY_KEY_TRADE_FLEET)
+                && isTradeConvoy(memory.getString(MemFlags.MEMORY_KEY_FLEET_TYPE));
     }
 
     // Pirate-base patrols pass through here too, so the combat-crew filter stays with the callers.
