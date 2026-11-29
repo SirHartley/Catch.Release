@@ -130,15 +130,12 @@ public class BuriedMoteEntityPlugin extends BaseCustomEntityPlugin {
         headingLeft -= amount;
 
         if (headingLeft <= 0f) {
-            heading = Misc.normalizeAngle(heading
-                    + MathUtils.getRandomNumberInRange(-FishConstants.BURIED_TURN, FishConstants.BURIED_TURN)
-                    * getWanderMult());
+            heading = turn(heading, getWanderMult());
 
             pickHeadingTime();
         }
 
-        float weave = (float) Math.sin(time * 0.9f * sineVariance) * FishConstants.BURIED_WEAVE
-                * getWanderMult();
+        float weave = weave(time, sineVariance, getWanderMult());
 
         float step = FishConstants.BURIED_SPEED * getSpeedMult() * amount;
         if (FalseDawnOrbit.advance(entity, fishId, step, time)) return;
@@ -181,9 +178,23 @@ public class BuriedMoteEntityPlugin extends BaseCustomEntityPlugin {
     }
 
     protected void pickHeadingTime() {
-        headingLeft = MathUtils.getRandomNumberInRange(
+        headingLeft = headingTime(getWanderMult());
+    }
+
+    // the hidden drift's course, also swum by fish the lamps surfaced (FishEntityPlugin.advanceLampDrift)
+    public static float turn(float heading, float wanderMult) {
+        return Misc.normalizeAngle(heading
+                + MathUtils.getRandomNumberInRange(-FishConstants.BURIED_TURN, FishConstants.BURIED_TURN) * wanderMult);
+    }
+
+    public static float headingTime(float wanderMult) {
+        return MathUtils.getRandomNumberInRange(
                 FishConstants.BURIED_HEADING_TIME_MIN, FishConstants.BURIED_HEADING_TIME_MAX)
-                / Math.max(0.01f, getWanderMult());
+                / Math.max(0.01f, wanderMult);
+    }
+
+    public static float weave(float time, float sineVariance, float wanderMult) {
+        return (float) Math.sin(time * 0.9f * sineVariance) * FishConstants.BURIED_WEAVE * wanderMult;
     }
 
     public SectorEntityToken unearth() {
@@ -197,7 +208,7 @@ public class BuriedMoteEntityPlugin extends BaseCustomEntityPlugin {
         Vector2f swimTo = MathUtils.getPointOnCircumference(loc, FishConstants.BURIED_SURFACE_RUN, heading);
 
         FishEntityPlugin.Params params = new FishEntityPlugin.Params(swimTo, fishId);
-        params.lampSurfaced = byLamps;
+        if (byLamps) params.lampDrift(heading, headingLeft, time, sineVariance);
 
         SectorEntityToken mote = entity.getContainingLocation().addCustomEntity(
                 Misc.genUID(), "Mote", "catchrelease_Mote", null, params);

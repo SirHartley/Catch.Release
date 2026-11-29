@@ -162,6 +162,14 @@ public class BuriedMoteSpawner implements EveryFrameScript {
 
             if (Misc.getDistance(around, buried.getLocation()) > FishConstants.BURIED_CULL_RANGE) remove(buried);
         }
+
+        // lamp-surfaced fish never fade on their own, so they leave the way buried ones do
+        for (SectorEntityToken mote : location.getEntitiesWithTag(FishEntityPlugin.MOTE_TAG)) {
+            if (mote.isExpired() || !(mote.getCustomPlugin() instanceof FishEntityPlugin fish)
+                    || !fish.isLampSurfaced() || !isWild(mote)) continue;
+
+            if (Misc.getDistance(around, mote.getLocation()) > FishConstants.BURIED_CULL_RANGE) remove(mote);
+        }
     }
 
     protected static float getRareChance() {
