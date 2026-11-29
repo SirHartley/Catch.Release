@@ -430,6 +430,12 @@ header panel, because `FishIcons.draw` must paint the silhouette of an uncaught
 species and `beginImageWithText` only takes a sprite. Its range prose is body
 text under a gray "Range:" label, never a whole-paragraph highlight.
 
+The catch result's fish box shows the specimen tooltip on hover.
+`FishingMinigamePanel.addFishHover` puts a transparent hotspot over the box once the
+readout has rendered (the box is placed there) and builds the tooltip from a
+`createCargoStack` in no cargo, so it shows the base value and no action hints. It
+opens to the left, over the finished track, and is removed by `dispose`.
+
 Sources: `BaseSpecialItemPlugin.createTooltip/addCostLabel` and the vanilla item
 plugins in the knowledge base's `sources-api/campaign.impl.java`; `Misc.addDesignTypePara`
 in `sources-api/util.java`.
