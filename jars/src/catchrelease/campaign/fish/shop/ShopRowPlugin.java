@@ -151,7 +151,7 @@ public class ShopRowPlugin extends ListRow {
         float centerY = y + height * 0.5f;
 
         if (ShopMarks.isMarked(entry)) {
-            ShopMarks.drawStar(centerX, centerY, ShopMarks.Star.ROW, alphaMult);
+            ShopMarks.drawStar(centerX, centerY, alphaMult);
         } else {
             ShopMarks.drawOpenStar(centerX, centerY, rim, alphaMult);
         }

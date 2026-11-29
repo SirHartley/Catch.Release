@@ -20,24 +20,11 @@ import java.util.Set;
 
 public class ShopMarks {
 
-    // white textures drawn at native size and tinted; a new size needs its own texture
-    public enum Star {
-
-        ITEM("star_9", 9f),
-        SMALL("star_13", 13f),
-        ROW("star_17", 17f);
-
-        public final String id;
-        public final float size;
-
-        Star(String id, float size) {
-            this.id = id;
-            this.size = size;
-        }
-    }
-
     public static final String KEY = "$catchrelease_shop_marks";
-    protected static final String OPEN_STAR = "star_17_open";
+    // white 9 px textures, tinted; a larger star needs its own texture
+    protected static final String STAR = "star_9";
+    protected static final String OPEN_STAR = "star_9_open";
+    protected static final float STAR_SIZE = 9f;
     // an item star's box sits this far in from the picture's right and bottom edge
     public static final float ITEM_STAR_INSET = 5f;
     // a list row's star is centred this far in from the row's right end
@@ -358,33 +345,34 @@ public class ShopMarks {
         return out;
     }
 
-    public static void drawStar(float centerX, float centerY, Star star, float alphaMult) {
-        drawSprite(star.id, star.size, centerX, centerY, Misc.getHighlightColor(), alphaMult);
+    public static void drawStar(float centerX, float centerY, float alphaMult) {
+        drawSprite(STAR, centerX, centerY, Misc.getHighlightColor(), alphaMult);
     }
 
     // the shop row's star while not set: a rim in the given colour around a black face
     public static void drawOpenStar(float centerX, float centerY, Color rim, float alphaMult) {
-        drawSprite(OPEN_STAR, Star.ROW.size, centerX, centerY, rim, alphaMult);
+        drawSprite(OPEN_STAR, centerX, centerY, rim, alphaMult);
     }
 
     public static void drawItemStar(float x, float y, float w, float alphaMult) {
-        float half = Star.ITEM.size * 0.5f;
+        float half = STAR_SIZE * 0.5f;
 
-        drawStar(x + w - ITEM_STAR_INSET - half, y + ITEM_STAR_INSET + half, Star.ITEM, alphaMult);
+        drawStar(x + w - ITEM_STAR_INSET - half, y + ITEM_STAR_INSET + half, alphaMult);
     }
 
-    protected static void drawSprite(String id, float size, float centerX, float centerY,
-                                     Color color, float alphaMult) {
+    protected static void drawSprite(String id, float centerX, float centerY, Color color,
+                                     float alphaMult) {
         if (alphaMult <= 0f) return;
 
         SpriteAPI sprite = SpriteLoader.getSprite(id);
         if (sprite == null || sprite.getWidth() <= 0f) return;
 
-        // native size on whole pixels: each texture is antialiased for its own size and blurs when scaled or offset
-        sprite.setSize(size, size);
+        // native size on whole pixels: the texture is antialiased for this size and blurs when scaled or offset
+        sprite.setSize(STAR_SIZE, STAR_SIZE);
         sprite.setColor(color);
         sprite.setNormalBlend();
         sprite.setAlphaMult(alphaMult);
-        sprite.render(Math.round(centerX - size * 0.5f), Math.round(centerY - size * 0.5f));
+        sprite.render(Math.round(centerX - STAR_SIZE * 0.5f),
+                Math.round(centerY - STAR_SIZE * 0.5f));
     }
 }
