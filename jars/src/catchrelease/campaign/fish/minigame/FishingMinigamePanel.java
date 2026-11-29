@@ -11,6 +11,7 @@ import catchrelease.campaign.fish.data.FishLogEntry;
 import catchrelease.campaign.fish.data.FishSpec;
 import catchrelease.campaign.fish.data.FishRarity;
 import catchrelease.campaign.fish.fisherman.FishermanBycatch;
+import catchrelease.campaign.fish.items.FishItems;
 import catchrelease.campaign.fish.fisherman.chain.TreasureRumour;
 import catchrelease.campaign.fish.treasure.MinigameTreasure;
 import catchrelease.campaign.fish.treasure.TreasureAward;
@@ -22,13 +23,18 @@ import catchrelease.rendering.plugins.WarpGrid;
 import catchrelease.rendering.plugins.ChromaticAberrationOverlay;
 import catchrelease.campaign.fish.legendary.MantaFormationModule;
 import catchrelease.rendering.plugins.WarpedRectRenderer;
+import catchrelease.ui.UiKit;
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
+import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
+import com.fs.starfarer.api.campaign.SpecialItemPlugin;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import org.lazywizard.lazylib.MathUtils;
 import org.lwjgl.input.Keyboard;
@@ -59,6 +65,9 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
 
     transient protected CatchResultPanel result;
     transient protected LootResultPanel lootResult;
+    transient protected boolean resultPlaced;
+    transient protected CustomPanelAPI frame;
+    transient protected CustomPanelAPI fishHover;
     protected final List<TreasureAward> lootAwards = new ArrayList<>();
 
     protected boolean treasureResolved = false;
@@ -93,6 +102,7 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
     }
 
     public void attachFrame(CustomPanelAPI frame) {
+        this.frame = frame;
         if (scars != null) scars.attach(frame);
     }
 
@@ -220,6 +230,7 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
         }
 
         result.advance(amount);
+        if (resultPlaced && fishHover == null) addFishHover();
 
         // loot tally starts only after the fish tally finishes, so they don't sound-overlap
         if (lootResult != null) {
@@ -335,7 +346,10 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
         renderMeter(layout, alphaMult);
 
         // result rendered first so its geometry is settled before the celebration centres on it
-        if (result != null) result.render(layout, getFishSprite(), alphaMult);
+        if (result != null) {
+            result.render(layout, getFishSprite(), alphaMult);
+            resultPlaced = true;
+        }
         if (lootResult != null) lootResult.render(layout, alphaMult);
         if (celebration != null) celebration.render(layout, getFishSprite(), alphaMult);
         if (aberration != null && minigame.isRunning()) {
@@ -348,6 +362,26 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
     public void dispose() {
         if (aberration != null) aberration.dispose();
         if (scars != null) scars.dispose();
+        if (frame != null && fishHover != null) frame.removeComponent(fishHover);
+        fishHover = null;
+        frame = null;
+    }
+
+    // the box only has its place after the readout's first render, and components are not added mid-render
+    protected void addFishHover() {
+        if (frame == null || layout == null || specimen == null) return;
+
+        PositionAPI bounds = frame.getPosition();
+        float size = layout.boxSize;
+        fishHover = frame.createCustomPanel(size, size, new BaseCustomUIPanelPlugin());
+        frame.addComponent(fishHover).inTL(Math.round(layout.boxX - bounds.getX()),
+                Math.round(bounds.getY() + bounds.getHeight() - layout.boxY - size));
+
+        // a stack in no cargo: base value instead of a price, no stow hints
+        SpecialItemPlugin item = Global.getFactory().createCargoStack(CargoAPI.CargoItemType.SPECIAL,
+                FishItems.toItem(specimen), null).getPlugin();
+        UiKit.tooltip(frame, fishHover, item.getTooltipWidth(), TooltipMakerAPI.TooltipLocation.LEFT, false,
+                tooltip -> item.createTooltip(tooltip, false, null, null));
     }
 
     protected void renderFrame(FishingMinigameLayout layout, float alphaMult) {
