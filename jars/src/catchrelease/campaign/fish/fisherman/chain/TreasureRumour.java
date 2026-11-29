@@ -5,6 +5,7 @@ import catchrelease.campaign.fish.data.CatchImplement;
 import catchrelease.campaign.fish.data.FishRanges;
 import catchrelease.campaign.fish.data.FishRarity;
 import catchrelease.campaign.fish.data.FishSpec;
+import catchrelease.campaign.fish.fisherman.CoreWorlds;
 import catchrelease.campaign.fish.fisherman.FishRumors;
 import catchrelease.campaign.fish.fisherman.FishermanConstants;
 import catchrelease.campaign.fish.fisherman.FishermanIdentity;
@@ -23,7 +24,6 @@ import catchrelease.campaign.fish.treasure.TreasureRarity;
 import catchrelease.campaign.fish.tutorial.FishingIntro;
 import catchrelease.helper.loading.FishSpecLoader;
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.PlayerMarketTransaction;
@@ -42,7 +42,6 @@ import com.fs.starfarer.api.ui.SectorMapAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
-import org.lwjgl.util.vector.Vector2f;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -600,29 +599,21 @@ public final class TreasureRumour {
         return cargo != null && cargo.getQuantity(CargoAPI.CargoItemType.SPECIAL, compass()) > 0f;
     }
 
-    // A nearby system first; failing that, the nearest one that qualifies at any distance.
+    // A system near the core worlds, nearby if the player is there; failing that, the nearest one of them.
     protected static StarSystemAPI pickSystem() {
-        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
-        Vector2f from = player == null ? new Vector2f() : player.getLocationInHyperspace();
-
-        WeightedRandomPicker<StarSystemAPI> near = new WeightedRandomPicker<>();
-        StarSystemAPI nearest = null;
-        float best = Float.MAX_VALUE;
+        List<StarSystemAPI> candidates = new ArrayList<>();
 
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (!isCandidate(system)) continue;
-
-            float distance = Misc.getDistanceLY(from, system.getLocation());
-            if (distance >= MIN_LY && distance <= MAX_LY) near.add(system, 1f);
-            if (distance < best) {
-                best = distance;
-                nearest = system;
-            }
+            if (isCandidate(system)) candidates.add(system);
         }
+
+        List<StarSystemAPI> core = CoreWorlds.keepNear(candidates);
+        WeightedRandomPicker<StarSystemAPI> near = new WeightedRandomPicker<>();
+        for (StarSystemAPI system : CoreWorlds.inBand(core, MIN_LY, MAX_LY)) near.add(system, 1f);
 
         StarSystemAPI pick = near.pick();
 
-        return pick != null ? pick : nearest;
+        return pick != null ? pick : CoreWorlds.nearestToPlayer(core);
     }
 
     // The chest only comes up in lamp catches, so the system must hold a non-legendary pattern the lamps can reach.

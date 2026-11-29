@@ -11,6 +11,7 @@ import catchrelease.campaign.fish.data.FishRarity;
 import catchrelease.campaign.fish.data.FishRanges;
 import catchrelease.campaign.fish.data.FishSpec;
 import catchrelease.campaign.fish.fisherman.CoreFisherSpawner;
+import catchrelease.campaign.fish.fisherman.CoreWorlds;
 import catchrelease.campaign.fish.fisherman.FishermanConstants;
 import catchrelease.campaign.fish.fisherman.FishermanIdentity;
 import catchrelease.campaign.fish.fisherman.FishermanSpawner;
@@ -953,19 +954,10 @@ public class FishingIntro {
     }
 
     protected static StarSystemAPI pickSystem(int stage) {
-        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
-        Vector2f from = player == null ? new Vector2f() : player.getLocationInHyperspace();
-
         WeightedRandomPicker<StarSystemAPI> thin = new WeightedRandomPicker<>();
         WeightedRandomPicker<StarSystemAPI> any = new WeightedRandomPicker<>();
 
-        for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (!isLessonSystem(system)) continue;
-
-            float distance = Misc.getDistanceLY(from, system.getLocation());
-            if (distance < TutorialConstants.SECOND_MIN_LY) continue;
-            if (distance > TutorialConstants.SECOND_MAX_LY) continue;
-
+        for (StarSystemAPI system : getLessonBand(stage, null)) {
             any.add(system, 1f);
 
             if (Aberration.baseAt(system.getLocation(), system)
@@ -977,6 +969,21 @@ public class FishingIntro {
         StarSystemAPI pick = thin.pick();
 
         return pick != null ? pick : any.pick();
+    }
+
+    // lesson systems near the core worlds, at the usual distance from the player or as close to it as the core allows
+    protected static List<StarSystemAPI> getLessonBand(int stage, CatchImplement implement) {
+        List<StarSystemAPI> candidates = new ArrayList<>();
+
+        for (StarSystemAPI system : Global.getSector().getStarSystems()) {
+            if (!isLessonSystem(system)) continue;
+            if (implement != null && getSpeciesCandidates(stage, system, implement).isEmpty()) continue;
+
+            candidates.add(system);
+        }
+
+        return CoreWorlds.inBand(CoreWorlds.keepNear(candidates),
+                TutorialConstants.SECOND_MIN_LY, TutorialConstants.SECOND_MAX_LY);
     }
 
     protected static FishSpec pickSpecies(int stage, StarSystemAPI system,
@@ -1040,18 +1047,10 @@ public class FishingIntro {
                     && !getSpeciesCandidates(stage, current, implement).isEmpty() ? current : null;
         }
 
-        Vector2f from = player == null ? new Vector2f() : player.getLocationInHyperspace();
         List<StarSystemAPI> thin = new ArrayList<>();
         List<StarSystemAPI> any = new ArrayList<>();
 
-        for (StarSystemAPI candidate : Global.getSector().getStarSystems()) {
-            if (!isLessonSystem(candidate)) continue;
-
-            float distance = Misc.getDistanceLY(from, candidate.getLocation());
-            if (distance < TutorialConstants.SECOND_MIN_LY) continue;
-            if (distance > TutorialConstants.SECOND_MAX_LY) continue;
-            if (getSpeciesCandidates(stage, candidate, implement).isEmpty()) continue;
-
+        for (StarSystemAPI candidate : getLessonBand(stage, implement)) {
             any.add(candidate);
             if (Aberration.baseAt(candidate.getLocation(), candidate)
                     >= TutorialConstants.SECOND_MIN_DRIFT) {
@@ -1204,21 +1203,15 @@ public class FishingIntro {
     }
 
     protected static List<StarSystemAPI> getNearbyChartSystems() {
-        List<StarSystemAPI> nearby = new ArrayList<>();
-        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
-        if (player == null) return nearby;
-
-        Vector2f from = player.getLocationInHyperspace();
+        List<StarSystemAPI> candidates = new ArrayList<>();
+        if (Global.getSector().getPlayerFleet() == null) return candidates;
 
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (!isLessonSystem(system)) continue;
-            if (Misc.getDistanceLY(from, system.getLocation())
-                    > TutorialConstants.CHART_TARGET_RANGE_LY) continue;
-
-            nearby.add(system);
+            if (isLessonSystem(system)) candidates.add(system);
         }
 
-        return nearby;
+        return CoreWorlds.inBand(CoreWorlds.keepNear(candidates),
+                0f, TutorialConstants.CHART_TARGET_RANGE_LY);
     }
 
     protected static float getNearbySpawnScore(FishSpec spec, List<StarSystemAPI> systems) {

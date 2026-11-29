@@ -6,6 +6,7 @@ It does not govern lore, prose or rules structure. [LORE.md](LORE.md) remains th
 
 ## Framing
 
+- Every tutorial lesson after the first rod cast and every chain step with a location (T1 to T3 and the Reliquary trade) is in or near the core worlds, however far out the Fisherman who gives it stands (`CoreWorlds`, see [ARCHITECTURE.md](ARCHITECTURE.md)).
 - The tutorial still ends where it does today. `FishingIntro.isComplete()` keeps its current meaning, and everything gated on it (legendary spawns and the shop) is unchanged.
 - The Fisherman offers T1 straight after the tutorial's last hand-in. After a skipped tutorial, which has no last hand-in, he offers it on the next visit. T1 replaces the free rumour the tutorial gives today on both paths. The chain is not presented as more tutorial: the tutorial should feel short, and this reads as ordinary work.
 - Each step teaches one thing:
@@ -71,7 +72,7 @@ Because no ship module is in a pair, the reset when a ship rejoins never meets a
 
 ## T1: The treasure rumour
 
-**Premise.** Word goes round that retrievals in a nearby system are bringing up far more bycatch than usual. The Fisherman appears to have lost something and is sure it is there. That is all he says about it.
+**Premise.** Word goes round that retrievals in a system near the core are bringing up far more bycatch than usual. The Fisherman appears to have lost something and is sure it is there. That is all he says about it.
 
 **Steps**
 1. The Fisherman names the system and asks for one specific treasure: a golden chest.
@@ -120,7 +121,7 @@ Because no ship module is in a pair, the reset when a ship rejoins never meets a
 **Premise.** "A former worker of mine, on another fleet now, asked me to help out with something." This introduces fleets that offer work.
 
 **The fleet**
-- Spawned in a nearby system with **zero markets and no colonies**, preferably adjacent. The system must have a star; nebulae are never chosen.
+- Spawned in a system near the core with **zero markets and no colonies**, preferably adjacent. The system must have a star; nebulae are never chosen.
 - It is following a rumour of an epic seen in that system. The target is an **existing epic species** whose range includes that system. It is not Lantern Jack or any other legendary, and never the Dopefish, a deliberately poor fish (`CaptainsFleet.EXCLUDED_SPECIES`). T3 uses the same rule.
 - Their Breach Lights have malfunctioned, so they cannot find it.
 
@@ -150,7 +151,7 @@ Because no ship module is in a pair, the reset when a ship rejoins never meets a
 
 ## T3: The wounded epic
 
-**Premise.** The Fisherman points the player at a nearby system with epics, never the captain's system from T2, and at a species other than the captain's. One has been wounded and is recovering, circling a planet at about 1,000 units.
+**Premise.** The Fisherman points the player at a system near the core with epics, never the captain's system from T2, and at a species other than the captain's. One has been wounded and is recovering, circling a planet at about 1,000 units.
 
 **Steps**
 1. The player uses the Needle Sensor built after T2 to locate it.

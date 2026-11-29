@@ -8,6 +8,7 @@ import catchrelease.campaign.fish.data.FishRarity;
 import catchrelease.campaign.fish.data.FishSpec;
 import catchrelease.campaign.fish.entities.BuriedMoteEntityPlugin;
 import catchrelease.campaign.fish.entities.FishEntityPlugin;
+import catchrelease.campaign.fish.fisherman.CoreWorlds;
 import catchrelease.campaign.fish.fisherman.FishRumors;
 import catchrelease.campaign.fish.fisherman.FishermanConstants;
 import catchrelease.campaign.fish.fisherman.FishermanIdentity;
@@ -26,7 +27,6 @@ import catchrelease.helper.loading.FishSpecLoader;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.CampaignEventListener;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
@@ -530,27 +530,17 @@ public final class WoundedEpic {
         }
     }
 
-    // The nearest qualifying system, at any distance.
+    // The qualifying system nearest the player among those near the core worlds.
     protected static StarSystemAPI pickSystem() {
-        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
-        Vector2f from = player == null ? new Vector2f() : player.getLocationInHyperspace();
-
-        StarSystemAPI nearest = null;
-        float best = Float.MAX_VALUE;
+        List<StarSystemAPI> candidates = new ArrayList<>();
 
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (!isCandidate(system) || pickPlanet(system) == null || pickSpecies(system) == null) {
-                continue;
-            }
-
-            float distance = Misc.getDistanceLY(from, system.getLocation());
-            if (distance < best) {
-                best = distance;
-                nearest = system;
+            if (isCandidate(system) && pickPlanet(system) != null && pickSpecies(system) != null) {
+                candidates.add(system);
             }
         }
 
-        return nearest;
+        return CoreWorlds.nearestToPlayer(CoreWorlds.keepNear(candidates));
     }
 
     // No markets or colonies, where Breach Lights would bring patrols down on the player, nothing unsafe and no pulsar.
