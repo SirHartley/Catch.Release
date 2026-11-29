@@ -25,17 +25,17 @@ Fixed - Treasure no longer contains system weapons like the Minelayer
 Fixed - Clicking a fish, drone or harpoon no longer reads "defaultName not set"
 
 Fisherman
-Added - Treasure rumour: after the tutorial, find the Fisherman's lost chest
+Added - Treasure rumour: after the tutorial, find the Fisherman's lost chest near the core
 Added - Treasure rumour: the chest comes up on lamp catches there (30% each, certain on the 4th, then every 2nd)
 Added - Treasure rumour: the compass inside earns the Glitter Lens schematic
 Added - Treasure rumour: more bycatch until the compass is back, then for two months after buying the lens
 Added - Lose the compass and the Fisherman tracks it down or pays you anyway
-Added - Captain's epic: a captain whose Breach Lights failed needs yours
+Added - Captain's epic: a captain near the core whose Breach Lights failed needs yours
 Added - Captain's epic: keep your lights on within 6,000 units of the star for 15s, then harpoon it
 Added - Captain's epic: pays a Stigmata, plus a harpoon schematic and 3 range data if landed
 Note - In survival the captain sells the Stigmata for 38,000 credits and waits until you can pay
 Added - Report back to the Fisherman for the Needle Sensor schematic
-Added - Wounded epic: hunt one circling a planet in a nearby empty system
+Added - Wounded epic: hunt one circling a planet in an empty system near the core
 Added - Wounded epic: it swims at half speed once woken
 Added - Wounded epic: losing it or your lights restarts the hunt
 Added - Wounded epic: pays epic range data and a lead on a Reliquary for sale
@@ -46,6 +46,7 @@ Added - The next three legendary reports pay the three fishing ship blueprints
 Added - An early legendary report ends the earlier jobs and pays their rewards
 Added - "Hunting the legendary fish" intel lists the legendaries you know
 Added - Survival: the Fisherman replaces fishing ships you lost, at the market price
+Adjusted - Tutorial lessons after the first cast stay in or near the core, even from a Fisherman far out
 Adjusted - Tidied Fisherman tutorial lines and the old captain's farewell
 Adjusted - The bar spacer asks to crew for you before sending you to the Fisherman
 Adjusted - Fisherman calls no longer describe what he did before answering

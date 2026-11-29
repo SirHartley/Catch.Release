@@ -11,6 +11,7 @@ import catchrelease.campaign.fish.data.FishSpec;
 import catchrelease.campaign.fish.data.FishCatch;
 import catchrelease.campaign.fish.entities.BuriedMoteEntityPlugin;
 import catchrelease.campaign.fish.entities.FishEntityPlugin;
+import catchrelease.campaign.fish.fisherman.CoreWorlds;
 import catchrelease.campaign.fish.fisherman.FishRumors;
 import catchrelease.campaign.fish.fisherman.FishermanConstants;
 import catchrelease.campaign.fish.fisherman.OuterReaches;
@@ -795,25 +796,15 @@ public final class CaptainsFleet {
         return spec == null ? "" : spec.getDisplayName();
     }
 
-    // The nearest qualifying system, at any distance.
+    // The qualifying system nearest the player among those near the core worlds.
     protected static StarSystemAPI pickSystem() {
-        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
-        Vector2f from = player == null ? new Vector2f() : player.getLocationInHyperspace();
-
-        StarSystemAPI nearest = null;
-        float best = Float.MAX_VALUE;
+        List<StarSystemAPI> candidates = new ArrayList<>();
 
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (!isCandidate(system) || pickSpecies(system) == null) continue;
-
-            float distance = Misc.getDistanceLY(from, system.getLocation());
-            if (distance < best) {
-                best = distance;
-                nearest = system;
-            }
+            if (isCandidate(system) && pickSpecies(system) != null) candidates.add(system);
         }
 
-        return nearest;
+        return CoreWorlds.nearestToPlayer(CoreWorlds.keepNear(candidates));
     }
 
     // No markets or colonies, and a primary star the lamps can circle: never a nebula, pulsar or black hole.
