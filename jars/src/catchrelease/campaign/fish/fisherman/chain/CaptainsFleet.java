@@ -51,6 +51,7 @@ import com.fs.starfarer.api.characters.FullName;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.impl.campaign.abilities.TransponderAbility;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetFactoryV3;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetParamsV3;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
@@ -82,6 +83,7 @@ public final class CaptainsFleet {
 
     public static final String PORTRAIT = "graphics/portraits/portrait30.png";
     public static final String FLEET_NAME = "Captain's Fishing Fleet";
+    public static final String TRANSPONDER_MOD = "catchrelease_t2Transponder";
 
     public static final float FLEET_POINTS = 45f;
     public static final float HOLD_DAYS = 100000f;
@@ -702,6 +704,9 @@ public final class CaptainsFleet {
         fleet.setNoFactionInName(true);
         fleet.setName(FLEET_NAME);
         fleet.setTransponderOn(true);
+        // TransponderAbilityAI never turns the ability on without a market in the system, so its range bonus goes here
+        fleet.getStats().getDetectedRangeMod().modifyFlat(TRANSPONDER_MOD, TransponderAbility.DETECTABILITY_FLAT,
+                "Transponder on");
 
         // Orbiting the star itself would park the fleet just above its surface, inside the corona (ORBIT_PASSIVE
         // circles its target at the fleet's radius plus 100-200), so it circles a point held out past it instead.
