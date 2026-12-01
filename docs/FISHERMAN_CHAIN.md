@@ -132,7 +132,7 @@ Because no ship module is in a pair, the reset when a ship rejoins never meets a
 
 **Steps**
 1. The captain asks the player to circle within sight of the system's star with lamps on.
-2. After 15 continuous seconds with Breach Lights on within 6,000 units of the star's surface, the epic's buried mote is placed in the path of the player's lamp beam. Leaving that range or turning the lamps off restarts the count.
+2. After 15 continuous seconds with Breach Lights on within 6,000 units of the star's surface, the epic's buried mote is placed in the path of the player's lamp beam. Leaving that range or turning the lamps off restarts the count. Until a harpoon wakes it, 15 seconds of the same lamp time with the epic out of sight move it back into the beam's path, so the player keeps seeing it.
 3. The player is told to harpoon it if found, and the two-stage epic hunt begins.
 4. The hunt fails if the epic resets (more than 3,000 units from the player), a catch attempt fails, or an Explosive Head blast destroys it once the shield is down. A notification sends the player back to the captain.
 
