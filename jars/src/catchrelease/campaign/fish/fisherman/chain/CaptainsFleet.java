@@ -174,6 +174,7 @@ public final class CaptainsFleet {
 
         protected float seconds;
         protected float missing;
+        protected float unseen;
 
         public void advance(SearchlightAbilityPlugin lamps, float amount) {
             if (isCaptainWaiting() && Global.getSector().getCurrentLocation() == getSystem()) syncMapIcon();
@@ -181,9 +182,11 @@ public final class CaptainsFleet {
             if (FishermanChain.isAt(FishermanChain.Stage.T2_HUNT)) {
                 seconds = 0f;
                 checkVanished(amount);
+                keepInSight(lamps, amount);
                 return;
             }
             missing = 0f;
+            unseen = 0f;
 
             if (!FishermanChain.isAt(FishermanChain.Stage.T2_LAMPS) || !isCounting(lamps)) {
                 seconds = 0f;
@@ -213,6 +216,28 @@ public final class CaptainsFleet {
 
             missing = 0f;
             rearm();
+        }
+
+        // only the buried stage moves: a woken epic is EpicHunt's, a drone-surfaced one is checkVanished's
+        protected void keepInSight(SearchlightAbilityPlugin lamps, float amount) {
+            SectorEntityToken epic = getBuriedEpic();
+            if (epic == null || !isCounting(lamps) || isSeen(epic)) {
+                unseen = 0f;
+                return;
+            }
+
+            unseen += amount;
+            if (unseen < LAMP_SECONDS) return;
+
+            unseen = 0f;
+            Searchlight beam = lamps.getFirstLitBeam();
+            if (beam != null) moveClear(epic, beam.getPointAhead(LEAD_SECONDS));
+        }
+
+        // NeedleSensor's unseen test reversed: a reveal or lamp mark, or inside a beam
+        protected boolean isSeen(SectorEntityToken epic) {
+            return SearchlightAbilityPlugin.getRevealStrength(epic) > 0f
+                    || SearchlightAbilityPlugin.getBeamStrengthAt(epic.getLocation()) > 0f;
         }
 
         protected boolean isCounting(SearchlightAbilityPlugin lamps) {
@@ -610,20 +635,34 @@ public final class CaptainsFleet {
         return QuestPond.getPlanted(system, PLANTER);
     }
 
+    protected static SectorEntityToken getBuriedEpic() {
+        StarSystemAPI system = getSystem();
+        if (system == null) return null;
+
+        for (SectorEntityToken mote : getEpics(system)) {
+            if (mote.getCustomPlugin() instanceof BuriedMoteEntityPlugin) return mote;
+        }
+        return null;
+    }
+
     // The captain's epic, buried and quest-marked so spawners, culls and Lantern Jack leave it alone.
     protected static void placeEpic(Vector2f at) {
         FishermanChain.Saved saved = FishermanChain.get(false);
         StarSystemAPI system = getSystem();
         if (saved == null || system == null || at == null) return;
 
-        Vector2f clear = LegendaryStarAvoidance.place(system, at, 0f);
         SectorEntityToken mote = system.addCustomEntity(Misc.genUID(), null, FishConstants.BURIED_ENTITY_ID, null,
                 new BuriedMoteEntityPlugin.Params(saved.t2SpeciesId));
-        mote.setLocation(clear.x, clear.y);
+        moveClear(mote, at);
         QuestPond.markPlanted(mote, PLANTER);
 
         FishermanChain.setStage(FishermanChain.Stage.T2_HUNT);
         updateIntel();
+    }
+
+    protected static void moveClear(SectorEntityToken mote, Vector2f at) {
+        Vector2f clear = LegendaryStarAvoidance.place(mote.getContainingLocation(), at, 0f);
+        mote.setLocation(clear.x, clear.y);
     }
 
     public static void updateIntel() {
