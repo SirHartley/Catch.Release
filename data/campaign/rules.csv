@@ -3605,7 +3605,7 @@ $catchreleaseStage == 3
 $catchreleaseTargetMet","CatchReleaseCMD takeTarget
 CatchReleaseCMD giveOutfitter
 CatchReleaseCMD tokens
-AddTextSmall ""Basic outfitter unlocked"" highlight","""There. See what I meant?"" The Fisherman has your catch brought up beside him. ""Nothing wrong with your rig. This is what you get working thinner fabric. Keep the retrieval records; a buyer may want to know where it came from.""
+AddTextSmall ""Basic outfitter unlocked"" highlight","""There."" He brings up a feed of your catch. It seems to jitter and warp as if viewed through a bad connection. ""See what I meant? Nothing wrong with your rig. This is what you get working thinner fabric. Keep the retrieval records; a buyer may want to know where it came from.""
 
 He has your fleet entered on the outfitter's books. ""You ought to have a look at the rest of the gear, now you've used the basic equipment.""","0:catchrelease_introShopLook:""What's an outfitter?""
 10:catchrelease_introShopLater2:""Got it.""
