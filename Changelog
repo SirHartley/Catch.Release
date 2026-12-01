@@ -198,6 +198,7 @@ Fixed - Equipment help no longer mentions an undrawn single-use marker
 
 Text and UI
 Added - Hover the fish on the catch result to see its item tooltip
+Added - Crate tooltips show the heaviest fish
 Adjusted - Clearer fishing settings and AddFish help
 Adjusted - Fisherman sale screen: "Pack into crates" moved to the Sell row
 Note - Catch.Release now requires PatchLib
