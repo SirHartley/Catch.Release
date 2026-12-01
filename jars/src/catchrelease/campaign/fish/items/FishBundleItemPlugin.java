@@ -175,6 +175,7 @@ public class FishBundleItemPlugin extends BaseSpecialItemPlugin {
         Map<FishGrade, Integer> byGrade = new EnumMap<>(FishGrade.class);
         FishGrade bestGrade = FishGrade.TERRIBLE;
         float longest = 0f;
+        float heaviest = 0f;
         float leastAberration = 1f;
         float mostAberration = 0f;
         for (FishCatch entry : contents) {
@@ -182,13 +183,15 @@ public class FishBundleItemPlugin extends BaseSpecialItemPlugin {
             byGrade.merge(grade, 1, Integer::sum);
             if (grade.rank > bestGrade.rank) bestGrade = grade;
             longest = Math.max(longest, entry.length);
+            heaviest = Math.max(heaviest, entry.weight);
             leastAberration = Math.min(leastAberration, entry.aberration);
             mostAberration = Math.max(mostAberration, entry.aberration);
         }
 
-        tooltip.addPara("%s, best %s, longest %s.", opad, Misc.getGrayColor(), h,
+        tooltip.addPara("%s, best %s, longest %s, heaviest %s.", opad, Misc.getGrayColor(), h,
                 FishItemTooltips.plural(contents.size(), "specimen", "specimens"), bestGrade.name,
-                String.format("%.2f m", longest)).setHighlightColors(h, bestGrade.getColor(), h);
+                String.format("%.2f m", longest), String.format("%.1f kg", heaviest))
+                .setHighlightColors(h, bestGrade.getColor(), h, h);
 
         FishGrade[] grades = FishGrade.values();
         for (int i = grades.length - 1; i >= 0; i--) {
