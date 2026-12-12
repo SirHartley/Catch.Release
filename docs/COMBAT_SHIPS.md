@@ -115,14 +115,16 @@ Engine limits:
 
 ## Monstrance: Breach Trawler
 
-An escort cruiser for the battle line. Two Breach Lights are built into the hull, on the round housings either side of the reactor bulb, so the ship fights broadside on, its lights covering the line's flanks: the motes clear fighters and missiles and push enemy ships away. The ship system turns them on.
+An escort cruiser for the battle line. Two Breach Lights are built into the hull, on the round housings either side of the reactor bulb, one covering each side from 15° to 143° off the bow. A light held on one spot opens a breach there, and the motes that surface in it strip shields and phase cloaks and clear fighters and missiles. The ship system turns the lights on.
 
 - **Stats:** a sturdy, slow cruiser with a wide front shield, 3 small ballistic mounts and one modular bay. Dissipation stays above 5% of flux capacity so the lights can run while the guns fire. No `CIVILIAN` hint: the admiral AI keeps civilian hulls out of the fight (`obf/combat/ai/admiral/G.java`, 0.98.5a-RC4).
 - **Standard variant:** 3 light dual machine guns and a Xyphos wing for point defence.
 - **System:** a toggle. It charges up over 1.5 s, builds hard flux at 5% of the ship's flux capacity per second while on, takes 1 s to shut down and has a 4 s cooldown. While it runs, the reactor glow sprite shows over the hull, flickering in during the charge-up, and the hull jitters, hard through the charge-up and slightly once lit. The lights come on with the campaign beam's flash when the charge-up ends, and each lamp's lens glow lights with them. Sounds as in the campaign: each light plays the beam toggle sound, and the player's own ship the ability's on and off sounds.
-- **Lights:** each light throws the campaign's fan beam: its fill, light and distortion lenses, drawn under the ships. It sweeps back and forth across its mount's 108° arc, with the campaign's sine wobble, and leans onto an enemy ship within its reach and arc for a few seconds, as the campaign beam locks onto a contact.
-- **Motes:** while the system is fully on, each light surfaces about one mote a second at a random point in its cone, up to 8 per ship. A mote lives 6 s, drifts slowly and is drawn like a campaign mote in a `FishRarity` colour, never quest gold. They only affect the other side:
-  - an enemy ship it touches drops its shield or phase cloak and cannot raise it for 1 s;
+- **Lights:** each light throws the campaign's fan beam: its fill, light and distortion lenses, drawn under the ships, brighter at rest than in the campaign, with a GraphicsLib light on hulls in the beam. The lights never overlap the hull (Philipp, 2026-12-12): each covers 15° to 143° off the bow on its side, so the two never meet and a strip about 100 wide straight ahead stays unlit.
+- **Aim:** a light turns toward the cursor on the player's ship, and toward the ship's target, or else the enemy ship nearest its beam, under AI. A point just outside a light's arc pulls it to the arc's edge, so both lights bracket a target dead ahead. With nothing to aim at it sweeps its arc with the campaign's sine wobble.
+- **Breach:** a light held on one spot opens a breach there over 1.5 s, 160 in radius and 280 to 800 out. The breach follows the aim point slowly (60/s), so a slow ship stays in it and a fast one leaves; when the aim point leaves it, it closes and opens again at the new spot. Chosen as option A of the 2026-12-12 rework; the other options (a school that swims up the beam, a shutter that sends every mote at the nearest enemy, a legendary that surfaces after a long hold) were not built.
+- **Motes:** an open breach surfaces a mote about twice a second inside it, up to 10 per ship. A sweeping light surfaces about one a second at a random point in its cone, up to 4 per ship; a held light whose breach is not open yet surfaces none. A mote takes 0.4 s to surface, during which nothing touches it, lives 6 s, drifts slowly and is drawn like a campaign mote in a `FishRarity` colour and size with a short tail, never quest gold. They only affect the other side:
+  - an enemy ship it touches, or surfaces inside, drops its shield or phase cloak and cannot raise it for 1 s, with a jitter, arcs and a sound on the ship;
   - an enemy fighter it touches is destroyed;
   - an enemy missile that reaches it is destroyed with it.
 - **AI avoidance and counterplay:** motes are mine-flagged missiles, so ship AI steers around them and point defence can shoot them.
@@ -142,6 +144,7 @@ An escort cruiser for the battle line. Two Breach Lights are built into the hull
 - Does the harpoon fire as a plain weapon, or through a `MagicSubsystem` with charges, a key binding and an AI hook?
 - Do spawned recovered wings count toward deployment points?
 - Do point defence weapons shoot at mine-flagged motes, and does the fan's resting brightness read over combat backgrounds?
+- Not seen in game yet: the aimed lights and breach, the GraphicsLib hull light, the bulb glow, and whether a breach held on a slow ship (shield down for as long as the flux lasts) is too strong at 10 DP. Ship AI picks its facing from weapon arcs and ignores the decorative lights, so an AI Monstrance brackets a target ahead instead of turning a side to it.
 - Refit swap: does the spec `clone()` work through `MethodHandles` at runtime, does `reportAboutToOpenCoreTab` fire when the core UI opens straight into the refit (if not, the close script also has to notice the refit opening), and do fighter wings change the crew figures shown while the swap is active?
 
 ## Implementation plan
@@ -291,3 +294,4 @@ An escort cruiser for the battle line. Two Breach Lights are built into the hull
 
 - [x] 7.1 Hull art and data, escort cruiser stats and one modular bay.
 - [x] 7.2 Light projectors and the light system: cone rendering ported from the campaign renderers, motes as mine-flagged missiles, and system AI. Implemented in `combat/lights`; see [ARCHITECTURE.md](ARCHITECTURE.md#combatlights).
+- [x] 7.3 Aimed lights and the held breach (rework option A), with the brighter fan, hull light, bulb glow, larger motes and the shield break cue.

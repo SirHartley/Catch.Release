@@ -8,6 +8,7 @@ import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import com.fs.starfarer.api.util.Misc;
 import org.lazywizard.lazylib.MathUtils;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -23,11 +24,19 @@ public class BreachMoteRenderer extends BaseCombatLayeredRenderingPlugin {
     private static final String KEY = "catchrelease_breachMotes";
 
     // campaign FishEntityPlugin glow stack
-    public static final float GLOW_SIZE = 22f;
+    public static final float GLOW_SIZE = 30f;
+    public static final float GLOW_RANK_STEP = 6f;
     public static final int GLOW_LAYERS = 6;
     public static final float GLOW_SHRINK = 0.3f;
     // a mote leaving play brighter than this was hit or shot down, not faded out
     public static final float POP_MIN_ALPHA = 0.1f;
+
+    public static final int TAIL_PIECES = 4;
+    public static final float TAIL_SPACING = 0.32f;
+    public static final float TAIL_SWAY = 0.22f;
+    public static final float TAIL_RATE = 7f;
+    public static final float TAIL_PHASE = 0.9f;
+    public static final float TAIL_ALPHA = 0.5f;
 
     public static final int POP_PIECES = 8;
     public static final float POP_SECONDS = 0.6f;
@@ -125,10 +134,11 @@ public class BreachMoteRenderer extends BaseCombatLayeredRenderingPlugin {
         for (Tracked tracked : motes) {
             Vector2f at = tracked.mote().getLocation();
             float alpha = base * tracked.ai().getAlpha();
-            if (alpha <= 0f || !viewport.isNearViewport(at, GLOW_SIZE)) continue;
+            float size = sizeOf(tracked.ai());
+            if (alpha <= 0f || !viewport.isNearViewport(at, size * 2f)) continue;
 
             glow.setColor(tracked.ai().getColor());
-            float size = GLOW_SIZE;
+            renderTail(tracked.ai(), at, size, alpha);
             for (int i = 0; i < GLOW_LAYERS; i++) {
                 glow.setSize(size, size);
                 glow.setAlphaMult(alpha * (i == 0 ? 1f : 0.67f));
@@ -140,6 +150,25 @@ public class BreachMoteRenderer extends BaseCombatLayeredRenderingPlugin {
         for (Pop pop : pops) {
             if (!viewport.isNearViewport(pop.at, POP_REACH + POP_FLASH_SIZE)) continue;
             renderPop(pop, base);
+        }
+    }
+
+    public static float sizeOf(BreachMoteAI ai) {
+        return GLOW_SIZE + GLOW_RANK_STEP * ai.getRarity().rank;
+    }
+
+    // shrinking blobs behind the heading, swaying wider toward the end
+    private void renderTail(BreachMoteAI ai, Vector2f at, float size, float alpha) {
+        Vector2f back = Misc.getUnitVectorAtDegreeAngle(ai.getHeading() + 180f);
+        for (int i = 1; i <= TAIL_PIECES; i++) {
+            float share = i / (float) TAIL_PIECES;
+            float along = size * TAIL_SPACING * i;
+            float sway = size * TAIL_SWAY * share * (float) Math.sin(ai.getAge() * TAIL_RATE - i * TAIL_PHASE);
+            float piece = size * (0.6f - 0.35f * share);
+
+            glow.setSize(piece, piece);
+            glow.setAlphaMult(alpha * TAIL_ALPHA * (1f - 0.6f * share));
+            glow.renderAtCenter(at.x + back.x * along - back.y * sway, at.y + back.y * along + back.x * sway);
         }
     }
 
