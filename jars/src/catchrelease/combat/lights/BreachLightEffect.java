@@ -20,8 +20,8 @@ public class BreachLightEffect implements EveryFrameWeaponEffectPlugin {
 
     public static final float REACH = 900f;
     public static final float HALF_ANGLE = Searchlight.FAN_HALF_ANGLE;
-    // the engine pivots a hardpoint sprite a quarter up its height; the lens is the top of the body
-    public static final float LENS_OFFSET = 14f;
+    // the engine pivots a hardpoint sprite a quarter up its height, where spotlight.png has the body's centre
+    public static final float LENS_OFFSET = 17.5f;
 
     public static final float SWEEP_SPEED = 11f;
     public static final float WOBBLE = 6f;
