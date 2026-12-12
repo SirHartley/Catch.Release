@@ -28,10 +28,22 @@ public class BreachLightEffect implements EveryFrameWeaponEffectPlugin {
     public static final float WOBBLE_RATE = 0.7f;
     public static final float RETURN_RATE = 4f;
 
-    public static final float LOCK_SCAN = 0.5f;
-    public static final float LOCK_EASE_TIME = 1.6f;
-    public static final float LOCK_HOLD = 3f;
-    public static final float LOCK_COOLDOWN = 4f;
+    public static final float AIM_TURN = 80f;
+    public static final float AIM_EASE_TIME = 0.5f;
+    // a point this far outside the arc still pulls the light to the arc's edge
+    public static final float AIM_MARGIN = 20f;
+    public static final float AIM_NEAR = 280f;
+    public static final float AIM_FAR = 800f;
+    public static final float AIM_SCAN = 0.5f;
+    public static final float ON_AIM = 5f;
+
+    public static final float BREACH_RADIUS = 160f;
+    public static final float BREACH_OPEN_TIME = 1.5f;
+    public static final float BREACH_CLOSE_TIME = 0.8f;
+    public static final float BREACH_FOLLOW = 60f;
+    public static final float BREACH_SPREAD = 0.85f;
+    public static final float BREACH_SPAWN_MIN = 0.35f;
+    public static final float BREACH_SPAWN_MAX = 0.55f;
 
     public static final float SPAWN_MIN = 0.8f;
     public static final float SPAWN_MAX = 1.2f;
@@ -41,13 +53,16 @@ public class BreachLightEffect implements EveryFrameWeaponEffectPlugin {
     private float sweep;
     private int sweepDir = Math.random() < 0.5 ? -1 : 1;
     private float wobbleTime;
+    private float offset;
 
-    private ShipAPI lockTarget;
-    private float lockLeft;
-    private float lockBlend;
-    private float lockCooldown;
-    private float lockScan;
-    private float lockOffset;
+    private ShipAPI aimTarget;
+    private float aimScan;
+    private float aimOffset;
+    private float aimBlend;
+    private final Vector2f aimPoint = new Vector2f();
+
+    private final Vector2f breach = new Vector2f();
+    private float breachOpen;
 
     private float level;
     private boolean lit;
@@ -76,20 +91,27 @@ public class BreachLightEffect implements EveryFrameWeaponEffectPlugin {
         level = BreachLightsStats.lightOf(ship);
         if (!engine.isPaused()) {
             float half = weapon.getArc() / 2f;
-            if (level > 0f) {
-                // the sweep holds while a lock leans the light away, and resumes from where it stopped
-                if (lockTarget == null) advanceSweep(half, amount);
-                wobbleTime += amount;
-                advanceLock(amount, engine, weapon, half);
-            } else {
+            boolean aimed = level > 0f && aim(amount, engine, weapon, half);
+            if (level <= 0f) {
                 sweep -= sweep * Math.min(1f, RETURN_RATE * amount);
-                lockTarget = null;
-                lockBlend = Math.max(0f, lockBlend - amount / LOCK_EASE_TIME);
+            } else if (aimed) {
+                // the sweep resumes from where the aim left the light
+                sweep = offset;
+            } else {
+                advanceSweep(half, amount);
             }
+            if (level > 0f) wobbleTime += amount;
 
-            float offset = sweep + WOBBLE * level * (float) Math.sin(wobbleTime * WOBBLE_RATE);
-            offset += (lockOffset - offset) * TrigHelper.smootherStep(lockBlend);
-            weapon.setFacing(ship.getFacing() + weapon.getSlot().getAngle() + MathUtils.clamp(offset, -half, half));
+            float step = amount / AIM_EASE_TIME;
+            aimBlend = MathUtils.clamp(aimBlend + (aimed ? step : -step), 0f, 1f);
+
+            float idle = sweep + WOBBLE * level * (float) Math.sin(wobbleTime * WOBBLE_RATE);
+            float wanted = idle + (aimOffset - idle) * TrigHelper.smootherStep(aimBlend);
+            float turn = AIM_TURN * amount;
+            offset = MathUtils.clamp(offset + MathUtils.clamp(wanted - offset, -turn, turn), -half, half);
+            weapon.setFacing(slotFacing(weapon) + offset);
+
+            advanceBreach(amount, aimed);
         }
 
         updateCone(weapon);
@@ -103,64 +125,95 @@ public class BreachLightEffect implements EveryFrameWeaponEffectPlugin {
         sweepDir = -sweepDir;
     }
 
-    private void advanceLock(float amount, CombatEngineAPI engine, WeaponAPI weapon, float half) {
-        if (lockCooldown > 0f) lockCooldown -= amount;
-
-        if (lockTarget != null) {
-            lockLeft -= amount;
-            float bearing = bearingOf(weapon, lockTarget.getLocation());
-            if (lockLeft <= 0f || !isLockable(weapon, lockTarget, bearing, half)) {
-                lockTarget = null;
-                lockCooldown = LOCK_COOLDOWN;
-            } else {
-                lockOffset = bearing;
-            }
+    // the player's cursor, or for the ai its target, else the enemy nearest the beam
+    private boolean aim(float amount, CombatEngineAPI engine, WeaponAPI weapon, float half) {
+        ShipAPI ship = weapon.getShip();
+        Vector2f focus;
+        if (ship == engine.getPlayerShip() && !engine.isUIAutopilotOn()) {
+            aimTarget = null;
+            focus = ship.getMouseTarget();
+        } else {
+            focus = aiFocus(amount, engine, weapon, half);
         }
+        if (focus == null) return false;
 
-        lockScan -= amount;
-        if (lockTarget == null && lockBlend <= 0f && lockCooldown <= 0f && lockScan <= 0f) {
-            lockScan = LOCK_SCAN;
-            acquire(engine, weapon, half);
-        }
+        Vector2f pivot = weapon.getLocation();
+        float bearing = bearingOf(weapon, focus);
+        if (Math.abs(bearing) > half + AIM_MARGIN) return false;
 
-        float step = amount / LOCK_EASE_TIME;
-        lockBlend = MathUtils.clamp(lockBlend + (lockTarget != null ? step : -step), 0f, 1f);
+        aimOffset = MathUtils.clamp(bearing, -half, half);
+        float distance = MathUtils.clamp(Misc.getDistance(pivot, focus), AIM_NEAR, AIM_FAR);
+        aimPoint.set(MathUtils.getPointOnCircumference(pivot, distance, slotFacing(weapon) + aimOffset));
+        return true;
     }
 
-    // nearest to the beam's axis, not the nearest ship, so the light leans rather than snaps
-    private void acquire(CombatEngineAPI engine, WeaponAPI weapon, float half) {
-        float current = sweep;
+    private Vector2f aiFocus(float amount, CombatEngineAPI engine, WeaponAPI weapon, float half) {
+        ShipAPI target = weapon.getShip().getShipTarget();
+        if (target != null && isAimable(weapon, target, half)) {
+            aimTarget = target;
+            return target.getLocation();
+        }
+
+        if (aimTarget != null && !isAimable(weapon, aimTarget, half)) aimTarget = null;
+        aimScan -= amount;
+        if (aimTarget == null && aimScan <= 0f) {
+            aimScan = AIM_SCAN;
+            aimTarget = nearestToBeam(engine, weapon, half);
+        }
+        return aimTarget == null ? null : aimTarget.getLocation();
+    }
+
+    private ShipAPI nearestToBeam(CombatEngineAPI engine, WeaponAPI weapon, float half) {
         ShipAPI best = null;
         float bestTurn = Float.MAX_VALUE;
         for (ShipAPI other : engine.getShips()) {
-            float bearing = bearingOf(weapon, other.getLocation());
-            if (!isLockable(weapon, other, bearing, half)) continue;
+            if (!isAimable(weapon, other, half)) continue;
 
-            float turn = Math.abs(bearing - current);
+            float turn = Math.abs(bearingOf(weapon, other.getLocation()) - offset);
             if (turn >= bestTurn) continue;
             bestTurn = turn;
             best = other;
         }
-        if (best == null) return;
-
-        lockTarget = best;
-        lockLeft = LOCK_HOLD;
-        lockOffset = bearingOf(weapon, best.getLocation());
+        return best;
     }
 
-    private boolean isLockable(WeaponAPI weapon, ShipAPI other, float bearing, float half) {
+    private boolean isAimable(WeaponAPI weapon, ShipAPI other, float half) {
         ShipAPI ship = weapon.getShip();
-        if (!other.isAlive() || other.isHulk() || other.isFighter() || other.getOwner() == ship.getOwner()) {
+        if (!other.isAlive() || other.isHulk() || other.isFighter() || other.getOwner() == ship.getOwner()
+                || other.getOwner() == 100) {
             return false;
         }
-        if (Math.abs(bearing) > half) return false;
-        return Misc.getDistance(origin, other.getLocation()) - other.getCollisionRadius() <= REACH;
+        if (Math.abs(bearingOf(weapon, other.getLocation())) > half + AIM_MARGIN) return false;
+        return Misc.getDistance(weapon.getLocation(), other.getLocation()) - other.getCollisionRadius() <= REACH;
+    }
+
+    private static float slotFacing(WeaponAPI weapon) {
+        return weapon.getShip().getFacing() + weapon.getSlot().getAngle();
     }
 
     // relative to the slot's own angle, as the sweep is
-    private float bearingOf(WeaponAPI weapon, Vector2f point) {
-        float slotFacing = weapon.getShip().getFacing() + weapon.getSlot().getAngle();
-        return MathUtils.getShortestRotation(slotFacing, Misc.getAngleInDegrees(weapon.getLocation(), point));
+    private static float bearingOf(WeaponAPI weapon, Vector2f point) {
+        return MathUtils.getShortestRotation(slotFacing(weapon), Misc.getAngleInDegrees(weapon.getLocation(), point));
+    }
+
+    // opens where the light is held, follows a slow aim point, and closes when the aim leaves it
+    private void advanceBreach(float amount, boolean aimed) {
+        boolean held = aimed && level > 0.95f && Math.abs(aimOffset - offset) <= ON_AIM;
+        if (held && breachOpen <= 0f) breach.set(aimPoint);
+
+        float away = Misc.getDistance(breach, aimPoint);
+        if (!held || away > BREACH_RADIUS) {
+            breachOpen = Math.max(0f, breachOpen - amount / BREACH_CLOSE_TIME);
+            return;
+        }
+
+        if (away > 0f) {
+            float share = Math.min(1f, BREACH_FOLLOW * amount / away);
+            breach.set(breach.x + (aimPoint.x - breach.x) * share, breach.y + (aimPoint.y - breach.y) * share);
+        }
+        if (breachOpen >= 1f) return;
+        breachOpen = Math.min(1f, breachOpen + amount / BREACH_OPEN_TIME);
+        if (breachOpen >= 1f) spawnTimer = 0f;
     }
 
     private void updateCone(WeaponAPI weapon) {
@@ -180,15 +233,26 @@ public class BreachLightEffect implements EveryFrameWeaponEffectPlugin {
         FishingSounds.playSound("catchrelease_ui_searchlight_toggle", 1.1f, 1.3f, origin, ship.getVelocity());
     }
 
+    // nothing surfaces while a held light is still opening its breach
     public boolean tickSpawn(float amount) {
+        boolean open = isBreachOpen();
+        if (!open && aimBlend > 0f) return false;
+
         spawnTimer -= amount;
         if (spawnTimer > 0f) return false;
-        spawnTimer = MathUtils.getRandomNumberInRange(SPAWN_MIN, SPAWN_MAX);
+        spawnTimer = open ? MathUtils.getRandomNumberInRange(BREACH_SPAWN_MIN, BREACH_SPAWN_MAX)
+                : MathUtils.getRandomNumberInRange(SPAWN_MIN, SPAWN_MAX);
         return true;
     }
 
     public Vector2f randomPoint() {
+        if (isBreachOpen()) return pointInBreach(breach, (float) Math.random(), (float) Math.random());
         return pointInCone(origin, direction, (float) Math.random(), (float) Math.random());
+    }
+
+    public static Vector2f pointInBreach(Vector2f center, float u, float v) {
+        float distance = BREACH_RADIUS * BREACH_SPREAD * (float) Math.sqrt(u);
+        return MathUtils.getPointOnCircumference(center, distance, 360f * v);
     }
 
     // area-uniform over the cone past SPAWN_NEAR, so the wide far end gets most of them
@@ -209,5 +273,17 @@ public class BreachLightEffect implements EveryFrameWeaponEffectPlugin {
 
     public float getDirection() {
         return direction;
+    }
+
+    public boolean isBreachOpen() {
+        return breachOpen >= 1f;
+    }
+
+    public float getBreachOpen() {
+        return breachOpen;
+    }
+
+    public Vector2f getBreach() {
+        return breach;
     }
 }

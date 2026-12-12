@@ -47,8 +47,8 @@
       "type": "BALLISTIC"
     },
     {
-      "angle": 90,
-      "arc": 108,
+      "angle": 80,
+      "arc": 130,
       "id": "WS 004",
       "locations": [-11.5, 46],
       "mount": "HARDPOINT",
@@ -56,8 +56,8 @@
       "type": "DECORATIVE"
     },
     {
-      "angle": -90,
-      "arc": 108,
+      "angle": -80,
+      "arc": 130,
       "id": "WS 005",
       "locations": [-11.5, -46],
       "mount": "HARDPOINT",

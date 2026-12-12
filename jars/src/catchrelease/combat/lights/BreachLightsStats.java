@@ -16,7 +16,9 @@ import java.util.List;
 public class BreachLightsStats extends BaseShipSystemScript {
 
     public static final String SYSTEM_ID = "catchrelease_breach_lights";
-    public static final int MOTE_CAP = 8;
+    public static final int MOTE_CAP = 10;
+    // a sweeping light stops here, so the rest of the cap is kept for an open breach
+    public static final int SWEEP_CAP = 4;
 
     private final List<MissileAPI> motes = new ArrayList<>();
     private List<BreachLightEffect> lamps;
@@ -69,7 +71,8 @@ public class BreachLightsStats extends BaseShipSystemScript {
         motes.removeIf(mote -> !engine.isEntityInPlay(mote));
 
         for (BreachLightEffect lamp : lamps) {
-            if (!lamp.tickSpawn(amount) || motes.size() >= MOTE_CAP) continue;
+            int cap = lamp.isBreachOpen() ? MOTE_CAP : SWEEP_CAP;
+            if (!lamp.tickSpawn(amount) || motes.size() >= cap) continue;
             MissileAPI mote = BreachMoteAI.spawn(engine, ship, lamp.randomPoint());
             if (mote != null) motes.add(mote);
         }

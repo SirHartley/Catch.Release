@@ -2,6 +2,7 @@ package catchrelease.combat.lights;
 
 import catchrelease.campaign.fish.data.FishRarity;
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.MissileAIPlugin;
@@ -40,7 +41,9 @@ public class BreachMoteAI implements MissileAIPlugin {
     }
 
     private final MissileAPI mote;
-    private final Color color;
+    private final FishRarity rarity;
+    private final CollisionClass surfaced;
+    private boolean touchable;
     private float age;
     private float heading;
     private float turn;
@@ -49,7 +52,8 @@ public class BreachMoteAI implements MissileAIPlugin {
     private BreachMoteAI(MissileAPI mote, float heading) {
         this.mote = mote;
         this.heading = heading;
-        this.color = RARITIES.pick().color;
+        this.rarity = RARITIES.pick();
+        this.surfaced = mote.getCollisionClass();
     }
 
     public static MissileAPI spawn(CombatEngineAPI engine, ShipAPI ship, Vector2f at) {
@@ -66,6 +70,8 @@ public class BreachMoteAI implements MissileAIPlugin {
         mote.setMineExplosionRange(AVOID_RANGE);
         mote.setMinePrimed(true);
         mote.setUntilMineExplosion(0f);
+        // nothing touches a pattern until it has surfaced, so one that surfaces inside a hull is seen first
+        mote.setCollisionClass(CollisionClass.NONE);
 
         BreachMoteRenderer.get(engine).add(mote, ai);
         return mote;
@@ -87,17 +93,23 @@ public class BreachMoteAI implements MissileAIPlugin {
         mote.getVelocity().set(drift.x * DRIFT_SPEED, drift.y * DRIFT_SPEED);
         mote.setFacing(heading);
 
+        if (age < FADE_IN) return;
+        if (!touchable) {
+            touchable = true;
+            mote.setCollisionClass(surfaced);
+        }
+
         contactTimer -= amount;
         if (contactTimer > 0f) return;
         contactTimer = CONTACT_INTERVAL;
-        if (!touchPhased(engine)) touchMissiles(engine);
+        if (!touchInside(engine)) touchMissiles(engine);
     }
 
-    // phased hulls never collide, so the engine's own hit never reaches them
-    private boolean touchPhased(CombatEngineAPI engine) {
+    // the engine's own hit never reaches a phased hull, or a hull a mote surfaced inside
+    private boolean touchInside(CombatEngineAPI engine) {
         Vector2f at = mote.getLocation();
         for (ShipAPI ship : engine.getShips()) {
-            if (!ship.isPhased() || ship.isHulk() || ship.getOwner() == mote.getOwner()) continue;
+            if (ship.isHulk() || ship.isFighter() || ship.getOwner() == mote.getOwner()) continue;
             if (Misc.getDistance(at, ship.getLocation()) > ship.getCollisionRadius() + RADIUS) continue;
             if (!CollisionUtils.isPointWithinBounds(at, ship)) continue;
 
@@ -117,7 +129,7 @@ public class BreachMoteAI implements MissileAIPlugin {
             if (missile.getOwner() == mote.getOwner() || missile.isFading() || !engine.isEntityInPlay(missile)) continue;
             if (Misc.getDistance(at, missile.getLocation()) > RADIUS + missile.getCollisionRadius()) continue;
 
-            BreachMoteRenderer.get(engine).pop(missile.getLocation(), color);
+            BreachMoteRenderer.get(engine).pop(missile.getLocation(), rarity.color);
             engine.removeEntity(missile);
             engine.removeEntity(mote);
             return;
@@ -134,6 +146,18 @@ public class BreachMoteAI implements MissileAIPlugin {
     }
 
     public Color getColor() {
-        return color;
+        return rarity.color;
+    }
+
+    public FishRarity getRarity() {
+        return rarity;
+    }
+
+    public float getAge() {
+        return age;
+    }
+
+    public float getHeading() {
+        return heading;
     }
 }
