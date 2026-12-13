@@ -16,6 +16,9 @@ import java.util.EnumSet;
 public class SearchlightGlowRenderer implements LunaCampaignRenderingPlugin {
 
     public static final float SUPERLUMINAL_TIME = 0.4f;
+    // additive light is lost on a bright nebula, so the same sprite first darkens what is under it
+    public static final Color SHADE_COLOR = new Color(28, 10, 44);
+    public static final float SHADE_ALPHA = 0.9f;
 
     public transient SpriteAPI sprite;
 
@@ -29,6 +32,7 @@ public class SearchlightGlowRenderer implements LunaCampaignRenderingPlugin {
     private Vector2f loc;
     private float timePassed = 0f;
     private float extraAlphaMult = 1f;
+    private float shade = 0f;
     private FlickerUtilV2 flicker = new FlickerUtilV2(8f);
 
     public SearchlightGlowRenderer(Vector2f loc, float size, Color color) {
@@ -62,6 +66,7 @@ public class SearchlightGlowRenderer implements LunaCampaignRenderingPlugin {
         timePassed += amount;
         float progress = Math.min(timePassed / SUPERLUMINAL_TIME, 1f);
         extraAlphaMult = 0.8f * TrigHelper.smootherStep(1f - progress);
+        shade = SHADE_ALPHA * TrigHelper.smootherStep(progress);
 
         flicker.advance(amount);
 
@@ -90,17 +95,20 @@ public class SearchlightGlowRenderer implements LunaCampaignRenderingPlugin {
         float alpha;
         if (extraAlphaMult > 0) alpha = extraAlphaMult;
         else alpha = 0.12f - 0.04f * flicker.getBrightness();
-        alpha *= catchrelease.campaign.fish.legendary.LegendaryHaunt.getMantaLampAlpha(loc);
 
-        if (fading) {
-            float fadeT = MathUtils.clamp(1f - (fadeElapsed / fadeDuration), 0f, 1f);
-            alpha *= fadeT;
-        }
-        if (alpha <= 0f) return;
+        float visible = catchrelease.campaign.fish.legendary.LegendaryHaunt.getMantaLampAlpha(loc);
+        if (fading) visible *= MathUtils.clamp(1f - (fadeElapsed / fadeDuration), 0f, 1f);
+        if (visible <= 0f) return;
+
+        sprite.setSize(size * 1.8f, size * 1.8f); // x2: size is a radius, not a diameter
+
+        sprite.setNormalBlend();
+        sprite.setAlphaMult(shade * visible * viewport.getAlphaMult());
+        sprite.setColor(SHADE_COLOR);
+        sprite.renderAtCenter(loc.x, loc.y);
 
         sprite.setAdditiveBlend();
-        sprite.setSize(size * 1.8f, size * 1.8f); // x2: size is a radius, not a diameter
-        sprite.setAlphaMult(alpha);
+        sprite.setAlphaMult(alpha * visible);
         sprite.setColor(color);
         sprite.renderAtCenter(loc.x, loc.y);
     }
