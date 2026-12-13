@@ -16,6 +16,12 @@ public final class BreachDisc {
 
     // the fill tiles at one texel per world unit, offset by uOff and vOff in texture units
     public static void drawFill(float x, float y, float radius, SpriteAPI fill, float uOff, float vOff, float alpha) {
+        drawFill(x, y, radius, fill, uOff, vOff, alpha, 0f, 0f);
+    }
+
+    // core is the share of the radius held at full alpha; glow adds the fill again, additive, at that share of alpha
+    public static void drawFill(float x, float y, float radius, SpriteAPI fill, float uOff, float vOff, float alpha,
+                                float core, float glow) {
         if (radius <= 0f || alpha <= 0f) return;
         float fillSizeWorld = fill.getWidth();
 
@@ -31,25 +37,11 @@ public final class BreachDisc {
 
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        emitDisc(x, y, radius, fillSizeWorld, uOff, vOff, alpha, core);
 
-        // annuli, not one fan, so alpha falls off along a curve
-        for (int ring = 0; ring < RINGS; ring++) {
-            float tInner = ring / (float) RINGS;
-            float tOuter = (ring + 1) / (float) RINGS;
-
-            float alphaInner = falloff(tInner) * alpha;
-            float alphaOuter = falloff(tOuter) * alpha;
-
-            GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
-            for (int seg = 0; seg <= SEGMENTS; seg++) {
-                double angle = 2.0 * Math.PI * seg / SEGMENTS;
-                float dx = (float) Math.cos(angle);
-                float dy = (float) Math.sin(angle);
-
-                emitFill(x + dx * radius * tInner, y + dy * radius * tInner, fillSizeWorld, uOff, vOff, alphaInner);
-                emitFill(x + dx * radius * tOuter, y + dy * radius * tOuter, fillSizeWorld, uOff, vOff, alphaOuter);
-            }
-            GL11.glEnd();
+        if (glow > 0f) {
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+            emitDisc(x, y, radius, fillSizeWorld, uOff, vOff, alpha * glow, core);
         }
 
         GL11.glPopAttrib();
@@ -80,6 +72,34 @@ public final class BreachDisc {
     public static float falloff(float t) {
         float inBeam = 1f - t;
         return inBeam * inBeam;
+    }
+
+    // annuli, not one fan, so alpha falls off along a curve
+    private static void emitDisc(float x, float y, float radius, float fillSizeWorld, float uOff, float vOff,
+                                 float alpha, float core) {
+        if (core > 0f) emitAnnulus(x, y, 0f, radius * core, fillSizeWorld, uOff, vOff, alpha, alpha);
+
+        for (int ring = 0; ring < RINGS; ring++) {
+            float tInner = ring / (float) RINGS;
+            float tOuter = (ring + 1) / (float) RINGS;
+
+            emitAnnulus(x, y, radius * (core + (1f - core) * tInner), radius * (core + (1f - core) * tOuter),
+                    fillSizeWorld, uOff, vOff, falloff(tInner) * alpha, falloff(tOuter) * alpha);
+        }
+    }
+
+    private static void emitAnnulus(float x, float y, float from, float to, float fillSizeWorld, float uOff, float vOff,
+                                    float alphaFrom, float alphaTo) {
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
+        for (int seg = 0; seg <= SEGMENTS; seg++) {
+            double angle = 2.0 * Math.PI * seg / SEGMENTS;
+            float dx = (float) Math.cos(angle);
+            float dy = (float) Math.sin(angle);
+
+            emitFill(x + dx * from, y + dy * from, fillSizeWorld, uOff, vOff, alphaFrom);
+            emitFill(x + dx * to, y + dy * to, fillSizeWorld, uOff, vOff, alphaTo);
+        }
+        GL11.glEnd();
     }
 
     private static void emitFill(float x, float y, float fillSizeWorld, float uOff, float vOff, float alpha) {
