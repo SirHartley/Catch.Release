@@ -29,6 +29,7 @@ public final class PondTearRenderer {
     private static int uPxUnit = -1;
     private static int uParallax = -1;
     private static int uMaskOnly = -1;
+    private static int uSoft = -1;
 
     private PondTearRenderer() {
     }
@@ -38,6 +39,7 @@ public final class PondTearRenderer {
         return program != 0;
     }
 
+    // soft 1 keeps the mask's own soft edge and draws only the fill, soft 0 cuts the torn edge
     public static void render(SpriteAPI mask,
                               SpriteAPI noise,
                               SpriteAPI far,
@@ -50,7 +52,8 @@ public final class PondTearRenderer {
                               float heat,
                               float pxUnit,
                               float parallaxX,
-                              float parallaxY) {
+                              float parallaxY,
+                              float soft) {
         if (maskSize <= 0f || alphaMult <= 0f || !isReady()) return;
 
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_TEXTURE_BIT);
@@ -60,6 +63,7 @@ public final class PondTearRenderer {
         GL20.glUniform1f(uHeat, heat);
         GL20.glUniform2f(uParallax, parallaxX, parallaxY);
         GL20.glUniform1f(uMaskOnly, 0f);
+        GL20.glUniform1f(uSoft, soft);
         setEdgeUniforms(mask, maskSize, time, burn, pxUnit);
 
         bindTiled(GL13.GL_TEXTURE3, cloud);
@@ -92,6 +96,7 @@ public final class PondTearRenderer {
         GL20.glUniform1f(uHeat, 0f);
         GL20.glUniform2f(uParallax, 0f, 0f);
         GL20.glUniform1f(uMaskOnly, 1f);
+        GL20.glUniform1f(uSoft, 0f);
         setEdgeUniforms(mask, maskSize, time, burn, pxUnit);
 
         bindEdgeTextures(mask, noise);
@@ -170,6 +175,7 @@ public final class PondTearRenderer {
         uPxUnit = GL20.glGetUniformLocation(program, "pxUnit");
         uParallax = GL20.glGetUniformLocation(program, "parallax");
         uMaskOnly = GL20.glGetUniformLocation(program, "maskOnly");
+        uSoft = GL20.glGetUniformLocation(program, "soft");
 
         GL20.glUniform1i(GL20.glGetUniformLocation(program, "maskTex"), 0);
         GL20.glUniform1i(GL20.glGetUniformLocation(program, "noiseTex"), 1);
