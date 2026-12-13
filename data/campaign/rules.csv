@@ -2264,19 +2264,19 @@ The claim file stays open when the link closes.",,
 catchrelease_wreckOpen,OpenInteractionDialog,$catchrelease_tutorialWreck score:1000,"ShowDefaultVisual
 SetOptionColor catchrelease_wreckTake highlight","Your sensors officer finds an old auxiliary in the debris. Most of its useful fittings have been stripped, but a large servicing frame remains clamped to the dorsal deck.
 
-The frame has its own maneuvering thrusters and a dead transponder. Its docking points could take something nearly the size of a fighter.
+Its docking points could take something the size of a fighter.
 
-Closer inspection shows that all three emergency clamps were fitted from the frame's side. It was attached after the auxiliary was abandoned.","catchrelease_wreckLook:Inspect the derelict
+Closer inspection shows that all three emergency clamps were fitted from the frame's side. It was attached after the hull was abandoned.","catchrelease_wreckLook:Inspect the derelict
 catchrelease_wreckTake:Recover the service assembly
 catchrelease_wreckExplore:Explore the derelict
-defaultLeave:Leave the wreck alone",
-catchrelease_wreckLook,DialogOptionSelected,$option == catchrelease_wreckLook,,"The boarding party finds a cold reactor, empty lockers and a galley nobody thought worth stripping. There are no bodies.
+defaultLeave:Leave the wreck alone","edited ingame - for review - changes: text"
+catchrelease_wreckLook,DialogOptionSelected,$option == catchrelease_wreckLook,,"The boarding party finds a cold reactor, empty lockers and a galley full of spoiled supplies. There are no bodies.
 
 Your ops chief sends an image of the external frame.
 
-""LYNE markings. Looks like rig-servicing equipment. Some of these codes aren't in our registry.""
+""Strange markings. Looks like drone-servicing equipment. Some of these codes aren't in our registry.""
 
-Someone has scratched maintenance intervals into the casing by hand. The most recent entry is worn almost smooth.",catchrelease_wreckLook2:Continue,
+Someone has scratched maintenance intervals into the casing by hand. The most recent entry is worn almost smooth.",catchrelease_wreckLook2:Continue,"edited ingame - for review - changes: text"
 catchrelease_wreckLook2,DialogOptionSelected,$option == catchrelease_wreckLook2,SetOptionColor catchrelease_wreckTake highlight,"The crew can recover the assembly intact, although the cargo chief has some complaints about the clamps.
 
 The dead transponder still holds its last service handshake. The source is listed as Fisherman.","catchrelease_wreckTake:Recover the assembly
@@ -2285,8 +2285,8 @@ defaultLeave:Leave it",
 catchrelease_wreckTake,DialogOptionSelected,$option == catchrelease_wreckTake,"CatchReleaseCMD carryFisherProperty
 CatchReleaseCMD showIntroIntel","The cargo crane brings the frame aboard. Several tonnes of docking hardware and sealed electronics surround an empty cradle.
 
-Your crew secure it in the hold and check the lashings again. Whatever used to fit inside it is missing.","catchrelease_wreckExplore:Explore the derelict
-defaultLeave:Leave",
+Your crew secure it in the hold and check the lashings again. Whatever used to fit inside it does not materialize, despite your salvors best attempts.","catchrelease_wreckExplore:Explore the derelict
+defaultLeave:Leave","edited ingame - for review - changes: text"
 catchrelease_wreckExplore,DialogOptionSelected,$option == catchrelease_wreckExplore,"SalvageGenFromSeed
 FireBest ShowSalvageEntityDetails
 FireBest SalvageCheckHostile",,,
@@ -3467,17 +3467,19 @@ $catchreleaseCarrying",CatchReleaseCMD dropFisherProperty,"""That's ours."" The 
 You give him the wreck's coordinates. He passes them to someone out of view, then returns to the channel. ""Much left of the ship?""","0:catchrelease_introHarpoonReturn:""Not much. Do you want the assembly back?""
 10:catchrelease_introHarpoonAsk:""Stripped clean. What was this assembly for?""
 100:catchrelease_fisherBack:""Not much. You can have it back; I won't keep you.""",
-catchrelease_introHarpoonReturn,DialogOptionSelected,$option == catchrelease_introHarpoonReturn,,"""Yes. Bring her alongside; I'll have the deck crew take it.""
+catchrelease_introHarpoonReturn,DialogOptionSelected,$option == catchrelease_introHarpoonReturn,,"""Yes. Come alongside; I'll have the deck crew take it.""
 
-The trawler's cargo boom swings out while your crew release the clamps. A man waiting on the receiving deck signs the transfer under a name already printed on the receipt. The Fisherman watches until the frame is secured.
+The trawler's cargo boom swings out while your crew release the clamps. A man waiting on the receiving deck signs the transfer while a soft chime informs you that the identity chip he used has been marked deceased for at least ninety cycles. 
+
+The Fisherman watches until the frame is secured.
 
 ""That'll save us some trouble. You do any fishing yourself, Captain?""","catchrelease_introWantWork:""Not yet. Is there work in it?""
 catchrelease_introCuriousFish:""What are you fishing for?""
-catchrelease_fisherBack:""I only came to return the equipment.""",
-catchrelease_introHarpoonAsk,DialogOptionSelected,$option == catchrelease_introHarpoonAsk,,"""Part of a LYNE service frame. The drone docks in it when it comes back. Yours has lost most of the machinery, but the mounts are worth keeping.""
+catchrelease_fisherBack:""I only came to return the equipment.""","edited ingame - for review - changes: text"
+catchrelease_introHarpoonAsk,DialogOptionSelected,$option == catchrelease_introHarpoonAsk,,"""Part of a LYNE service frame, used to work the trade. The retrieval drone docks in it when it comes back. Not a machine you can get at any run-of-the-mill port.""
 
 He checks the image again. ""Someone put a fair amount of work into breaking that.""","0:catchrelease_introHarpoonReturn:""Do you want it back?""
-100:catchrelease_fisherBack:""Keep it. I have other business.""",
+100:catchrelease_fisherBack:""Keep it. I have other business.""","edited ingame - for review - changes: text"
 catchrelease_introCastawayAsk,DialogOptionSelected,"$option == catchrelease_fisherIntro score:52
 $global.catchrelease_castawayRescued
 CatchReleaseCMD tokens
@@ -3494,12 +3496,12 @@ catchrelease_introHelloIntercept,DialogOptionSelected,"$option == catchrelease_f
 CatchReleaseCMD tokens
 $catchreleaseStage < 2
 !$catchreleaseCarrying
-$catchrelease_fisherInterceptOpened",,"""Captain. I take it you haven't worked a rupture before.""
+$catchrelease_fisherInterceptOpened",,"""I take it you haven't worked a rupture before?""
 
 The Fisherman has your fleet on his plot. He waits for your answer without closing the distance any further.","0:catchrelease_introWantWork:""No. Is there work in it?""
 10:catchrelease_introCurious:""No. What even is this place?""
 30:catchrelease_introSpawnQuestion:""Where did you just come from?""
-100:catchrelease_fisherBack:""I'm just passing through.""",
+100:catchrelease_fisherBack:""I'm just passing through.""","edited ingame - for review - changes: text"
 catchrelease_introHelloRating,DialogOptionSelected,"$option == catchrelease_fisherIntro score:50
 CatchReleaseCMD tokens
 $catchreleaseStage < 2
@@ -3519,22 +3521,22 @@ $catchreleaseStage < 2
 The Fisherman moves closer to the pickup to hear your answer over the machinery.","0:catchrelease_introWantWork:""I'm looking for work.""
 10:catchrelease_introCurious:""I want to know what you're doing out here.""
 100:catchrelease_fisherBack:""Not today.""",
-catchrelease_introWantWork,DialogOptionSelected,$option == catchrelease_introWantWork,,"""You could do worse than fishing. You've got a ship; I can give you the rig. Bring something back with it and we'll see how you get on.""
+catchrelease_introWantWork,DialogOptionSelected,$option == catchrelease_introWantWork,,"""Work? You could do worse than fishing. You've got a ship; I can give you the equipment. Bring something back with it and we'll see how you get on.""
 
-Your deck officer receives a handling manifest and calls for permission to bring the trawler alongside.",catchrelease_intro_rod:Authorize the equipment transfer.,
+Your deck officer receives a handling manifest and calls for permission to bring the trawler alongside.",catchrelease_intro_rod:Authorize the equipment transfer.,"edited ingame - for review - changes: text"
 catchrelease_introCuriousIntercepted,DialogOptionSelected,"$option == catchrelease_introCurious
-$entity.catchrelease_intercepted",,"""It's a patch of unstable realspace. We use it to fish. Come alongside and I'll get you equipped, if you want. You can have a look at our catch while the deck crews are busy, but you'll learn more bringing in one of your own.""","catchrelease_intro_rod:""All right. Bring the rig over.""
-catchrelease_fisherBack:""No, thanks. I was only curious.""",
+$entity.catchrelease_intercepted",,"""It's a patch of unstable realspace. We use it to fish. I'll get you equipped, if you want. You can have a look at our catch while the deck crews are busy, but you'll learn more bringing in one of your own.""","catchrelease_intro_rod:""All right.""
+catchrelease_fisherBack:""No, thanks. I was only curious.""","edited ingame - for review - changes: text, option catchrelease_intro_rod label"
 catchrelease_introCuriousFish,DialogOptionSelected,"$option == catchrelease_introCuriousFish
 !$entity.catchrelease_intercepted",,"""Fish, Captain. Says so on the crates."" He grins and lets you look at the loading deck behind him.
 
-""We trawl the breaches and pull up fish using heavy equipment. It's not glorious, but it pays the bills.""","catchrelease_intro_rod:""Okay. Got a spare rig?""
-catchrelease_fisherBack:""That's not for me.""",
+""We trawl the breaches and pull up fish using heavy equipment. It's not glorious, but it pays the bills.""","catchrelease_intro_rod:""Okay. Get me equipped.""
+catchrelease_fisherBack:""That's not for me.""","edited ingame - for review - changes: option catchrelease_intro_rod label"
 catchrelease_introCurious,DialogOptionSelected,"$option == catchrelease_introCurious
 !$entity.catchrelease_intercepted",,"""Fishing. There's a market for what comes through a breach, if you can get it aboard. Want to try? I've got a rig you can use.""","catchrelease_intro_rod:""I'll try it. Bring the rig over.""
 catchrelease_fisherBack:""No, thanks. I was only curious.""",
-catchrelease_introSpawnQuestion,DialogOptionSelected,$option == catchrelease_introSpawnQuestion,,"""Nearby. We're easy to miss with the rigs stowed. Your sensor officer has plenty else to watch out here. Were you going to try the rupture?""","10:catchrelease_introCurious:""What is this place?""
-100:catchrelease_fisherBack:""I'm not interested.""",
+catchrelease_introSpawnQuestion,DialogOptionSelected,$option == catchrelease_introSpawnQuestion,,"""Nearby. We're easy to miss with the rigs stowed, and your sensor officer has plenty else to watch out here. Were you going to try the rupture?""","10:catchrelease_introCurious:""What is this place?""
+100:catchrelease_fisherBack:""I'm not interested.""","edited ingame - for review - changes: text"
 catchrelease_introRodQuestion,DialogOptionSelected,$option == catchrelease_introRodQuestion,,"""ROD device.""
 
 Your science officer quietly points out that the D already stands for Device. The Fisherman hears this. ""Yes.""","0:catchrelease_introRodMeaning:""What do the other letters stand for?""
@@ -3548,16 +3550,20 @@ catchrelease_intro_rod,DialogOptionSelected,$option == catchrelease_intro_rod,"C
 CatchReleaseCMD tokens
 FireAll CatchReleaseIntroRodQuestions","Availability is confirmed and your ops chief starts barking commands to receive the new equipment. The LYNE drone coming across on the trawler's cargo boom is the size of a medium fighter, maneuvering gear built around an arcane-looking central assembly.
 
-""Yes, that's the right figure,"" the Fisherman tells your officer as he does a double take on the emissions profile. ""Give it some room on the working deck. You'll want that clear when it launches; the exhaust isn't good for your health.""
+The Fisherman meets you at the loading bay. The burly man commands the presence of a seasoned captain, the burning smell of space emenating from his coat as if bathed in it.
 
-He sends your helm a nav mark. ""There's a patch nearby you can start with. Bring back a fish and we'll go over the retrieval.""",,
+""Nice to meet you in person, Captain. Heard much about you.""
+
+He turns towards the assembly.
+
+""Pride and joy of the fishing fleets, these drones. The tidecounters hate em with a passion. Understandable, considering they punch straight into hyperspace. You'll want to stay clear when it launches; the exhaust isn't good for your health.""",,"edited ingame - for review - changes: text"
 catchrelease_introRodOperateOption,CatchReleaseIntroRodQuestions,!$catchrelease_introAskedRodOperate,,,"catchrelease_introRodOperate:""How do I operate it?""",
-catchrelease_introRodTrustOption,CatchReleaseIntroRodQuestions,!$catchrelease_introAskedRodTrust,,,"catchrelease_introRodTrust:""You hand this to anyone who asks?""",
-catchrelease_introRodContinueOption,CatchReleaseIntroRodQuestions,,,,"100:catchrelease_introRodGo:""I'll bring you a fish.""",
+catchrelease_introRodTrustOption,CatchReleaseIntroRodQuestions,!$catchrelease_introAskedRodTrust,,,"catchrelease_introRodTrust:""You hand these to anyone who asks?""","edited ingame - for review - changes: option catchrelease_introRodTrust label"
+catchrelease_introRodContinueOption,CatchReleaseIntroRodQuestions,,,,"100:catchrelease_introRodGo:""So, what next?""","edited ingame - for review - changes: option catchrelease_introRodGo label"
 catchrelease_introRodOperate,DialogOptionSelected,$option == catchrelease_introRodOperate,"$catchrelease_introAskedRodOperate = true
-FireAll CatchReleaseIntroRodQuestions","""Bring the fleet close to a rupture and activate the ROD. Let it finish opening, then pick a spot inside and activate it again to send the drone in. It'll go after the fish nearby and bring the catch back.""
+FireAll CatchReleaseIntroRodQuestions","""Bring the fleet close to a rupture and activate the ROD. Let it finish opening, then pick a spot inside and activate it again to send the drone in. It'll go after the patterns nearby and bring the catch back.""
 
-He has the controls sent to your helm. ""Activate it while the drone's hunting if you want to recall it. Give it room to come home.""",,
+He has the controls sent to your helm. ""Activate it while the drone's hunting if you want to recall it. Give it room to come home.""",,"edited ingame - for review - changes: text"
 catchrelease_introRodTrust,DialogOptionSelected,$option == catchrelease_introRodTrust,"$catchrelease_introAskedRodTrust = true
 FireAll CatchReleaseIntroRodQuestions","""No. I give it to captains that will not squander it. You've got a working ship and a crew who can handle it, and the rig won't earn either of us much sitting on my deck and taking up space.""",,
 catchrelease_introRodGo,DialogOptionSelected,$option == catchrelease_introRodGo,"FireBest CatchReleaseIntroBrief
@@ -3565,17 +3571,21 @@ CatchReleaseCMD showIntroIntel",,,
 catchrelease_introTurnIn2,DialogOptionSelected,"$option == catchrelease_fisherIntro score:62
 CatchReleaseCMD tokens
 $catchreleaseStage == 2
-$catchreleaseTargetMet",CatchReleaseCMD takeTarget,"The Fisherman stops a crewman from taking the catch below. ""Leave it here a moment. Captain ought to have a proper look at the first one.""
+$catchreleaseTargetMet",CatchReleaseCMD takeTarget,"You meet the Fisherman at the loading ramp.
+
+He stops a crewman from taking the catch to the freezers. ""Leave it here a moment. Captain ought to have a proper look at the first one.""
 
 He turns back to you. ""Well done. How did you find it?""","catchrelease_introFirstProud:""I could get used to it.""
 catchrelease_introFirstQuestion:""I'd like to know what I just caught.""
-catchrelease_introFirstContinue:""I'm still getting used to the rig.""",
+catchrelease_introFirstContinue:""I'm still getting used to the rig.""","edited ingame - for review - changes: text"
 catchrelease_introFirstProud,DialogOptionSelected,$option == catchrelease_introFirstProud,,"""You might. I still look forward to seeing what comes back.""","catchrelease_introFirstQuestion:""What did I actually catch?""
 catchrelease_introFirstContinue:Continue",
-catchrelease_introFirstQuestion,DialogOptionSelected,$option == catchrelease_introFirstQuestion,,"""A pattern. That's the name you'll find in the technical records. You can carry on calling it a fish; most people do.""","catchrelease_introFirstContinue:""Explain.""",
-catchrelease_introFirstContinue,DialogOptionSelected,$option == catchrelease_introFirstContinue,FireAll CatchReleaseIntroFirstQuestions,"""The LYNE's the drone; the ROD is what gets hold of a catch on the other side. It brings something through that spacers call a ghost. Crossing gives it the shape you see here. That's what I mean when I say 'pattern'.""
+catchrelease_introFirstQuestion,DialogOptionSelected,$option == catchrelease_introFirstQuestion,,"""A pattern. That's the name you'll find in the technical records. You can carry on calling it a fish; most people do.""
 
-The crewman lifts the container a little so you can see it better. The Fisherman lets you look.",,
+He gives the clearly fish-shaped thing in the nearby crate a hard look.","catchrelease_introFirstContinue:""Explain.""","edited ingame - for review - changes: text"
+catchrelease_introFirstContinue,DialogOptionSelected,$option == catchrelease_introFirstContinue,FireAll CatchReleaseIntroFirstQuestions,"""That retrieval drone you got? It's called a LYNE. Each drone carries something called a ROD. That piece of machinery is what gets hold of a catch on the other side. It brings something through that spacers call a ghost. Crossing gives it the shape you see here. That's what I mean when I say 'pattern'.""
+
+The crewman lifts the container a little so you can see it better. The Fisherman lets you look.",,"edited ingame - for review - changes: text"
 catchrelease_introFirstShapeOption,CatchReleaseIntroFirstQuestions,!$catchrelease_introAskedFishShape,,,"catchrelease_intro_ghosts:""Why a fish?""",
 catchrelease_introFirstGhostOption,CatchReleaseIntroFishShapeQuestions,!$catchrelease_introAskedGhostWord,,,"catchrelease_introGhostWord:""Ghost is an odd name for it.""",
 catchrelease_introFirstShapeToldBeforeOption,CatchReleaseIntroFishShapeQuestions,"$catchrelease_introAskedGhostWord
@@ -3591,7 +3601,11 @@ FireBest DialogOptionSelected",,,
 catchrelease_intro_ghosts,DialogOptionSelected,$option == catchrelease_intro_ghosts,"$catchrelease_introAskedFishShape = true
 FireAll CatchReleaseIntroFishShapeQuestions","""It isn't always a fish. We've had crabs, shells, things you'd have trouble fitting a name to. Fish are easier to talk about.""",,
 catchrelease_introGhostWord,DialogOptionSelected,$option == catchrelease_introGhostWord,"$catchrelease_introAskedGhostWord = true
-FireAll CatchReleaseIntroFishShapeQuestions","""Spacers have a lot of names for things out there. Usually a story to go with each one. I've heard enough versions that I wouldn't use any of them as a guide to what you've caught.""",,
+FireAll CatchReleaseIntroFishShapeQuestions","""Spacers have a lot of names for things out there. Usually a story to go with each one. I've heard enough versions that I wouldn't use any of them as a guide to what you've caught.""
+
+He gives your catch another look. 
+
+""They also don't like it very much.""",,"edited ingame - for review - changes: text"
 ,,,,,,
 catchrelease_introFirstQuestionsBack,DialogOptionSelected,$option == catchrelease_introFirstQuestionsBack,FireAll CatchReleaseIntroFirstQuestions,,,
 catchrelease_introFirstDone,DialogOptionSelected,"$option == catchrelease_introFirstDone
@@ -3645,7 +3659,7 @@ Your deck officer asks about the launcher controls. ""Have your gunnery officer 
 catchrelease_introLightQuestion,DialogOptionSelected,$option == catchrelease_introLightQuestion,$catchreleaseIntroLightAsked = true,"""Enough of a breach for the harpoon. An ordinary drone won't find its way back through it. That's why I'm giving you both.""
 
 He adds, ""Don't use the lights around inhabited traffic.""","catchrelease_introLightQuestion_continue:""Because of what they do to the fabric?""",
-catchrelease_introLightQuestion_continue,DialogOptionSelected,$option == catchrelease_introLightQuestion_continue,FireAll CatchReleaseIntroDeepQuestions,"""Yes. You can point them away from a ship and still affect the people aboard. Find somewhere clear. If a patrol tells you to shut down, do as you're told.""",,
+catchrelease_introLightQuestion_continue,DialogOptionSelected,$option == catchrelease_introLightQuestion_continue,FireAll CatchReleaseIntroDeepQuestions,"""Yes. You can point them away from a ship and still affect the people aboard, take a guess at what it'll do to a hapless dust-eater. Find somewhere clear. If a patrol tells you to shut down, do as you're told.""",,"edited ingame - for review - changes: text"
 catchrelease_introHarpoonQuestion,DialogOptionSelected,$option == catchrelease_introHarpoonQuestion,"$catchreleaseIntroHarpoonAsked = true
 FireAll CatchReleaseIntroDeepQuestions","""It's how the display shows the return trace. There's no cable out there. The connection brings the catch across; your crew don't have to haul it in.""",,
 catchrelease_introWeaponQuestion,DialogOptionSelected,$option == catchrelease_introWeaponQuestion,"$catchreleaseIntroWeaponAsked = true
@@ -3709,7 +3723,7 @@ catchrelease_briefRod,CatchReleaseIntroBrief,"CatchReleaseCMD tokens
 $catchreleaseTargetSet
 $catchreleaseStage == 2
 $catchreleaseTargetPlaced","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetWhere
-CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""Bring me $catchreleaseTarget from a local rupture in $catchreleaseTargetWhere. One specimen will do. Use the drone, and keep the retrieval record; we'll go over it when you're back.""",100:catchrelease_fisherBack:Continue,
+CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""Bring me $catchreleaseTarget from a local rupture in the $catchreleaseTargetWhere. One specimen will do. Use the drone, and keep the retrieval record; we'll go over it when you're back.""",100:catchrelease_fisherBack:Continue,"edited ingame - for review - changes: text"
 catchrelease_briefOne,CatchReleaseIntroBrief,"CatchReleaseCMD tokens
 $catchreleaseTargetSet
 $catchreleaseStage == 3
@@ -3728,7 +3742,7 @@ catchrelease_introWaiting2,DialogOptionSelected,"$option == catchrelease_fisherI
 CatchReleaseCMD tokens
 $catchreleaseStage == 2
 !$catchreleaseTargetMet","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetWhere
-CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""Bring me $catchreleaseTarget from $catchreleaseTargetWhere. You've got all the gear you need. Open a rupture, send the drone in, and bring the catch back here.""",catchrelease_fisherBack:Continue,
+CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""Bring me $catchreleaseTarget from the $catchreleaseTargetWhere. You've got all the gear you need. Open a rupture, send the drone in, and bring the catch back here.""",catchrelease_fisherBack:Continue,"edited ingame - for review - changes: text"
 catchrelease_introWaiting3,DialogOptionSelected,"$option == catchrelease_fisherIntro score:58
 CatchReleaseCMD tokens
 $catchreleaseStage == 3
@@ -4318,7 +4332,7 @@ catchrelease_fq_interment_offerOptionsExtraQuestion,CatchReleaseFleetQuestOfferO
 catchrelease_fq_interment_extraQuestion,CatchReleaseFleetQuestExtraQuestionText,$entity.catchrelease_fleetQuestType == interment,,"""Good company on a long passage. Thorough about the work. Thorough about other people's work, too, which could be less welcome.""
 
 The convoy master looks back at the will. ""They would have checked this clause before departure. I should have done the same.""",,
-catchrelease_introToldBefore,DialogOptionSelected,$option == catchrelease_introToldBefore,$catchrelease_introAskedToldBefore = true,"""I wanted you to know how to bring it back before we got into what it might be. Ask your questions, Captain. We're not going anywhere yet.""",catchrelease_introFirstQuestionsBack:Continue,
+catchrelease_introToldBefore,DialogOptionSelected,$option == catchrelease_introToldBefore,$catchrelease_introAskedToldBefore = true,"""I wanted you to know how to bring it back before we got into what it might be. Hard to pin the topic when you've no reference to speak of, you know?""",catchrelease_introFirstQuestionsBack:Continue,"edited ingame - for review - changes: text"
 catchrelease_startup_offerSkepticalOption,JobSpecificOptions,"$menuState == catchreleaseStartupOffer
 $catchreleaseStartupTerms",,,"101:catchrelease_startup_acceptSkeptical:""I'll supply the fish. Don't mistake that for an endorsement."" (Accept)",
 catchrelease_startup_acceptSkeptical,DialogOptionSelected,$option == catchrelease_startup_acceptSkeptical,"$catchreleaseStartupSkeptical = true 0
