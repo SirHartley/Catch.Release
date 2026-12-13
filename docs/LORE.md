@@ -934,11 +934,11 @@ The Fisherman leaves the catch aboard: it pays for the first upgrade. Introduce 
 
 ### Third assignment
 
-Give two Common range entries and explain range data and the planner: there are now two destinations to plan for. One of the two must be caught in low-coherence space; point the player to the map's coherence view and keep the visit short.
+Give two Common range entries and explain range data and the planner: there are now two destinations to plan for. Do not ask for a low-coherence catch or teach coherence here; the basic tutorial leaves it out.
 
 ### Third return
 
-Show the low-coherence catch's distorted feed without blaming the rig. Unlock range-data purchases and grant two Common, one Uncommon and one Rare range entry.
+Unlock range-data purchases and grant two Common, one Uncommon and one Rare range entry.
 
 The tutorial gates player equipment and knowledge, not the existence of the fishing trade. The rarity grants are progression design and do not imply that rarer fish are stronger.
 

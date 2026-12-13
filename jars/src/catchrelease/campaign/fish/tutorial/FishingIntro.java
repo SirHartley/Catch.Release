@@ -26,7 +26,6 @@ import catchrelease.campaign.fish.shop.FishCurrency;
 import catchrelease.campaign.fish.shop.FishRequirement;
 import catchrelease.campaign.fish.jobs.FishReward;
 import catchrelease.campaign.fish.shop.ShopLesson;
-import catchrelease.campaign.fish.constants.FishConstants;
 import catchrelease.helper.loading.FishSpecLoader;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
@@ -135,7 +134,6 @@ public class FishingIntro {
         public boolean anySpecies;
         public boolean landed;
         public int qualifyingCatches;
-        public String lowCoherenceId;
     }
 
     public static class Keeper implements com.fs.starfarer.api.EveryFrameScript {
@@ -383,12 +381,8 @@ public class FishingIntro {
                 return "Bring the catch back to the Fisherman. It pays for your first upgrade at the outfitter.";
             }
             if (target.stage == CHARTS) {
-                return target.lowCoherenceId == null
-                        ? "The final lesson works from range data: use the fishing planner in the hyperspace map to locate"
-                        + " both charted patterns, catch them, and bring them back."
-                        : "The final lesson works from range data: use the fishing planner in the hyperspace map to locate"
-                        + " both charted patterns, catch them, and bring them back. One must be caught in low-coherence"
-                        + " space: Show Coherence on the map's fishing pane marks where the fabric is thin.";
+                return "The final lesson works from range data: use the fishing planner in the hyperspace map to locate"
+                        + " both charted patterns, catch them, and bring them back.";
             }
 
             return "This lesson moves to open space: use Breach Lights and the Harpoon ability to "
@@ -685,13 +679,11 @@ public class FishingIntro {
         setStage(CHARTS);
 
         List<String> given = new ArrayList<>();
-        String low = giveLowCoherenceChart(given, text);
-        giveNearbyCommonCharts(TutorialConstants.FREE_COMMONS - given.size(), given, text);
+        giveNearbyCommonCharts(TutorialConstants.FREE_COMMONS, given, text);
 
         Target target = new Target();
         target.stage = CHARTS;
         target.speciesIds = given;
-        target.lowCoherenceId = low;
 
         setTarget(target);
 
@@ -1180,7 +1172,6 @@ public class FishingIntro {
                 ask.implement = CatchImplement.BREACH_LAMP;
                 ask.method = FishLogEntry.Method.HARPOON;
             }
-            if (speciesId.equals(target.lowCoherenceId)) ask.lowCoherence = true;
 
             asks.add(ask);
         }
@@ -1244,66 +1235,6 @@ public class FishingIntro {
             if (givenOut != null) givenOut.add(spec.id);
             if (text != null) addRangeDataGainText(spec, text);
         }
-    }
-
-    // one common that can be caught in low-coherence space, near the core if anywhere there is thin enough; null when none
-    protected static String giveLowCoherenceChart(List<String> givenOut, TextPanelAPI text) {
-        List<StarSystemAPI> lessons = new ArrayList<>();
-        for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (isLessonSystem(system) && isLowCoherence(system)) lessons.add(system);
-        }
-
-        List<StarSystemAPI> near = CoreWorlds.inBand(CoreWorlds.keepNear(lessons),
-                0f, TutorialConstants.CHART_TARGET_RANGE_LY);
-        FishSpec spec = pickLowCoherenceCommon(near);
-
-        if (spec == null) {
-            lessons.sort(Comparator.comparing(system -> Misc.getDistanceLY(
-                    Global.getSector().getPlayerFleet().getLocationInHyperspace(), system.getLocation())));
-            for (StarSystemAPI system : lessons) {
-                spec = pickLowCoherenceCommon(List.of(system));
-                if (spec != null) break;
-            }
-        }
-
-        if (spec == null) {
-            Global.getLogger(FishingIntro.class).warn(
-                    "No common pattern reachable in low-coherence space; the range data lesson asks for no coherence.");
-            return null;
-        }
-
-        FishLog.unlockLocationData(spec.id);
-        givenOut.add(spec.id);
-        if (text != null) addRangeDataGainText(spec, text);
-
-        return spec.id;
-    }
-
-    // the base reading clears the threshold by the catch spread, so every catch there counts
-    protected static boolean isLowCoherence(StarSystemAPI system) {
-        return !Aberration.isColonySystem(system) && Aberration.naturalAt(system.getLocation(), system)
-                >= FishRequirement.LOW_COHERENCE + FishConstants.ABERRATION_SPREAD;
-    }
-
-    protected static FishSpec pickLowCoherenceCommon(List<StarSystemAPI> systems) {
-        FishRequirement low = new FishRequirement();
-        low.lowCoherence = true;
-        FishSpec best = null;
-        float bestScore = 0f;
-
-        for (FishSpec spec : FishSpecLoader.getAllFishSpecs()) {
-            if (spec == null || spec.id == null || spec.rarity != FishRarity.COMMON) continue;
-            if (!spec.hasHabitat() || spec.spawnWeight <= 0f || !low.couldBeSatisfiedBy(spec)) continue;
-            if (FishLog.isCaught(spec.id) || FishLog.isLocationDataUnlocked(spec.id)) continue;
-
-            float score = getNearbySpawnScore(spec, systems);
-            if (score > bestScore || score == bestScore && score > 0f && spec.id.compareTo(best.id) < 0) {
-                best = spec;
-                bestScore = score;
-            }
-        }
-
-        return bestScore > 0f ? best : null;
     }
 
     protected static List<StarSystemAPI> getNearbyChartSystems() {
@@ -1474,14 +1405,6 @@ public class FishingIntro {
         }
 
         return String.join(" and ", names);
-    }
-
-    public static String describeLowCoherenceTarget() {
-        Target target = getTarget();
-        FishSpec spec = target == null || target.lowCoherenceId == null
-                ? null : FishSpecLoader.getFishSpec(target.lowCoherenceId);
-
-        return spec == null ? "" : spec.getDisplayName();
     }
 
     protected static boolean isPlanted(StarSystemAPI system, String speciesId) {

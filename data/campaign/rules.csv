@@ -3702,17 +3702,6 @@ CatchReleaseCMD tokens
 AddTextSmall ""Range data purchasing unlocked"" highlight","""Both of them. Good."" The Fisherman calls down to have your catches received.
 
 ""I've four more entries for you: two common, one uncommon and a rare one. Anything else you'll have to buy.""",catchrelease_introTurnIn5_cont:Continue,
-catchrelease_introTurnIn5Thin,DialogOptionSelected,"$option == catchrelease_fisherIntro score:65
-CatchReleaseCMD tokens
-$catchreleaseStage == 5
-$catchreleaseTargetMet
-$catchreleaseTargetLowSet","CatchReleaseCMD highlightFishText $catchreleaseTargetLow ""four more entries"" ""common"" ""uncommon"" ""rare""
-CatchReleaseCMD takeTarget
-CatchReleaseCMD finishIntro
-CatchReleaseCMD tokens
-AddTextSmall ""Range data purchasing unlocked"" highlight","""Both of them. Good."" He brings up a feed of the $catchreleaseTargetLow. It seems to jitter and warp as if viewed through a bad connection. ""See what I meant? Nothing wrong with your rig. This is what you get working thinner fabric. Keep the retrieval records; a buyer may want to know where it came from.""
-
-The Fisherman calls down to have your catches received. ""I've four more entries for you: two common, one uncommon and a rare one. Anything else you'll have to buy.""",catchrelease_introTurnIn5_cont:Continue,
 catchrelease_introTurnIn5_cont,DialogOptionSelected,$option == catchrelease_introTurnIn5_cont,,"""You know enough to take work now. Read what they're asking for before you agree to a price. People get particular when it's their money.""
 
 He picks up a tool from the bench. ""Bring me whatever you want to sell. And keep the rig serviced, Captain. I'd rather hear about your catch than your breakdowns.""","catchrelease_introGetFreeRumor:""Heard of anywhere worth fishing?""",
@@ -3732,11 +3721,6 @@ CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""Try for $c
 catchrelease_briefThree,CatchReleaseIntroBrief,"CatchReleaseCMD tokens
 $catchreleaseTargetSet
 $catchreleaseStage == 5",CatchReleaseCMD highlightIntroText $catchreleaseTarget,"""One of each: $catchreleaseTarget. You've got the range data. Put them both in the planner and work out where to go before you leave.""",100:catchrelease_fisherBack:Continue,
-catchrelease_briefThreeThin,CatchReleaseIntroBrief,"CatchReleaseCMD tokens
-$catchreleaseTargetSet
-$catchreleaseStage == 5
-$catchreleaseTargetLowSet","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetLow
-AddTextSmall ""Show Coherence at the bottom of the map's fishing pane marks low-coherence space. Brighter purple is less stable."" highlight","""One of each: $catchreleaseTarget. The $catchreleaseTargetLow has to come out of thin fabric. Switch your map to show coherence before you plan. Out there, watch the coherence reading and make it a short visit.""",100:catchrelease_fisherBack:Continue,
 catchrelease_briefFallback,CatchReleaseIntroBrief,,,,100:catchrelease_fisherBack:Continue,fallback: FishingIntro.rollTarget can fail to place a target
 catchrelease_introWaiting2,DialogOptionSelected,"$option == catchrelease_fisherIntro score:57
 CatchReleaseCMD tokens
@@ -3753,11 +3737,6 @@ catchrelease_introWaiting5,DialogOptionSelected,"$option == catchrelease_fisherI
 CatchReleaseCMD tokens
 $catchreleaseStage == 5
 !$catchreleaseTargetMet","Highlight ""Put them both in the planner""","""One of each of those two patterns. Put them both in the planner and work out your trip before you leave. I'll take the pair when you bring them in.""",catchrelease_fisherBack:Continue,
-catchrelease_introWaiting5Thin,DialogOptionSelected,"$option == catchrelease_fisherIntro score:60
-CatchReleaseCMD tokens
-$catchreleaseStage == 5
-!$catchreleaseTargetMet
-$catchreleaseTargetLowSet",CatchReleaseCMD highlightIntroText $catchreleaseTargetLow,"""One of each of those two patterns, and the $catchreleaseTargetLow from thin fabric. The coherence view on your map shows you where. I'll take the pair when you bring them in.""",catchrelease_fisherBack:Continue,
 catchrelease_introNoExplain,DialogOptionSelected,"$option == catchrelease_fisherIntro
 CatchReleaseCMD tokens
 $catchreleaseStage == 3
