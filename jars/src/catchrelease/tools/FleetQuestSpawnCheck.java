@@ -55,9 +55,9 @@ public final class FleetQuestSpawnCheck {
             f.commanderValues.put(MemFlags.ENTITY_MISSION_IMPORTANT, true);
             f.checkSpawn("commander is marked important");
             f.commanderValues.remove(MemFlags.ENTITY_MISSION_IMPORTANT);
-            f.checkSpawn("tutorial is not complete");
+            f.checkSpawn("outfitter lesson is not complete");
 
-            f.tutorialStage = FishingIntro.DONE;
+            f.tutorialStage = FishingIntro.CHARTS;
             f.fleetValues.put(FleetQuest.QUEST_FLAG, true);
             List<String> errors = new ArrayList<>();
             require(FleetQuest.startOn(f.giver, FleetQuestType.CLAIM_ASSAY, errors::add) == null,

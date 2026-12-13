@@ -1132,7 +1132,7 @@ Java custom-panel behavior, sprite state, drawing gotchas and minigame UI timing
 - The step 2 catch stays aboard after its hand-in and stays the tutorial's ask (`Target.stage` becomes `OUTFITTER`), so the intel and `FishBuyer`'s sale protection keep it until it pays for the tutorial shop's tier. `createShopLesson()` charges one specimen of it, or nothing when none is aboard (only after a broken conversation). The lights lesson keeps a boat in its system (`ensureTargetBoat`, `TutorialBoatKeeper`) for the continuity question (`$catchreleaseContinuityQuestionAvailable`).
 - The returning-player skip is available only before the R.O.D. lesson begins. The saved Luna setting controls future campaigns and remains disabled when the player turns it off.
 - Tutorial single-target protection advances only when the requested species could naturally spawn at the current location with the required implement. The count carries between valid locations and pauses elsewhere.
-- No bar, local fleet, or distress fleet job may appear before `FishingIntro.isOpenForWork()` or tutorial completion as appropriate. Equipment requirements are limited to gear the player owns.
+- No bar, camp, fleet quest or distress job may appear before `FishingIntro.isOpenForWork()`, which opens when the outfitter lesson ends. Equipment requirements are limited to gear the player owns.
 - Code outside `FishingIntro` reads the tutorial through its named predicates (`isPointed`, `isUnderway`, `isLightsLesson`, `isOutfitterLessonOpen`, `isOpenForWork`, `isOutfitterOpen`, `isComplete`), never a stage number. Only `CatchReleaseCMD.writeTokens` passes the raw stage to `rules.csv` (`$catchreleaseStage`).
 
 ### Distress and reusable framework boundaries

@@ -25,7 +25,7 @@ public class CatchReleaseDistressProvider implements DistressCallProvider {
 
     @Override
     public boolean isEligible(DistressCallSpec spec, StarSystemAPI system) {
-        if (!FishingIntro.isComplete()) return false;
+        if (!FishingIntro.isOpenForWork()) return false;
         if (FleetQuestSpawner.countActive() > 0) return false;
 
         FleetQuestType type = typeFor(spec);
