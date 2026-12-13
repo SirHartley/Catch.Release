@@ -165,6 +165,9 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
     public static final String LAMP_HAUL = "$catchrelease_lampHaul";
     public static final String LAMP_ALREADY_DARK = "$catchrelease_lampAlreadyDark";
 
+    // vanilla's default, which the custom panels clear
+    public static final String PROMPT = "You decide to...";
+
     protected transient InteractionDialogPlugin behind;
     protected transient boolean panelOpen;
 
@@ -984,7 +987,8 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
                 catchrelease.campaign.fish.fisherman.FishermanConstants.DIALOG_DIM);
 
         dialog.showTextPanel();
-        dialog.showVisualPanel();
+        if (!PersonCard.rebuild(dialog, PersonCard.getActive(dialog))) dialog.showVisualPanel();
+        dialog.setPromptText(PROMPT);
 
         if (behind != null) dialog.setPlugin(behind);
 

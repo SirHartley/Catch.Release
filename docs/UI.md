@@ -240,6 +240,11 @@ Fisherman identity and vanilla person-panel setup are covered by
   `showCustomVisualDialog()` when the panel must have none.
 - `FishShopDialog` takes an optional close callback. Colony use may dismiss the
   interaction; Fisherman use must restore the conversation.
+- The panels hide the text and visual panels and clear the prompt. On close,
+  `CatchReleaseCMD.resume` rebuilds the person card with `PersonCard.rebuild` and sets
+  the prompt back to vanilla's `CatchReleaseCMD.PROMPT`. `showVisualPanel()` alone
+  resizes the hidden card to the text panel's size, which lays it out again with the
+  portrait about 25 px to the right.
 - `FishermanSurveyDialog` (range data) uses `showCustomDialog(712, 437)`: the
   game's frame and its Return button, which, like Escape, closes it through the
   same callback.
