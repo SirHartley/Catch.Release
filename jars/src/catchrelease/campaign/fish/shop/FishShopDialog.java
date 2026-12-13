@@ -7,7 +7,6 @@ import catchrelease.campaign.fish.data.FishGrade;
 import catchrelease.campaign.fish.data.FishRarity;
 import catchrelease.campaign.fish.data.FishSpec;
 import catchrelease.campaign.fish.fisherman.chain.SensorBuild;
-import catchrelease.campaign.fish.fisherman.chain.TreasureRumour;
 import catchrelease.campaign.fish.items.FishItems;
 import catchrelease.campaign.fish.jobs.FishHandoffPicker;
 import catchrelease.campaign.fish.ships.FishingShips;
@@ -1432,7 +1431,6 @@ public class FishShopDialog implements InteractionDialogPlugin {
         // the New! tags are first-visit news, and this visit has now seen them
         ShopSchematics.clearAllFresh();
         // ownership is final here: undo works only inside the session
-        TreasureRumour.checkLensBought();
         SensorBuild.checkBought();
         Achievements.onOutfitterClosed();
 

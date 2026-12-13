@@ -16,16 +16,19 @@ import catchrelease.memory.upgrades.StatIds;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.util.WeightedRandomPicker;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public class ShopFishPayments {
 
@@ -88,6 +91,34 @@ public class ShopFishPayments {
         return spec != null && spec.id != null && spec.spawnWeight > 0f
                 && spec.rarity != null && spec.rarity != FishRarity.LEGENDARY
                 && !spec.tags.contains("special");
+    }
+
+    // One pattern that can pay a saved payment, weighted by spawn weight: one the fleet can catch now where there is
+    // one, else any ordinary pattern that fits.
+    public static FishSpec pickSpecies(FishRequirement req) {
+        if (req == null) return null;
+        if (req.speciesId != null) return FishSpecLoader.getFishSpec(req.speciesId);
+
+        WeightedRandomPicker<FishSpec> catchable = new WeightedRandomPicker<>();
+        Set<String> added = new HashSet<>();
+        for (Opportunity option : availableCatches()) {
+            if (fits(req, option) && added.add(option.spec.id)) catchable.add(option.spec, option.spec.spawnWeight);
+        }
+        if (!catchable.isEmpty()) return catchable.pick();
+
+        WeightedRandomPicker<FishSpec> any = new WeightedRandomPicker<>();
+        for (FishSpec spec : FishSpecLoader.getAllFishSpecs()) {
+            if (ordinary(spec) && req.couldBeSatisfiedBy(spec)) any.add(spec, spec.spawnWeight);
+        }
+
+        return any.pick();
+    }
+
+    private static boolean fits(FishRequirement req, Opportunity option) {
+        return req.couldBeSatisfiedBy(option.spec)
+                && (req.method == null || req.method == option.method)
+                && (req.implement == null || req.implement == option.implement)
+                && (!req.lowCoherence || option.lowCoherence);
     }
 
     protected static FishRequirement generate(Random random, int band, List<Opportunity> catches,

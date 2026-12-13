@@ -9,11 +9,11 @@ import catchrelease.campaign.fish.fisherman.CoreWorlds;
 import catchrelease.campaign.fish.fisherman.FishRumors;
 import catchrelease.campaign.fish.fisherman.FishermanConstants;
 import catchrelease.campaign.fish.fisherman.FishermanIdentity;
-import catchrelease.campaign.fish.data.FishCatch;
 import catchrelease.campaign.fish.intel.FishIntelMapButton;
-import catchrelease.campaign.fish.items.FishItems;
 import catchrelease.campaign.fish.jobs.FishReward;
-import catchrelease.campaign.fish.shop.PaymentSpecimens;
+import catchrelease.campaign.fish.jobs.FishRewardRoller;
+import catchrelease.campaign.fish.jobs.QuestRewards;
+import catchrelease.campaign.fish.shop.ShopFishPayments;
 import catchrelease.campaign.fish.shop.ShopPricing;
 import catchrelease.campaign.fish.shop.ShopSchematics;
 import catchrelease.campaign.fish.intel.FishIntelNotifications;
@@ -65,7 +65,7 @@ public final class TreasureRumour {
     public static final float MIN_LY = 2f;
     public static final float MAX_LY = 10f;
 
-    // how long the rumour keeps paying once the lens is bought
+    // how long the rumour keeps paying once the compass is back
     public static final float EXTENSION_DAYS = 60f;
 
     public static final float CHEST_CHANCE = 0.3f;
@@ -202,8 +202,7 @@ public final class TreasureRumour {
             info.addPara("The Fisherman has lost something in %s and is sure it is there.", opad, h,
                     getSystemName());
             info.addPara("It can come up with any catch made under Breach Lights in that system. Gather it like any other bycatch.", opad);
-            info.addPara("Reward: a rig module schematic and whatever is needed to build it.", opad, h,
-                    "a rig module schematic");
+            info.addPara("Reward: %s.", opad, h, Misc.getDGSCredits(getCreditReward()));
             addBulletPoints(info, ListInfoMode.IN_DESC);
             FishIntelMapButton.addPlotRoute(info, width, getMapLocation(null));
         }
@@ -277,82 +276,6 @@ public final class TreasureRumour {
             StarSystemAPI system = saved == null ? null : FishRumors.findSystem(saved.systemId);
 
             return system == null ? null : system.getHyperspaceAnchor();
-        }
-    }
-
-    // T1's follow-up: buy the lens the Fisherman gave the schematic for. Ends once it is owned.
-    public static class LensIntel extends BaseIntelPlugin {
-
-        @Override
-        public boolean shouldRemoveIntel() {
-            if (isEnded()) return true;
-            if (!FishermanChain.isAt(FishermanChain.Stage.T1_LENS)) endImmediately();
-
-            return isEnded();
-        }
-
-        @Override
-        public String getName() {
-            return "Buy the " + Tackle.GLITTER_LENS.name;
-        }
-
-        @Override
-        public String getSmallDescriptionTitle() {
-            return getName();
-        }
-
-        @Override
-        public void createIntelInfo(TooltipMakerAPI info, ListInfoMode mode) {
-            info.addPara(getName(), getTitleColor(mode), 0f);
-
-            addBulletPoints(info, mode);
-        }
-
-        @Override
-        protected void addBulletPoints(TooltipMakerAPI info, ListInfoMode mode) {
-            Color text = getBulletColorForMode(mode);
-            float pad = mode == ListInfoMode.IN_DESC ? 10f : 3f;
-
-            bullet(info);
-            info.addPara("Buy the %s at the Outfitter", pad, text, Misc.getHighlightColor(), Tackle.GLITTER_LENS.name);
-            unindent(info);
-        }
-
-        @Override
-        public void createSmallDescription(TooltipMakerAPI info, float width, float height) {
-            float opad = 10f;
-            FactionAPI faction = Global.getSector().getFaction(FishermanConstants.FACTION);
-
-            info.addImages(width, 128, opad, opad, FishermanIdentity.getPortrait(0f), faction.getCrest());
-            info.addPara("The Fisherman gave you the %s schematic, with the fish and credits to buy it.", opad,
-                    Misc.getHighlightColor(), Tackle.GLITTER_LENS.name);
-            info.addPara("Buy it at the Outfitter.", opad);
-            addBulletPoints(info, ListInfoMode.IN_DESC);
-        }
-
-        @Override
-        public String getIcon() {
-            return FishermanIdentity.getPortrait(0f);
-        }
-
-        @Override
-        public String getSortString() {
-            return getSortStringNewestFirst();
-        }
-
-        @Override
-        public FactionAPI getFactionForUIColors() {
-            return Global.getSector().getPlayerFaction();
-        }
-
-        @Override
-        public Set<String> getIntelTags(SectorMapAPI map) {
-            Set<String> tags = super.getIntelTags(map);
-            tags.add(Tags.INTEL_MISSIONS);
-            tags.add(Tags.INTEL_ACCEPTED);
-            tags.add(FishermanConstants.FACTION);
-
-            return tags;
         }
     }
 
@@ -443,8 +366,18 @@ public final class TreasureRumour {
         return null;
     }
 
-    // Ends the compass errand, with or without the compass: T1 moves on to buying the lens, whose intel the
-    // Fisherman's follow-up adds (showLensIntel).
+    // The start of T1, run by the accepted reply after its text so the receipts follow it: the Glitter Lens schematic,
+    // range data on a pattern its fish price takes, and the lens on the shopping list. Nothing once the lens is owned.
+    public static boolean equip(TextPanelAPI text) {
+        if (!FishermanChain.isAt(FishermanChain.Stage.T1_ACTIVE)) return false;
+
+        FishReward.showReceipts(text, grantStart());
+
+        return true;
+    }
+
+    // Ends T1, with or without the compass: pays the lens's credit price, plus anything the start still owes, and lets
+    // the rumour run its ordinary course for EXTENSION_DAYS.
     public static boolean complete(TextPanelAPI text) {
         FishermanChain.Saved saved = FishermanChain.get(false);
         if (saved == null || !FishermanChain.isAt(FishermanChain.Stage.T1_ACTIVE)) return false;
@@ -458,83 +391,63 @@ public final class TreasureRumour {
         saved.lost = null;
         saved.lostMarketName = null;
         CompassWatcher.unregister();
-        FishermanChain.setStage(FishermanChain.Stage.T1_LENS);
-        FishReward.showReceipts(text, grantRewards());
-        checkLensBought();
-        FishermanChain.listWantedPurchase();
 
-        return true;
-    }
-
-    // The follow-up's intel, added inside the dialogue so its card follows his line.
-    public static boolean showLensIntel(TextPanelAPI text) {
-        if (!FishermanChain.isAt(FishermanChain.Stage.T1_LENS)
-                || !Global.getSector().getIntelManager().getIntel(LensIntel.class).isEmpty()) return false;
-
-        FishIntelNotifications.addNow(new LensIntel(), text);
-
-        return true;
-    }
-
-    // The follow-up ends once the lens is owned, checked when the Outfitter closes and at hand-in. From then on the
-    // rumour runs its ordinary course for EXTENSION_DAYS; the Fisherman remarks on it at the next call.
-    public static void checkLensBought() {
-        if (!FishermanChain.isAt(FishermanChain.Stage.T1_LENS) || !TackleManager.isOwned(Tackle.GLITTER_LENS)) return;
-
+        List<FishReward.Receipt> receipts = grantStart();
+        receipts.add(FishReward.credits(getCreditReward()).grantWithReceipt());
+        FishermanChain.setStage(FishermanChain.Stage.T1_DONE);
         FishRumors.release(getRumour(), EXTENSION_DAYS);
-        FishermanChain.setStage(FishermanChain.Stage.T1_BOUGHT);
-    }
+        FishReward.showReceipts(text, receipts);
 
-    public static void finish() {
-        if (FishermanChain.isAt(FishermanChain.Stage.T1_BOUGHT)) FishermanChain.setStage(FishermanChain.Stage.T1_DONE);
+        return true;
     }
 
     // A legendary reported before T1 is over (LegendaryHunt.skipChain): the Fisherman takes his compass back and
-    // pays T1's rewards if they are still owed, and the rumour runs out as it would after the lens.
+    // pays whatever T1 still owes, and the rumour runs out as it would after the hand-in.
     public static void skip(List<FishReward.Receipt> receipts) {
         if (!FishermanChain.isBefore(FishermanChain.Stage.T1_DONE)) return;
 
-        if (FishermanChain.isBefore(FishermanChain.Stage.T1_LENS)) {
-            CargoAPI cargo = getPlayerCargo();
-            if (cargo != null && isCarried()) cargo.removeItems(CargoAPI.CargoItemType.SPECIAL, compass(), 1f);
-            CompassWatcher.unregister();
-            receipts.addAll(grantRewards());
-        }
+        CargoAPI cargo = getPlayerCargo();
+        if (cargo != null && isCarried()) cargo.removeItems(CargoAPI.CargoItemType.SPECIAL, compass(), 1f);
+        CompassWatcher.unregister();
+        receipts.addAll(grantStart());
+        receipts.add(FishReward.credits(getCreditReward()).grantWithReceipt());
         FishRumors.release(getRumour(), EXTENSION_DAYS);
     }
 
-    // The Glitter Lens schematic and the means to buy it: the specimens its saved fish payment asks for, plus its
-    // credit price after the player's cost setting. Without a payment that specimens can meet, credits alone. A
-    // player who already owns the lens gets its credit price only.
-    protected static List<FishReward.Receipt> grantRewards() {
+    // Once per chain (Saved.equipped), whichever of equip, complete or skip comes first.
+    protected static List<FishReward.Receipt> grantStart() {
         List<FishReward.Receipt> receipts = new ArrayList<>();
+        FishermanChain.Saved saved = FishermanChain.get(true);
+        if (saved == null || saved.equipped) return receipts;
+
+        saved.equipped = true;
         Tackle lens = Tackle.GLITTER_LENS;
+        if (TackleManager.isOwned(lens)) return receipts;
 
         if (!ShopSchematics.has(lens)) receipts.add(FishReward.tackleSchematic(lens).grantWithReceipt());
-
-        ShopPricing.Price price = ShopPricing.getPrice(lens);
-        if (price == null) return receipts;
-
-        if (!TackleManager.isOwned(lens)) {
-            List<FishCatch> specimens = PaymentSpecimens.build(price.fish);
-            CargoAPI cargo = getPlayerCargo();
-            if (specimens != null && cargo != null) {
-                for (FishCatch specimen : specimens) FishItems.stow(cargo, specimen);
-                receipts.add(describe(specimens));
-            }
-        }
-
-        receipts.add(FishReward.credits(price.credits).grantWithReceipt());
+        FishReward rangeData = pickRangeData();
+        if (rangeData != null) receipts.add(rangeData.grantWithReceipt());
+        FishermanChain.listPurchase(lens);
 
         return receipts;
     }
 
-    protected static FishReward.Receipt describe(List<FishCatch> specimens) {
-        FishSpec spec = specimens.get(0).getSpec();
-        String name = spec.getDisplayName();
+    // One pattern that pays the lens's saved fish price; credits at the usual range-data value when its range is
+    // already known.
+    protected static FishReward pickRangeData() {
+        ShopPricing.Price price = ShopPricing.getPrice(Tackle.GLITTER_LENS);
+        FishSpec spec = price == null || price.fish == null ? null : ShopFishPayments.pickSpecies(price.fish);
+        if (spec == null) return null;
 
-        return new FishReward.Receipt(specimens.size() > 1 ? name + " x" + specimens.size() : name, name,
-                spec.rarity.color);
+        return FishReward.locationData(spec.id,
+                Math.round(QuestRewards.rangeDataValue(spec) / FishRewardRoller.CREDIT_PAYOUT_MULT));
+    }
+
+    // The lens's credit price after the player's cost setting.
+    public static int getCreditReward() {
+        ShopPricing.Price price = ShopPricing.getPrice(Tackle.GLITTER_LENS);
+
+        return price == null ? 0 : price.credits;
     }
 
     // Any won or lost minigame on a non-legendary lamp catch in the target system counts toward the guarantee.
