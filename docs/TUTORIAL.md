@@ -18,7 +18,7 @@ It does not govern lore, prose, conversation structure or Java UI contracts. [LO
   - Step 7 (T3): equipment wins hunts; the Reliquary comes from a bar.
   - Step 8 (T4): rumours lead to the legendaries.
 - Today's second lesson (an assigned catch with the ROD at a natural rupture in low-coherence space) is removed. Its coherence content moves to step 4.
-- Step 1 uses the player's system (else the nearest lesson system), step 2 the nearest other lesson system (decided 2026-12-13), and step 4's range data stays near the core worlds (`CoreWorlds`), as today.
+- Steps 1 and 2 use the player's system, else the nearest lesson system (step 2 decided 2026-12-13), and step 4's range data stays near the core worlds (`CoreWorlds`), as today.
 - The entry points do not change: the wreck, the stranded crewman, the bar spacer, the Fisherman's interception and a direct hail.
 
 ## Sequence
@@ -70,9 +70,9 @@ Decided 2026-12-13. The first catch of the tutorial teaches the catch minigame, 
 
 Today's third lesson, moved up.
 
-- One assigned pattern in open space in the nearest other lesson system that has a lights catch, caught under the Breach Lights with the Harpoon. It is never the system of the hand-in (decided 2026-12-13).
+- One assigned pattern in open space in the system where the player gets the gear, caught under the Breach Lights with the Harpoon (decided 2026-12-13). Only when that system has no pattern for the lesson does the Fisherman name the nearest system that has one.
 - The single-target protection stays: the fifth valid miss of the same rarity substitutes the assigned pattern.
-- A Fisherman's boat waits in that system, so a captain who meets him there can ask "I just left you in another system." The scene moved here from the removed rupture lesson (decided 2026-12-13).
+- A Fisherman's boat waits in that system for the hand-in. When the lesson went to another system, a captain who meets him there can ask "I just left you in another system." The scene moved here from the removed rupture lesson (decided 2026-12-13).
 - At hand-in the Fisherman does **not** take the catch. It pays for the upgrade in step 3.
 - The hand-in leads straight into the Outfitter introduction. There is no "I'll look later" and no Leave option, so the player cannot miss the Outfitter.
 

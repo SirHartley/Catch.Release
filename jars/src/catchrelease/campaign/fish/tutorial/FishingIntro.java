@@ -136,6 +136,8 @@ public class FishingIntro {
         public boolean landed;
         public int qualifyingCatches;
         public String lowCoherenceId;
+        // where the lights were handed over; the continuity question needs a boat somewhere else
+        public String handoverId;
     }
 
     public static class Keeper implements com.fs.starfarer.api.EveryFrameScript {
@@ -608,7 +610,7 @@ public class FishingIntro {
         setTarget(rollTarget(RODDED, fisherman));
     }
 
-    // a boat waits in the step 2 system, so a captain who meets it there can ask about the one who sent them
+    // a boat waits in the step 2 system for the hand-in, and for the continuity question when the lights came from elsewhere
     protected static void ensureTargetBoat(Target target) {
         if (target == null || target.stage != LIGHTS || target.systemId == null) return;
 
@@ -651,6 +653,10 @@ public class FishingIntro {
         Global.getSector().getMemoryWithoutUpdate().unset(TutorialConstants.DEEP_HANDOFF_KEY);
 
         Target target = rollTarget(LIGHTS, null);
+        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
+        if (target != null && player != null && player.getContainingLocation() != null) {
+            target.handoverId = player.getContainingLocation().getId();
+        }
         setTarget(target);
         ensureTargetBoat(target);
     }
@@ -896,9 +902,8 @@ public class FishingIntro {
         if (player == null) return null;
 
         StarSystemAPI current = asSystem(player.getContainingLocation());
-        StarSystemAPI system = stage == RODDED ? pickRodSystem(current) : pickAdjacentSystem(current);
+        StarSystemAPI system = pickNearSystem(stage, current);
 
-        if (system == null && isLessonSystem(current)) system = current;
         if (system == null) return null;
 
         Target target = new Target();
@@ -909,30 +914,14 @@ public class FishingIntro {
         target.needsDeepGear = stage == LIGHTS;
         target.anySpecies = stage == RODDED;
 
-        CatchImplement implement = target.needsDeepGear
-                ? CatchImplement.BREACH_LAMP : CatchImplement.POND;
+        CatchImplement implement = getLessonImplement(stage);
         FishSpec spec = pickSpecies(stage, system, implement);
         if (spec == null) {
-            StarSystemAPI fallbackSystem = pickFallbackSystem(stage, implement);
-            FishSpec fallbackSpec = pickFallbackSpecies(stage, fallbackSystem, implement);
-
-            if (fallbackSystem == null || fallbackSpec == null) {
-                Global.getLogger(FishingIntro.class).warn("No valid "
-                        + getMaxTargetRarity(stage).name().toLowerCase()
-                        + "-or-below tutorial target for stage " + stage
-                        + "; refusing to create an impossible target.");
-                return null;
-            }
-
             Global.getLogger(FishingIntro.class).warn("No valid "
                     + getMaxTargetRarity(stage).name().toLowerCase()
                     + "-or-below tutorial target in " + system.getName()
-                    + " for stage " + stage + "; using deterministic fallback "
-                    + fallbackSpec.id + " in " + fallbackSystem.getName() + ".");
-            system = fallbackSystem;
-            target.systemId = system.getId();
-            target.systemName = system.getName();
-            spec = fallbackSpec;
+                    + " for stage " + stage + "; refusing to create an impossible target.");
+            return null;
         }
         target.speciesIds.add(spec.id);
 
@@ -979,26 +968,21 @@ public class FishingIntro {
         return !system.hasPulsar();
     }
 
-    protected static StarSystemAPI pickRodSystem(StarSystemAPI current) {
-        if (isLessonSystem(current)) return current;
+    // the player's system, else the nearest with a lesson pattern; the rod lesson keeps a lesson system without one and refuses the target there
+    protected static StarSystemAPI pickNearSystem(int stage, StarSystemAPI current) {
+        CatchImplement implement = getLessonImplement(stage);
+        if (isLessonSystem(current)
+                && (stage == RODDED || !getSpeciesCandidates(stage, current, implement).isEmpty())) {
+            return current;
+        }
 
-        return pickNearest(current, RODDED, CatchImplement.POND, null);
-    }
-
-    // another system, so the boat waiting there is not the one that sent you
-    protected static StarSystemAPI pickAdjacentSystem(StarSystemAPI current) {
-        return pickNearest(current, LIGHTS, CatchImplement.BREACH_LAMP, current);
-    }
-
-    protected static StarSystemAPI pickNearest(StarSystemAPI current, int stage, CatchImplement implement,
-                                               StarSystemAPI exclude) {
         Vector2f from = current != null ? current.getLocation()
                 : Global.getSector().getPlayerFleet().getLocationInHyperspace();
         StarSystemAPI nearest = null;
         float best = Float.MAX_VALUE;
 
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (system == exclude || !isLessonSystem(system)) continue;
+            if (!isLessonSystem(system)) continue;
             if (getSpeciesCandidates(stage, system, implement).isEmpty()) continue;
 
             float distance = Misc.getDistanceLY(from, system.getLocation());
@@ -1011,19 +995,8 @@ public class FishingIntro {
         return nearest;
     }
 
-    // lesson systems near the core worlds, at the usual distance from the player or as close to it as the core allows
-    protected static List<StarSystemAPI> getLessonBand(int stage, CatchImplement implement) {
-        List<StarSystemAPI> candidates = new ArrayList<>();
-
-        for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (!isLessonSystem(system)) continue;
-            if (implement != null && getSpeciesCandidates(stage, system, implement).isEmpty()) continue;
-
-            candidates.add(system);
-        }
-
-        return CoreWorlds.inBand(CoreWorlds.keepNear(candidates),
-                TutorialConstants.SECOND_MIN_LY, TutorialConstants.SECOND_MAX_LY);
+    protected static CatchImplement getLessonImplement(int stage) {
+        return stage == LIGHTS ? CatchImplement.BREACH_LAMP : CatchImplement.POND;
     }
 
     protected static FishSpec pickSpecies(int stage, StarSystemAPI system,
@@ -1043,9 +1016,11 @@ public class FishingIntro {
         return stage == LIGHTS ? FishRarity.UNCOMMON : FishRarity.COMMON;
     }
 
+    // a lights lesson pattern that only the lights reach, else one the drone reaches too, so the lesson can stay in the player's system
     protected static List<FishSpec> getSpeciesCandidates(int stage, StarSystemAPI system,
                                                           CatchImplement implement) {
         List<FishSpec> candidates = new ArrayList<>();
+        List<FishSpec> shared = new ArrayList<>();
         if (system == null) return candidates;
 
         FishRarity maximum = getMaxTargetRarity(stage);
@@ -1053,52 +1028,19 @@ public class FishingIntro {
         for (FishSpec spec : FishSpecLoader.getAllFishSpecs()) {
             if (spec == null || spec.id == null || spec.rarity == null || !spec.hasHabitat()) continue;
             if (spec.spawnWeight <= 0f || !FishRanges.matches(spec, system, implement)) continue;
-            if (!isHarpoonLessonCandidate(stage, spec)) continue;
             if (spec.rarity.rank > maximum.rank) continue;
 
-            candidates.add(spec);
+            if (isHarpoonLessonCandidate(stage, spec)) candidates.add(spec);
+            else shared.add(spec);
         }
 
-        return candidates;
+        return candidates.isEmpty() ? shared : candidates;
     }
 
     protected static boolean isHarpoonLessonCandidate(int stage, FishSpec spec) {
         if (stage != LIGHTS) return true;
 
         return spec.reachedBy.size() == 1 && spec.reachedBy.contains(CatchImplement.BREACH_LAMP);
-    }
-
-    protected static FishSpec pickFallbackSpecies(int stage, StarSystemAPI system,
-                                                  CatchImplement implement) {
-        List<FishSpec> candidates = getSpeciesCandidates(stage, system, implement);
-        candidates.sort(Comparator.comparing(spec -> spec.id));
-
-        return candidates.isEmpty() ? null : candidates.get(0);
-    }
-
-    protected static StarSystemAPI pickFallbackSystem(int stage, CatchImplement implement) {
-        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
-        StarSystemAPI current = player == null ? null : asSystem(player.getContainingLocation());
-
-        if (stage == RODDED) {
-            return isLessonSystem(current)
-                    && !getSpeciesCandidates(stage, current, implement).isEmpty() ? current : null;
-        }
-
-        List<StarSystemAPI> thin = new ArrayList<>();
-        List<StarSystemAPI> any = new ArrayList<>();
-
-        for (StarSystemAPI candidate : getLessonBand(stage, implement)) {
-            any.add(candidate);
-            if (Aberration.baseAt(candidate.getLocation(), candidate)
-                    >= TutorialConstants.SECOND_MIN_DRIFT) {
-                thin.add(candidate);
-            }
-        }
-
-        thin.sort(Comparator.comparing(StarSystemAPI::getId));
-        any.sort(Comparator.comparing(StarSystemAPI::getId));
-        return !thin.isEmpty() ? thin.get(0) : any.isEmpty() ? null : any.get(0);
     }
 
     public static boolean isTargetMet() {

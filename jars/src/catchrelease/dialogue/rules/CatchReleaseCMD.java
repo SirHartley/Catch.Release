@@ -830,6 +830,8 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
                 FishingIntro.isLightsLesson()
                         && !targetMet
                         && targetHere
+                        && rung.handoverId != null
+                        && !rung.handoverId.equals(rung.systemId)
                         && !deepHandoff
                         && !Global.getSector().getMemoryWithoutUpdate()
                         .getBoolean("$catchrelease_fisherAsked_fourJumps"), 0);
