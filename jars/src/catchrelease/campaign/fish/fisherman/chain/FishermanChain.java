@@ -3,6 +3,7 @@ package catchrelease.campaign.fish.fisherman.chain;
 import catchrelease.campaign.fish.shop.ShopEntry;
 import catchrelease.campaign.fish.shop.ShopMarks;
 import catchrelease.campaign.fish.tackle.Tackle;
+import catchrelease.campaign.fish.tackle.TackleManager;
 import catchrelease.config.SurvivalMode;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -23,8 +24,6 @@ public final class FishermanChain {
         NONE,
         T1_OFFERED,
         T1_ACTIVE,
-        T1_LENS,
-        T1_BOUGHT,
         // T2 can be offered from here
         T1_DONE,
         T2_MEET,
@@ -54,8 +53,7 @@ public final class FishermanChain {
 
     public static final String T1_OFFER = "$catchreleaseChainT1Offer";
     public static final String T1_ACTIVE = "$catchreleaseChainT1Active";
-    public static final String T1_LENS = "$catchreleaseChainT1Lens";
-    public static final String T1_BOUGHT = "$catchreleaseChainT1Bought";
+    public static final String T1_HAS_LENS = "$catchreleaseChainT1HasLens";
     public static final String T1_SYSTEM = "$catchreleaseChainT1System";
     public static final String T1_PITCH = "$catchreleaseChainT1Pitch";
     public static final String T1_PLACED = "$catchreleaseChainT1Placed";
@@ -119,6 +117,8 @@ public final class FishermanChain {
         // T1 lamp minigames in the target system that could have shown the golden chest, and whether it was taken
         public int chestMinigames;
         public boolean compassPulled;
+        // T1's start rewards were paid (TreasureRumour.grantStart)
+        public boolean equipped;
         // where the compass was last sold (free-transfer storage does not count), and the answer to "I lost it"
         public String soldMarketId;
         public String soldMarketName;
@@ -196,7 +196,6 @@ public final class FishermanChain {
     // The module a quest step is waiting for the player to buy, if any.
     public static Tackle getWantedPurchase() {
         return switch (getStage()) {
-            case T1_LENS -> Tackle.GLITTER_LENS;
             case T2_SENSOR -> Tackle.NEEDLE_SENSOR;
             default -> null;
         };
@@ -204,10 +203,13 @@ public final class FishermanChain {
 
     // Puts the wanted module on the Outfitter's shopping list; buying it takes it off again (ShopEntry.grant).
     public static void listWantedPurchase() {
-        Tackle wanted = getWantedPurchase();
-        if (wanted == null) return;
+        listPurchase(getWantedPurchase());
+    }
 
-        ShopEntry entry = ShopEntry.of(wanted);
+    public static void listPurchase(Tackle tackle) {
+        if (tackle == null) return;
+
+        ShopEntry entry = ShopEntry.of(tackle);
         if (ShopMarks.isMarkable(entry)) ShopMarks.mark(ShopMarks.getMarkKey(entry));
     }
 
@@ -226,8 +228,7 @@ public final class FishermanChain {
 
         local.set(T1_OFFER, stage == Stage.T1_OFFERED, 0);
         local.set(T1_ACTIVE, stage == Stage.T1_ACTIVE, 0);
-        local.set(T1_LENS, stage == Stage.T1_LENS, 0);
-        local.set(T1_BOUGHT, stage == Stage.T1_BOUGHT, 0);
+        local.set(T1_HAS_LENS, TackleManager.isOwned(Tackle.GLITTER_LENS), 0);
         local.set(T1_SYSTEM, saved == null || saved.systemName == null ? "" : saved.systemName, 0);
         local.set(T1_PITCH, stage == Stage.T1_OFFERED && saved != null && !saved.pitched, 0);
         local.set(T1_PLACED, saved != null && saved.systemName != null, 0);

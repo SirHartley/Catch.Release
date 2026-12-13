@@ -79,7 +79,7 @@ Because no ship module is in a pair, the reset when a ship rejoins never meets a
 1. The Fisherman names the system and asks for one specific treasure: a golden chest.
 2. The player fishes there under Breach Lights. Each **lamp catch** may produce the golden chest in the minigame. Pond catches never do.
 3. The chest holds his compass. The player brings it back to him.
-4. Rewards are granted (below), and the follow-up quest starts immediately.
+4. He pays the rest of the reward (below). T1 ends here.
 
 **Golden chest**
 - A quest-only minigame treasure, separate from the Salvage, Wreckage, Cache and Relic tiers.
@@ -104,18 +104,19 @@ Because no ship module is in a pair, the reset when a ship rejoins never meets a
     - Found in storage: he tells the player to fetch it from there. The quest continues.
     - Not found anywhere: the quest concludes and the player still gets the rewards.
 
-**Rewards**
-- Equipment: the **Glitter Lens** schematic. It is a Lens Array module that raises the treasure chance for catches made under Breach Lights only, using the same catch-method distinction as the rest of the shop.
-  - Implemented: `Tackle.GLITTER_LENS`, treasure chance ×2 for lamp catches (the Salvage Trawl gives ×3 on the ROD).
+**Rewards.** The tutorial's free module ([TUTORIAL.md](TUTORIAL.md#step-5-t1-the-treasure-rumour)), split over two moments:
+- At the start: the **Glitter Lens** schematic, range data on a pattern that pays its fish price, and the lens on the Outfitter shopping list. The player catches the payment fish themselves; range data already known pays credits instead.
+  - The Glitter Lens is a Lens Array module that raises the treasure chance for catches made under Breach Lights only, using the same catch-method distinction as the rest of the shop. Implemented: `Tackle.GLITTER_LENS`, treasure chance ×2 for lamp catches (the Salvage Trawl gives ×3 on the ROD).
   - Price: the lowest module tier in `ShopPricing`, plus its generated fish payment.
-- The means to buy it: the exact fish specimens that satisfy the Glitter Lens's saved fish payment (`ShopPricing` caches each module's payment), plus its credit price.
+- At the hand-in: the lens's credit price (25,000 at the default cost).
+- A player who already owns the lens gets the credits only.
 
-**Follow-up: buy the Glitter Lens.** Completes when the module is owned. The Fisherman then says the system's raised treasure chance will hold for another two months.
+Buying the lens is not required. At the hand-in the Fisherman says the system's raised treasure chance will hold for another two months.
 
 **Work**
-- The rumour can reuse the `FishRumors` `LOOT` kind pinned to the target system. It replaces the graduation lead: `FishingIntro.finish` and `FishingIntro.skip` stop calling `FishRumors.ensureTutorialLead()`, and the graduation option "Heard of anywhere worth fishing?" (`catchrelease_introGetFreeRumor`) leads into T1 instead of a random rumour. Extending it by 60 days after the purchase needs a quest-owned duration, so the normal rumour rotation does not replace it.
+- The rumour can reuse the `FishRumors` `LOOT` kind pinned to the target system. It replaces the graduation lead: `FishingIntro.finish` and `FishingIntro.skip` stop calling `FishRumors.ensureTutorialLead()`, and the graduation option "Heard of anywhere worth fishing?" (`catchrelease_introGetFreeRumor`) leads into T1 instead of a random rumour. Extending it by 60 days after the hand-in needs a quest-owned duration, so the normal rumour rotation does not replace it.
 - New: the golden chest treasure, its pity counter and the compass item row. The Glitter Lens already exists.
-- The reward specimens must be generated from the cached payment at grant time, so they always match.
+- The range data is picked from the cached payment at grant time, so it always matches.
 
 ## T2: The captain's fleet
 
@@ -216,7 +217,7 @@ Each caught legendary is reported to the Fisherman during a later visit, one con
 **Skipping the chain.** A legendary reported before T4 skips every chain step still open and pays what those steps would have paid, plus the first report's Monstrance hull. The skipped steps are marked complete and never come up again. For example:
 - After T1: T2's Stigmata and Needle Sensor schematic, T3's range data and the Reliquary hull, then the Monstrance hull.
 - After T2: T3's range data and the Reliquary hull, then the Monstrance hull.
-- During T1: also T1's Glitter Lens schematic and the fish and credits to buy it; the Fisherman takes his compass back.
+- During T1: also whatever T1 still owes (the Glitter Lens schematic, its range data and its credit price); the Fisherman takes his compass back.
 
 A step half done pays only what it still owes: T2 skipped after its debrief gives the Needle Sensor schematic only if it is not known yet, and an epic landed for the captain but not yet reported also pays his catch extras.
 
@@ -246,7 +247,7 @@ Six stages, done in order (see [Stages](#stages)). Stage 0 changes no visible be
 | Area | Owner (new or changed) | Role |
 |---|---|---|
 | Chain state | New `campaign/fish/fisherman/chain/FishermanChain` | Saved stage per quest (T1–T4 and follow-ups) in sector persistent data, as `FishermanQuest` stores its `STATE_KEY`. Entry points are `CatchReleaseCMD` verbs. A `tokens` Boolean per offer gates the `CatchReleaseFisherOptions` rows. Registers its transient listeners on load. |
-| Chain intel | New `BaseIntelPlugin` subclasses in the same package | One intel per quest: lost compass, Glitter Lens purchase, Needle Sensor build, wounded epic, and the rumour hunt (title and body switch after the first legendary, as `FishingIntro.IntroIntel` switches by stage). Created through `FishIntelNotifications.queue`, or `addNow` when the intel's card must follow a line of the open dialogue. |
+| Chain intel | New `BaseIntelPlugin` subclasses in the same package | One intel per quest: lost compass, Needle Sensor build, wounded epic, and the rumour hunt (title and body switch after the first legendary, as `FishingIntro.IntroIntel` switches by stage). Created through `FishIntelNotifications.queue`, or `addNow` when the intel's card must follow a line of the open dialogue. |
 | T2 mission | `chain/CaptainsFleet` | Implemented in Stage 3; see [ARCHITECTURE.md](ARCHITECTURE.md). A chain-owned class with its own intel, like T1, not a `BaseHubMission`: the chain already saves the stage, and the fleet's commander is the contact. |
 | Rig slots | `TackleManager`, `RigLoadout`, `TackleEffects` | Implemented in Stage 0; see [ARCHITECTURE.md](ARCHITECTURE.md). |
 | Incompatibility | `Tackle.Exclusion` | Implemented in Stage 0; see [ARCHITECTURE.md](ARCHITECTURE.md). |
@@ -281,8 +282,8 @@ Each stage is one pull request and depends on the stages before it. Within a sta
 - [x] 1.4 The offer: "Heard of anywhere worth fishing?" after the last hand-in leads into T1, and after a skipped tutorial the Fisherman offers it on the next visit. Then the lost-compass intel.
 - [x] 1.5 The golden chest: a flagged `MinigameTreasure` whose "chest due" is decided in `FishingMinigameDialogPlugin.init`, with the pity counter updated in `resolve()` and the compass granted on a win.
 - [x] 1.6 The lost-compass listener (`ColonyInteractionListener`, registered as `RatingBarEvent.VisitCounter` does) and the "I lost it" branches, including the storage search.
-- [x] 1.7 Hand-in and rewards: the Glitter Lens schematic, credits, and the reward specimens from a new helper that builds a `FishCatch` satisfying a `FishRequirement`. If no payment can be generated, only credits are given.
-- [x] 1.8 The follow-up: buy the Glitter Lens, checked when the Outfitter closes; then the rumour is extended by 60 days.
+- [x] 1.7 Rewards: the Glitter Lens schematic and range data for its payment at the start, its credit price at the hand-in ([TUTORIAL.md](TUTORIAL.md) stage 2).
+- [x] 1.8 The rumour is extended by 60 days at the hand-in. The buy-the-lens follow-up was dropped in the tutorial reorder.
 - [ ] 1.9 Text through the Editor process, then the dialogue and rules checks.
 
 **Stage 2: ship slots.**

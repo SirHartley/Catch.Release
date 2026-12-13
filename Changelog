@@ -31,8 +31,9 @@ Fixed - Clicking a fish, drone or harpoon no longer reads "defaultName not set"
 Fisherman
 Added - Treasure rumour: after the tutorial, find the Fisherman's lost chest near the core
 Added - Treasure rumour: the chest comes up on lamp catches there (30% each, certain on the 4th, then every 2nd)
-Added - Treasure rumour: the compass inside earns the Glitter Lens schematic
-Added - Treasure rumour: more bycatch until the compass is back, then for two months after buying the lens
+Added - Treasure rumour: pays the Glitter Lens schematic and range data up front
+Added - Treasure rumour: the compass inside pays the lens's credits (buying it is optional)
+Added - Treasure rumour: more bycatch until the compass is back, then for two more months
 Added - Lose the compass and the Fisherman tracks it down or pays you anyway
 Added - Captain's epic: a captain near the core whose Breach Lights failed needs yours
 Added - Captain's epic: lights within 6,000 units of the star show it after 15s, and again if lost

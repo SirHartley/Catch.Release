@@ -2663,14 +2663,22 @@ CatchReleaseCMD showChainMap t1 ""Target: $catchreleaseChainT1System""","""The $
 
 ""I'd like you to look for something of mine while you're there. Lost it to the fabric.""
 
-""I haven't been able to get it back myself. You might have better luck. Work under the lights and watch what comes up with the catch. Bring it back and I'll see you're properly equipped for the trouble. No hurry on it.""","catchrelease_t1Accept:""I'll look for it.""
+""I haven't been able to get it back myself. You might have better luck. Work under the lights and watch what comes up with the catch. I'll give you something for those lights before you go. Bring it back and I'll pay you for the trouble. No hurry on it.""","catchrelease_t1Accept:""I'll look for it.""
 catchrelease_t1Decline:""Not right now.""",
 catchrelease_t1OfferNone,CatchReleaseT1Offer,,,"""Nothing worth sending you after.""",catchrelease_fisherBack:Continue,
 catchrelease_t1Accept,DialogOptionSelected,$option == catchrelease_t1Accept,"HideMapMarker
 CatchReleaseCMD t1Accept
 CatchReleaseCMD tokens
 FireBest CatchReleaseT1Accepted",,,
-catchrelease_t1Accepted,CatchReleaseT1Accepted,$catchreleaseChainT1Active,,"""Good. Keep an eye on the catch window when you're working there. It won't sit around waiting for you.""",catchrelease_fisherBack:Continue,
+catchrelease_t1Accepted,CatchReleaseT1Accepted,"$catchreleaseChainT1Active
+!$catchreleaseChainT1HasLens","CatchReleaseCMD highlightFishText Outfitter
+CatchReleaseCMD t1Equip","""Good. Keep an eye on the catch window when you're working there. It won't sit around waiting for you.""
+
+He has his crew send across a schematic and a set of range data. ""That's a lens array for your lights. You'll bring up a good deal more bycatch working under them.""
+
+""Have it built at the Outfitter. The workshop wants fish for it as well as credits. That range data shows you where the right kind turns up. I'll cover the credits when you bring the compass back.""",catchrelease_fisherBack:Continue,
+catchrelease_t1AcceptedOwned,CatchReleaseT1Accepted,"$catchreleaseChainT1Active
+$catchreleaseChainT1HasLens",CatchReleaseCMD t1Equip,"""Good. Keep an eye on the catch window when you're working there. It won't sit around waiting for you.""",catchrelease_fisherBack:Continue,
 catchrelease_t1AcceptFailed,CatchReleaseT1Accepted,,,"""Hm. The talk's moved on since I last heard it. Ask me again another time.""",catchrelease_fisherBack:Continue,
 catchrelease_t1Decline,DialogOptionSelected,$option == catchrelease_t1Decline,HideMapMarker,"""Suit yourself. It's not going anywhere. Ask me if you change your mind.""",catchrelease_fisherBack:Continue,
 catchrelease_t1Later,DialogOptionSelected,$option == catchrelease_t1Later,"$menuState = catchreleaseFisher 0
@@ -2681,10 +2689,6 @@ $catchreleaseChainT1HasCompass",SetOptionColor catchrelease_t1HandIn highlight,,
 catchrelease_t1HandIn,DialogOptionSelected,$option == catchrelease_t1HandIn,CatchReleaseCMD t1Complete,"The Fisherman sends a deckhand across for the compass. He turns it over once, then puts it in his coat without opening the case.
 
 ""That's the one. Thank you, Captain.""",catchrelease_t1Followup:Continue,
-catchrelease_fisherOptT1Bought,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
-$catchreleaseChainT1Bought",SetOptionColor catchrelease_t1Bought highlight,,"36:catchrelease_t1Bought:""I've had the lens built.""",
-catchrelease_t1Bought,DialogOptionSelected,$option == catchrelease_t1Bought,"CatchReleaseCMD highlightFishText $catchreleaseChainT1System ""two months""
-CatchReleaseCMD t1Done","""Good. Take it back to the $catchreleaseChainT1System while the bycatch is still coming through. I'd give it another two months.""",catchrelease_fisherBack:Continue,
 catchrelease_fisherOptT1Lost,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseChainT1Active
 $catchreleaseChainT1Pulled
@@ -2700,11 +2704,8 @@ catchrelease_t1LostGone,CatchReleaseT1Lost,$catchreleaseChainT1LostGone,CatchRel
 catchrelease_t1LostNone,CatchReleaseT1Lost,,,"""Bring it by when you find it.""",catchrelease_fisherBack:Continue,
 catchrelease_t1Followup,DialogOptionSelected,$option == catchrelease_t1Followup,"CatchReleaseCMD tokens
 FireBest CatchReleaseT1Followup",,,
-catchrelease_t1FollowupLens,CatchReleaseT1Followup,$catchreleaseChainT1Lens,"CatchReleaseCMD highlightFishText Outfitter
-CatchReleaseCMD t1LensIntel","""That schematic's for a lens array. Have it built at the Outfitter and fit it to your lights. You'll bring up a good deal more bycatch working under them.""",catchrelease_fisherBack:Continue,
-catchrelease_t1FollowupBought,CatchReleaseT1Followup,$catchreleaseChainT1Bought,"CatchReleaseCMD highlightFishText $catchreleaseChainT1System ""two months""
-CatchReleaseCMD t1Done","""You've already got one of those, I see. Then take it back to the $catchreleaseChainT1System while the bycatch is still coming through. I'd give it another two months.""",catchrelease_fisherBack:Continue,
-catchrelease_t1FollowupNone,CatchReleaseT1Followup,,,"""Good fishing, Captain.""",catchrelease_fisherBack:Continue,
+catchrelease_t1FollowupLens,CatchReleaseT1Followup,,"CatchReleaseCMD highlightFishText Outfitter $catchreleaseChainT1System ""two months""","""Have that lens built once you've caught what the Outfitter wants for it. Then take it to the $catchreleaseChainT1System while the bycatch is still coming through. I'd give it another two months.""",catchrelease_fisherBack:Continue,
+catchrelease_t1FollowupBought,CatchReleaseT1Followup,$catchreleaseChainT1HasLens,"CatchReleaseCMD highlightFishText $catchreleaseChainT1System ""two months""","""You've had the lens built, I see. Take it back to the $catchreleaseChainT1System while the bycatch is still coming through. I'd give it another two months.""",catchrelease_fisherBack:Continue,
 # fisherman chain T2: the captain's fleet,,,,,,
 catchrelease_fisherOptT2,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseChainT2Offer",SetOptionColor catchrelease_t2Ask highlight,,"35:catchrelease_t2Ask:""Heard of anyone who needs a hand?""",
