@@ -6,6 +6,7 @@ import catchrelease.campaign.fish.data.FishRanges;
 import catchrelease.campaign.fish.data.FishSpec;
 import catchrelease.campaign.fish.fisherman.FishRumors;
 import catchrelease.campaign.fish.fisherman.chain.FishermanChain;
+import catchrelease.campaign.fish.fisherman.chain.ThinFabricErrand;
 import catchrelease.campaign.fish.fisherman.chain.TreasureRumour;
 import catchrelease.campaign.fish.jobs.FishReward;
 import catchrelease.campaign.fish.jobs.FishRewardRoller;
@@ -24,6 +25,7 @@ import catchrelease.memory.TransientMemory;
 import catchrelease.memory.upgrades.StatIds;
 import catchrelease.memory.upgrades.UpgradeManager;
 import catchrelease.memory.upgrades.UpgradeStat;
+import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
@@ -60,7 +62,7 @@ import static catchrelease.tools.FishingParityChecks.proxy;
 
 // What steps 1 to 5 pay (docs/TUTORIAL.md): T1's start rewards and credits are each paid once, whichever of the
 // accepted reply, the hand-in and a skip comes first, the lens never gates the chain, and the tutorial skip leaves
-// a campaign owning what a played one owns, with T2 next.
+// a campaign owning what a played one owns, with T2 next. The thin fabric errand opens with T1 and rolls its rewards once.
 public final class TutorialRewardChecks {
 
     private static final String SYSTEM_ID = "t1-test-system";
@@ -90,6 +92,7 @@ public final class TutorialRewardChecks {
             checks.checkKnownRange();
             checks.checkSkip();
             checks.checkTutorialSkip();
+            checks.checkThinFabricErrand();
         } finally {
             Global.setSector(null);
             Global.setSettings(null);
@@ -253,6 +256,28 @@ public final class TutorialRewardChecks {
     }
 
     // a fresh campaign with the gear a player has at T1 and a held loot rumour in the target system
+    private void checkThinFabricErrand() {
+        reset();
+        FishermanChain.setStage(FishermanChain.Stage.NONE);
+        require(!ThinFabricErrand.isOpen() && !ThinFabricErrand.prepareOffer(null), "errand offered before T1");
+
+        FishermanChain.setStage(FishermanChain.Stage.T1_OFFERED);
+        require(ThinFabricErrand.prepareOffer(null), "errand not offered beside T1");
+        List<FishReward> rolled = new ArrayList<>(ThinFabricErrand.get(false).rewards);
+        require(!rolled.isEmpty(), "errand rolled no rewards");
+        ThinFabricErrand.prepareOffer(null);
+        require(rolled.equals(ThinFabricErrand.get(false).rewards), "reopening the offer rerolled its rewards");
+
+        require(ThinFabricErrand.accept(null, null), "accept refused");
+        require(ThinFabricErrand.isActive() && !ThinFabricErrand.isOffered(), "accepted errand still offered");
+        require(rolled.equals(ThinFabricErrand.get(false).rewards), "accepting rerolled the rewards");
+        require(!ThinFabricErrand.accept(null, null), "errand accepted twice");
+
+        reset();
+        FishermanChain.setStage(FishermanChain.Stage.T1_DONE);
+        require(ThinFabricErrand.isOffered(), "errand not offered after T1 or the tutorial skip");
+    }
+
     private void reset() {
         Object payments = data.get(ShopPricing.PAYMENTS_KEY);
         Object pins = data.get(FishRanges.PIN_KEY);
@@ -289,6 +314,7 @@ public final class TutorialRewardChecks {
             case "getFloat" -> 1f;
             case "getInt" -> 1;
             case "getBoolean", "isDevMode" -> false;
+            case "getCurrentState" -> GameState.CAMPAIGN;
             // enableFutureSkip reads LunaLib's common file and logs a failure; there is none here
             default -> throw new UnsupportedOperationException(method.getName());
         }));
@@ -313,6 +339,8 @@ public final class TutorialRewardChecks {
         });
         IntelManagerAPI intel = proxy(IntelManagerAPI.class, (self, method, args) -> switch (method.getName()) {
             case "getIntel", "getCommQueue" -> List.of();
+            case "hasIntel", "hasIntelQueued" -> false;
+            case "queueIntel" -> null;
             default -> throw new AssertionError(method);
         });
         CargoAPI cargo = proxy(CargoAPI.class, (self, method, args) -> switch (method.getName()) {
@@ -370,6 +398,7 @@ public final class TutorialRewardChecks {
             case "getCharacterData" -> character;
             case "getUIData" -> ui;
             case "getIntelManager" -> intel;
+            case "isExtMode" -> false;
             default -> throw new AssertionError(method);
         }));
 

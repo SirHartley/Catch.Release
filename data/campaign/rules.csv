@@ -2706,6 +2706,60 @@ catchrelease_t1Followup,DialogOptionSelected,$option == catchrelease_t1Followup,
 FireBest CatchReleaseT1Followup",,,
 catchrelease_t1FollowupLens,CatchReleaseT1Followup,,"CatchReleaseCMD highlightFishText Outfitter $catchreleaseChainT1System ""two months""","""Have that lens built once you've caught what the Outfitter wants for it. Then take it to the $catchreleaseChainT1System while the bycatch is still coming through. I'd give it another two months.""",catchrelease_fisherBack:Continue,
 catchrelease_t1FollowupBought,CatchReleaseT1Followup,$catchreleaseChainT1HasLens,"CatchReleaseCMD highlightFishText $catchreleaseChainT1System ""two months""","""You've had the lens built, I see. Take it back to the $catchreleaseChainT1System while the bycatch is still coming through. I'd give it another two months.""",catchrelease_fisherBack:Continue,
+,,,,,,
+# fisherman errand: thin fabric,,,,,,
+catchrelease_fisherOptThin,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
+$catchreleaseThinOffer",SetOptionColor catchrelease_thinAsk highlight,,"37:catchrelease_thinAsk:""Anything else you need?""",
+catchrelease_fisherOptThinRemind,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
+$catchreleaseThinActive
+!$catchreleaseThinMet",,,"37:catchrelease_thinRemind:""Where do I find thin fabric again?""",
+catchrelease_fisherOptThinHandIn,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
+$catchreleaseThinActive
+$catchreleaseThinMet",SetOptionColor catchrelease_thinHandIn highlight,,"37:catchrelease_thinHandIn:""I've brought a catch from thin fabric.""",
+catchrelease_thinAsk,DialogOptionSelected,$option == catchrelease_thinAsk,"CatchReleaseCMD thinPrepare
+CatchReleaseCMD tokens
+FireBest CatchReleaseThinOffer",,,
+catchrelease_thinOffer,CatchReleaseThinOffer,$catchreleaseThinOffer,"CatchReleaseCMD highlightFishText ""thin fabric"" ""Unstable or worse"" $catchreleaseThinRewards
+CatchReleaseCMD thinRewardDetails
+FireAll CatchReleaseThinOptions","""There's one thing. I'd like a catch from thin fabric. Any pattern will do.""
+
+""It has to be one you land after we've agreed on this, with its own coherence reading at Unstable or worse. I'll pay $catchreleaseThinRewards. Whenever you're out that way.""",,
+catchrelease_thinOfferNone,CatchReleaseThinOffer,,,"""Nothing just now, Captain.""",catchrelease_fisherBack:Continue,fallback: ThinFabricErrand.prepareOffer refuses once the errand is taken or done
+catchrelease_thinOptWhat,CatchReleaseThinOptions,!$catchrelease_thinAskedWhat,,,"0:catchrelease_thinWhat:""Thin fabric? Like a rupture?""",
+catchrelease_thinOptHarm,CatchReleaseThinOptions,"$catchrelease_thinAskedWhat
+!$catchrelease_thinAskedHarm",,,"10:catchrelease_thinHarm:""Is it harmful?""",
+catchrelease_thinOptHarmMore,CatchReleaseThinOptions,"$catchrelease_thinAskedHarm
+!$catchrelease_thinAskedHarmMore",,,"11:catchrelease_thinHarmMore:""What happens if I stay too long?""",
+catchrelease_thinOptNoticed,CatchReleaseThinOptions,"$catchrelease_thinAskedWhat
+!$catchrelease_thinAskedNoticed",,,"20:catchrelease_thinNoticed:""How has nobody noticed?""",
+catchrelease_thinOptQuality,CatchReleaseThinOptions,"$catchrelease_thinAskedWhat
+!$catchrelease_thinAskedQuality",,,"30:catchrelease_thinQuality:""Does it affect the quality of the catch?""",
+catchrelease_thinOptAccept,CatchReleaseThinOptions,$catchreleaseThinOffer,,,"90:catchrelease_thinAccept:""I'll bring you one.""",
+catchrelease_thinOptDecline,CatchReleaseThinOptions,$catchreleaseThinOffer,,,"100:catchrelease_thinDecline:""Not right now.""",
+catchrelease_thinOptBack,CatchReleaseThinOptions,$catchreleaseThinActive,,,100:catchrelease_fisherBack:Continue,
+catchrelease_thinWhat,DialogOptionSelected,$option == catchrelease_thinWhat,"$catchrelease_thinAskedWhat = true
+FireAll CatchReleaseThinOptions","""No. A rupture's torn through. Thin fabric is still whole. It just doesn't hold things to their shape as firmly as you're used to.""
+
+""You find it out where nobody lives. People, stations and traffic all help keep it thick.""",,
+catchrelease_thinHarm,DialogOptionSelected,$option == catchrelease_thinHarm,"$catchrelease_thinAskedHarm = true
+FireAll CatchReleaseThinOptions","""Not unless you stay too long.""",,
+catchrelease_thinHarmMore,DialogOptionSelected,$option == catchrelease_thinHarmMore,"$catchrelease_thinAskedHarmMore = true
+FireAll CatchReleaseThinOptions","""You won't. Not unless you mean to spend an eternity out there fishing. Get your catch, come home and stop worrying, Captain.""",,
+catchrelease_thinNoticed,DialogOptionSelected,$option == catchrelease_thinNoticed,"$catchrelease_thinAskedNoticed = true
+FireAll CatchReleaseThinOptions","""It holds well enough, usually. There's not much to notice until somebody puts Breach Lights on it. Those tear it up good.""",,
+catchrelease_thinQuality,DialogOptionSelected,$option == catchrelease_thinQuality,"$catchrelease_thinAskedQuality = true
+FireAll CatchReleaseThinOptions","""No. Size and grade come out the same as anywhere else.""",,
+catchrelease_thinAccept,DialogOptionSelected,$option == catchrelease_thinAccept,"AddTextSmall ""Show Coherence at the bottom of the map's fishing pane marks low-coherence space. Brighter purple is less stable."" highlight
+CatchReleaseCMD thinAccept","""Good. Switch your map to show coherence and look for where it runs thin. Keep the visit short once you're there.""",catchrelease_fisherBack:Continue,
+catchrelease_thinDecline,DialogOptionSelected,$option == catchrelease_thinDecline,,"""It'll keep. Ask me again when you're heading somewhere quiet.""",catchrelease_fisherBack:Continue,
+catchrelease_thinRemind,DialogOptionSelected,$option == catchrelease_thinRemind,"CatchReleaseCMD highlightFishText ""Unstable or worse""
+AddTextSmall ""Show Coherence at the bottom of the map's fishing pane marks low-coherence space. Brighter purple is less stable."" highlight
+FireAll CatchReleaseThinOptions","""A catch from thin fabric, landed since we agreed on it, with its own coherence reading at Unstable or worse. Switch your map to show coherence if you need to find some.""",,
+catchrelease_thinHandIn,DialogOptionSelected,$option == catchrelease_thinHandIn,CatchReleaseCMD thinHandIn,,,
+catchrelease_thinPaid,DialogOptionSelected,$option == catchrelease_thinPaid,CatchReleaseCMD highlightFishText $catchreleaseThinFish,"The Fisherman brings up a feed of the $catchreleaseThinFish. The picture jitters and warps, as if it were coming through a bad connection.
+
+""That's thin fabric for you."" He has the catch taken below. ""Your pay's going through now.""",catchrelease_fisherBack:Continue,set by ThinFabricErrand.showTurnInPicker after the picked catch is spent
+,,,,,,
 # fisherman chain T2: the captain's fleet,,,,,,
 catchrelease_fisherOptT2,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseChainT2Offer",SetOptionColor catchrelease_t2Ask highlight,,"35:catchrelease_t2Ask:""Heard of anyone who needs a hand?""",
