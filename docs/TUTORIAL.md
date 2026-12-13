@@ -1,6 +1,6 @@
 # Tutorial flow
 
-**Status: approved design, implemented. All stages of the [plan](#implementation-plan) are merged; the live test in game is still open.** No open questions remain. This document records the author's decisions for the reordered tutorial, the gates each step opens, the tutorial shop, the changed first chain quest and the skip, plus the open questions and the work each part needs. Read it before revising the tutorial lessons, their gates or the skip.
+**Status: approved design, implemented. All stages of the [plan](#implementation-plan) are merged; the live test in game is still open.** One [open question](#open-questions) remains: where coherence is taught. This document records the author's decisions for the reordered tutorial, the gates each step opens, the tutorial shop, the changed first chain quest and the skip, plus the open questions and the work each part needs. Read it before revising the tutorial lessons, their gates or the skip.
 
 It does not govern lore, prose, conversation structure or Java UI contracts. [LORE.md](LORE.md) remains the authority on facts, knowledge limits and voice, [DIALOGUE.md](DIALOGUE.md) owns the text workflow, [RULES_WRITING.md](RULES_WRITING.md) owns conversation structure and [UI.md](UI.md) owns panel contracts. Text described here is a brief, not approved dialogue. Until a stage of the [plan](#implementation-plan) is merged, [ARCHITECTURE.md](ARCHITECTURE.md) and [FISHERMAN_CHAIN.md](FISHERMAN_CHAIN.md) describe the game as built; move implemented technical detail there and tick the plan here.
 
@@ -12,12 +12,12 @@ It does not govern lore, prose, conversation structure or Java UI contracts. [LO
   - Step 1: LYNE drones land a catch from a rupture.
   - Step 2: Breach Lights and the Harpoon land a catch in open space.
   - Step 3: the Outfitter improves the gear, and fish pay for it.
-  - Step 4: range data and the fishing planner find a named pattern; coherence changes what comes up.
+  - Step 4: range data and the fishing planner find a named pattern.
   - Step 5 (T1): lamp catches pay better, and a module can be bought with your own fish.
   - Step 6 (T2): fleets have work, and epics are hunted.
   - Step 7 (T3): equipment wins hunts; the Reliquary comes from a bar.
   - Step 8 (T4): rumours lead to the legendaries.
-- Today's second lesson (an assigned catch with the ROD at a natural rupture in low-coherence space) is removed. Its coherence content moves to step 4.
+- Today's second lesson (an assigned catch with the ROD at a natural rupture in low-coherence space) is removed. The basic tutorial teaches no coherence (decided 2026-12-14: too much to start); where it goes instead is an [open question](#open-questions).
 - Step 1 uses the player's system (else the nearest lesson system), step 2 the nearest other lesson system (decided 2026-12-13), and step 4's range data stays near the core worlds (`CoreWorlds`), as today.
 - The entry points do not change: the wreck, the stranded crewman, the bar spacer, the Fisherman's interception and a direct hail.
 
@@ -102,13 +102,13 @@ The player stays in the conversation for all of this step.
 - Bar jobs, camp jobs, fleet quests and distress calls may spawn.
 - The free Spool Governor schematic that today's Outfitter introduction gives is dropped. The free schematic moves to [step 5](#step-5-t1-the-treasure-rumour).
 
-## Step 4: range data and coherence
+## Step 4: range data
 
-Today's fourth lesson, extended by coherence.
+Today's fourth lesson.
 
 - The briefing follows the shop inside the same conversation. Accepting it is the first point at which the player may leave.
 - As today: the Fisherman gives range data for two common patterns near the core, and the player uses the fishing planner on the map to find, catch and return both.
-- Coherence is taught here: one of the two charted catches must come from low-coherence space (`FishRequirement.lowCoherence`), and the briefing points at the map's coherence toggle. The hand-in keeps today's remark about the distorted feed.
+- No coherence: neither charted catch has to come from low-coherence space, and the briefing does not mention the coherence view.
 - At hand-in, as today: four more range-data entries (two common, one uncommon, one rare), and the basic tutorial is complete (`FishingIntro.isComplete()`).
 - Completion opens range-data purchasing, the Fisherman's work, rumours and everything else listed under graduation in [Gates](#gates).
 
@@ -152,7 +152,9 @@ Checked against master `ac28faa`, game sources 0.98.5a-RC9. Game-side behaviour 
 
 ## Open questions
 
-None. The last one, T1's buy-the-lens follow-up, was decided on 2026-12-13: it is dropped ([step 5](#step-5-t1-the-treasure-rumour)).
+- **Where coherence is taught.** Step 4 asked for one catch from low-coherence space until 2026-12-14; the author removed it as too much to start. A thin fabric question tree is drafted ("Thin fabric? Like a rupture?": what it is, whether it is harmful, why nobody notices, whether it changes the catch's quality) and waits for a new home.
+
+T1's buy-the-lens follow-up was decided on 2026-12-13: it is dropped ([step 5](#step-5-t1-the-treasure-rumour)).
 
 ## Implementation plan
 
@@ -189,7 +191,7 @@ Each stage is one pull request and depends on the stages before it. Within a sta
 - [x] 1.1 New stage order in `FishingIntro`: lights and harpoon granted after the first hand-in, the natural-rupture lesson and its boat reservation (`ensureTargetBoat`, `TutorialBoatKeeper`) removed unless step 2 needs them, the step 2 target kept through step 3. Keep the value of `DONE`.
 - [x] 1.2 `rules.csv`: step 1 hand-in into the gear handover; step 2 hand-in into the Outfitter introduction without a Leave option; shop opened from the flow; resume into step 4; step 4 briefing and hand-in. Intel text in `IntroIntel` for the new order.
 - [x] 1.3 Gates: whole shop, jobs, fleet quests and distress calls at step 3; `isShelfOpen` removed.
-- [x] 1.4 Coherence in step 4: the low-coherence requirement on one of the two charted catches, with a target system that can satisfy it, and the briefing's pointer to the coherence toggle.
+- [x] 1.4 Coherence in step 4. Removed again on the author's decision of 2026-12-14 (`giveLowCoherenceChart`, `Target.lowCoherenceId` and the three `...Thin` rows); see [open questions](#open-questions).
 - [x] 1.5 `TutorialFlowChecks`: every gate at every stage, and that step 3 cannot end without the rung.
 - [x] 1.6 Text review pass, including the tutorial shop strings in `ShopLesson` (drafts from the UI scoping), then the dialogue and rules checks.
   - Done when: a new game plays steps 1 to 4 in order, the player cannot leave between the step 2 hand-in and accepting step 4, and the rung is owned at graduation. Live test by the author, still open, together with spike 0.2.

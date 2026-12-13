@@ -83,8 +83,6 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
     public static final String TARGET_HERE = "$catchreleaseTargetHere";
     public static final String TARGET_SET = "$catchreleaseTargetSet";
     public static final String TARGET_PLACED = "$catchreleaseTargetPlaced";
-    public static final String TARGET_LOW = "$catchreleaseTargetLow";
-    public static final String TARGET_LOW_SET = "$catchreleaseTargetLowSet";
 
     public static final String CARRYING = "$catchreleaseCarrying";
     public static final String DEEP_HANDOFF = "$catchreleaseDeepHandoff";
@@ -817,9 +815,6 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
         local.set(TARGET_POND, rung != null && rung.atPond, 0);
         local.set(TARGET_DEEP, rung != null && rung.needsDeepGear, 0);
         local.set(TARGET_SET, rung != null, 0);
-        String low = FishingIntro.describeLowCoherenceTarget();
-        local.set(TARGET_LOW, low, 0);
-        local.set(TARGET_LOW_SET, !low.isEmpty(), 0);
         local.set(TARGET_PLACED, rung != null && rung.systemName != null, 0);
         boolean targetHere = rung != null && rung.systemId != null && target != null
                 && target.getContainingLocation() != null
