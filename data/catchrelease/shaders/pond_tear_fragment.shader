@@ -25,6 +25,10 @@ const float RAMP_HALF = 100.0;
 const float MASK_RAMP = 0.0075;
 const float BURN_LAG = 0.8;
 
+// overall brightness of what shows through the hole, and of the line, glow and spill around it
+const float FILL_GAIN = 0.68;
+const float RIM_GAIN = 0.82;
+
 // two layers sliding against each other, so bays open and close in place instead of drifting
 float burnField(vec2 p, float t) {
     float n1 = texture2D(noiseTex, p / 1400.0 + t * vec2(0.0120, 0.0070)).g;
@@ -202,7 +206,7 @@ void main() {
         coverage = hole + scorch * outside * torn;
     }
 
-    vec3 colour = fill * hole + add;
+    vec3 colour = fill * (hole * FILL_GAIN) + add * RIM_GAIN;
     float k = alphaMult * fade;
 
     if (coverage * k <= 0.0 && colour.r + colour.g + colour.b <= 0.0) discard;
