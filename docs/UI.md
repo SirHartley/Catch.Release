@@ -713,12 +713,14 @@ and button handling in `sources-obf/ui.java`; mouse-event predicates in
   (`GL_ONE, GL_ONE_MINUS_SRC_ALPHA`): the fill covers, the rim and glow add. With
   `soft` 1 it draws only the fill under the mask's own alpha. `burn` is how far the
   outline moves: 1 for Burning edge, `PondConstants.TEAR_TORN_BURN` for Torn edge. Otherwise the edge is
-  the pond mask's alpha plus scrolling `pond_noise`, cut at 0.5, so `render` and
+  the fitted outline's ramp plus scrolling `pond_noise`, cut at 0.5, so `render` and
   `renderMask` must get the same `maskSize`, `time`, `burn` and `pxUnit` or the motes
   stop matching the opening. `time` wraps at `TIME_PERIOD`; a new scroll speed in
   `pond_tear_fragment.shader` has to be a multiple of `1 / TIME_PERIOD` or the wrap
-  shows as a jump. `MASK_RAMP` in the shader is measured from `fishing_hole_1.png`;
-  a new mask needs a new value. `pond_noise` holds smooth noise with features tens of
+  shows as a jump. The torn looks never sample the mask: its 8-bit
+  alpha steps the contour by a pixel. `outline()` in the shader holds the mask's alpha 0.5
+  contour as a Fourier series and `RAMP_HALF` its ramp, both fitted to `fishing_hole_1.png`;
+  a new mask needs a new fit. `seed` offsets noise and cloud per pond. `pond_noise` holds smooth noise with features tens of
   texels wide; noise with texel-sized detail makes the edge look pixelated. Widths in
   the shader that are measured in mask alpha use the capped `gb`, or a small pond shows
   them as contours across its inside.
