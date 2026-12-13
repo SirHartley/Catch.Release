@@ -547,8 +547,8 @@ and button handling in `sources-obf/ui.java`; mouse-event predicates in
 
 ### Drawing gotchas
 
-- `NoiseMappedCircularRingRenderer`, `MaskGlowRenderer` and `MaskedWarpedSpriteRenderer`
-  share one static program each, compiled on first use and kept for the session.
+- `NoiseMappedCircularRingRenderer`, `MaskGlowRenderer`, `MaskedWarpedSpriteRenderer` and
+  `PondTearRenderer` share one static program each, compiled on first use and kept for the session.
   Never hold a program per instance: there is one ring renderer per ripple, each
   compile reads both shader files and links, and nothing deletes the program or the
   two shader objects GraphicsLib's `ShaderLib.loadShader` leaves behind.
@@ -706,7 +706,17 @@ and button handling in `sources-obf/ui.java`; mouse-event predicates in
   ("Confirm") on the same button. Luna closes the panel on Esc or a click outside; its `advance` and `onPanelClose`
   do not run when the refit itself closes, so they cannot replace `RefitStoreView`'s tab polling.
 - `Stencil.startStencil()` is deprecated because it breaks campaign radar. Use
-  the depth-mask pair in `rendering/helper/Stencil`.
+  the depth-mask pair in `rendering/helper/Stencil`. `startDepthMask` cuts a sprite at
+  alpha 0.5; for a shape only a shader knows, draw it between `beginDepthMaskWrite` and
+  `finishDepthMaskWrite` with a program that discards outside the shape.
+- `PondTearRenderer` draws the open pond in one premultiplied pass
+  (`GL_ONE, GL_ONE_MINUS_SRC_ALPHA`): the fill covers, the rim and glow add. The edge is
+  the pond mask's alpha plus scrolling `ring_noise`, cut at 0.5, so `render` and
+  `renderMask` must get the same `maskSize`, `time`, `burn` and `pxUnit` or the motes
+  stop matching the opening. `time` wraps at `TIME_PERIOD`; a new scroll speed in
+  `pond_tear_fragment.shader` has to be a multiple of `1 / TIME_PERIOD` or the wrap
+  shows as a jump. `MASK_RAMP` in the shader is measured from `fishing_hole_1.png`;
+  a new mask needs a new value.
 - `GL_LINE_STIPPLE` restarts on each `GL_LINES` segment and is unusable for short
   campaign lines. `SkillshotUtils` builds dash geometry explicitly.
 

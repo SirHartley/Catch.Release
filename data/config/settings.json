@@ -5,6 +5,7 @@
     "catchrelease": {
           "hs_bg":"graphics/catchrelease/background/hyperspace_bg_cool_tileable.jpg",
           "pond_1":"graphics/catchrelease/effects/fishing_hole_1.png",
+          "pond_cloud":"graphics/catchrelease/background/hyperspace_cloud_tileable.jpg",
           "spotlight_circle":"graphics/catchrelease/effects/spotlight_circle.png",
           "breach_hull_glow":"graphics/catchrelease/ships/lightbulb_glow.png",
           "breach_lens_glow":"graphics/catchrelease/weapons/spotlight_glow.png",

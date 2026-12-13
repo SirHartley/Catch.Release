@@ -1,5 +1,6 @@
 package catchrelease.campaign.ponds.terrain;
 
+import catchrelease.config.PlayerSettings;
 import catchrelease.config.Setting;
 import catchrelease.ModPlugin;
 import catchrelease.campaign.fish.data.Aberration;
@@ -19,6 +20,7 @@ import catchrelease.rendering.helper.ParallaxUtil;
 import catchrelease.rendering.helper.Stencil;
 import catchrelease.rendering.plugins.MaskGlowRenderer;
 import catchrelease.rendering.plugins.MaskedWarpedSpriteRenderer;
+import catchrelease.rendering.plugins.PondTearRenderer;
 import catchrelease.rendering.plugins.WarpGrid;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignEngineLayers;
@@ -60,8 +62,11 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
 
     transient protected SpriteAPI starfield;
     transient protected SpriteAPI mask;
+    transient protected SpriteAPI noise;
+    transient protected SpriteAPI cloud;
 
     protected float elapsed = 0f;
+    transient protected float tearTime;
     transient protected PondDepthField depthField;
     transient protected WarpGrid warpGrid;
     transient protected MaskedWarpedSpriteRenderer maskedRenderer;
@@ -228,6 +233,7 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
         initRippleRenderer();
 
         elapsed += amount;
+        tearTime = (tearTime + amount) % PondTearRenderer.TIME_PERIOD;
         if (depthField != null) depthField.advance(amount);
 
         if (isActive && activity < 1) activity += amount / ACTIVATION_SPOOL_UP_TIME;
@@ -328,7 +334,7 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
 
         loadSpritesIfNeeded();
 
-        if (starfield == null || mask == null) return;
+        if (starfield == null || mask == null || noise == null || cloud == null) return;
 
         initRenderer();
 
@@ -343,6 +349,12 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
         float maxDispWorld = starfield.getWidth() * 0.15f;
         float fillSize = starfield.getWidth() * 2f;
         float maskSize = entity.getRadius() * 2f * activity;
+
+        String look = Setting.POND_LOOK.choice();
+        if (!PondConstants.LOOK_CLASSIC.equals(look) && PondTearRenderer.isReady()) {
+            renderTear(layer, viewport, loc, maskSize, alpha, look);
+            return;
+        }
 
         if (layer == CampaignEngineLayers.TERRAIN_1) {
             starfield.setAlphaMult(1f);
@@ -434,15 +446,53 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
 
         if (layer == CampaignEngineLayers.ABOVE) {
             Stencil.startDepthMask(mask, maskSize, maskSize, loc, true);
+            renderDepths(viewport, loc, alpha);
+            Stencil.endDepthMask();
+        }
+    }
 
-            // full radius but scaled by activity, so an opening pond reads as the field fanning out, not the hole widening onto it
-            getDepthField().render(loc, entity.getRadius(), alpha);
+    // one pass for the opening, then the same animated edge again as the clip for everything inside it
+    private void renderTear(CampaignEngineLayers layer, ViewportAPI viewport, Vector2f loc,
+                            float maskSize, float alpha, String look) {
+        float burn = PondConstants.LOOK_BURNING.equals(look) ? PlayerSettings.effects() : 0f;
+        float pxUnit = viewport.getViewMult();
 
-            for (SectorEntityToken mote : entity.getContainingLocation().getEntitiesWithTag(FishEntityPlugin.MOTE_TAG)) {
-                ((FishEntityPlugin) mote.getCustomPlugin()).externalRender(viewport);
+        if (layer == CampaignEngineLayers.TERRAIN_1) {
+            float heat = 0f;
+            if (isActive) {
+                heat = (float) Math.pow(1f - activity, PondConstants.TEAR_HEAT_CURVE) * PlayerSettings.flashStrength();
             }
 
+            // what lies behind the opening holds still on screen while the camera moves
+            Vector2f center = viewport.getCenter();
+            float parallaxX = (loc.x - center.x) * PondConstants.TEAR_PARALLAX;
+            float parallaxY = (loc.y - center.y) * PondConstants.TEAR_PARALLAX;
+            float length = (float) Math.sqrt(parallaxX * parallaxX + parallaxY * parallaxY);
+            if (length > PondConstants.TEAR_PARALLAX_MAX) {
+                parallaxX *= PondConstants.TEAR_PARALLAX_MAX / length;
+                parallaxY *= PondConstants.TEAR_PARALLAX_MAX / length;
+            }
+
+            PondTearRenderer.render(mask, noise, starfield, cloud, loc, maskSize, alpha,
+                    tearTime, burn, heat, pxUnit, parallaxX, parallaxY);
+            return;
+        }
+
+        if (layer == CampaignEngineLayers.ABOVE) {
+            Stencil.beginDepthMaskWrite();
+            PondTearRenderer.renderMask(mask, noise, loc, maskSize, tearTime, burn, pxUnit);
+            Stencil.finishDepthMaskWrite(true);
+            renderDepths(viewport, loc, alpha);
             Stencil.endDepthMask();
+        }
+    }
+
+    private void renderDepths(ViewportAPI viewport, Vector2f loc, float alpha) {
+        // full radius but scaled by activity, so an opening pond reads as the field fanning out, not the hole widening onto it
+        getDepthField().render(loc, entity.getRadius(), alpha);
+
+        for (SectorEntityToken mote : entity.getContainingLocation().getEntitiesWithTag(FishEntityPlugin.MOTE_TAG)) {
+            ((FishEntityPlugin) mote.getCustomPlugin()).externalRender(viewport);
         }
     }
 
@@ -490,5 +540,7 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
     public void loadSpritesIfNeeded() {
         if (starfield == null) starfield = SpriteLoader.getSprite("hs_bg");
         if (mask == null) mask = SpriteLoader.getSprite("pond_1");
+        if (noise == null) noise = SpriteLoader.getSprite("ring_noise");
+        if (cloud == null) cloud = SpriteLoader.getSprite("pond_cloud");
     }
 }

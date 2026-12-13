@@ -54,6 +54,31 @@ public class Stencil {
         else GL11.glDisable(GL11.GL_BLEND);
     }
 
+    // same key depth as startDepthMask, for a mask drawn by a shader that discards outside the shape
+    public static void beginDepthMaskWrite() {
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
+        GL11.glDepthMask(true);
+
+        GL11.glClearDepth(1.0);
+        GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+
+        GL11.glDepthFunc(GL11.GL_ALWAYS);
+        GL11.glDepthRange(0.5, 0.5);
+
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT);
+        GL11.glColorMask(false, false, false, false);
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+    }
+
+    public static void finishDepthMaskWrite(boolean renderside) {
+        GL11.glPopAttrib();
+
+        GL11.glDepthRange(0.0, 1.0);
+        GL11.glDepthFunc(renderside ? GL11.GL_EQUAL : GL11.GL_NOTEQUAL);
+        GL11.glDepthMask(false);
+    }
+
     public static void endDepthMask() {
         GL11.glDepthFunc(GL11.GL_LEQUAL);
         GL11.glDepthMask(true);
