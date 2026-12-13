@@ -131,7 +131,10 @@ the chest colour as the default for existing item rewards.
 - Offers and location reminders use `QuestDialogMap` below the portrait, including
   targets in the current system. Use the stored target; omit unresolved destinations.
   Remove only the temporary map/marker owned by that preview after acceptance,
-  leaving, or switching surfaces.
+  leaving, or switching surfaces, with `CatchReleaseCMD hideMap` (`QuestDialogMap.hide`).
+  Vanilla `HideMapMarker` brings back the card's labels but not its rank and post
+  values, so `hide` rebuilds a card that `show` marked (`PersonCard.rebuild`). `show`
+  marks the target's active person, or the person passed in (FishJob's contact).
 - Navigation follows the current objective: Open fishing map for fish requests
   without a fixed destination, Plot route for a specified fishing location, and Set autopilot
   for non-fishing destinations such as a rumor location or tutorial hand-in.

@@ -215,6 +215,8 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
             case "highlightFishText":
                 return highlightQuestText(ruleId, dialog, params, memoryMap,
                         Collections.emptyList());
+            case "hideMap":
+                return QuestDialogMap.hide(dialog);
             case "showIntroMap":
                 return showIntroMap(dialog, params.size() > 1
                         ? params.get(1).getStringWithTokenReplacement(ruleId, dialog, memoryMap)

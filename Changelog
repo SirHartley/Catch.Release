@@ -27,6 +27,7 @@ Fixed - The aquarium no longer slows every frame looking for the colony screen
 Fixed - Fish motes no longer pile up in systems you have left (legendaries stay)
 Fixed - Treasure no longer contains system weapons like the Minelayer
 Fixed - Clicking a fish, drone or harpoon no longer reads "defaultName not set"
+Fixed - A portrait's rank no longer goes blank after a quest map closes
 
 Fisherman
 Added - Treasure rumour: after the tutorial, find the Fisherman's lost chest near the core

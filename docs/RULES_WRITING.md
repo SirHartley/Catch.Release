@@ -313,7 +313,7 @@ After the prose, small gray text can state a mechanical consequence the prose do
 - `BeginConversation <personId> [minimal] [showRelationship]` makes a person the active speaker: their memory becomes `$local` and person tokens follow them. The id can be an important person, a person at the target's market, or `POST:<postId>`.
 - `ShowSecondPerson <id>` and `ShowThirdPerson <id>` add portraits for a scene with several characters; the ids must be important people. `HideSecondPerson` and `HideThirdPerson` remove them.
 - `ShowImageVisual [category] <key>` shows a sprite from `settings.json` at its own size (category `illustrations` by default); `ShowPic <key>` shows an illustration at a fixed 640 by 400. `ShowDefaultVisual` restores the target's own visual. `SaveCurrentVisual` and `RestoreSavedVisual` return to a visual after a detour.
-- `ShowMapMarker <entityOrMarketId> [title] [text]` and `HideMapMarker` show and remove a map beside the portrait.
+- `ShowMapMarker <entityOrMarketId> [title] [text]` and `HideMapMarker` show and remove a map beside the portrait. This mod removes its maps with `CatchReleaseCMD hideMap` instead: `HideMapMarker` leaves the card's rank and post values blank ([UI.md](UI.md#intel-and-sidebar-maps)).
 - `PlaySound <soundId>` plays a UI sound. `PlayCustomMusic <musicId>` needs a later `ResumeNormalMusic`. SotF uses no sound in dialogue; use it for a specific event only.
 
 ## Receipts
