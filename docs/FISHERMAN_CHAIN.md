@@ -12,6 +12,7 @@ It does not govern lore, prose or rules structure. [LORE.md](LORE.md) remains th
 - The Fisherman offers T1 straight after the tutorial's last hand-in. The tutorial skip covers T1 as well and pays its rewards ([TUTORIAL.md](TUTORIAL.md#skip)), so after a skip the first offer is T2. T1 replaces the free rumour the tutorial used to give. The chain is not presented as more tutorial: the tutorial should feel short, and this reads as ordinary work.
 - Each step teaches one thing:
   - T1: lamp catches pay better than pond catches.
+  - Thin fabric errand (optional, beside T1): where the fabric is thin, and how the map's coherence view finds it.
   - T2: fleets can have work for you, and epics are hunted.
   - T3: equipment is how you win hunts.
   - T4: there is more out there, and rumours lead to it.
@@ -117,6 +118,16 @@ Buying the lens is not required. At the hand-in the Fisherman says the system's 
 - The rumour can reuse the `FishRumors` `LOOT` kind pinned to the target system. It replaces the graduation lead: `FishingIntro.finish` and `FishingIntro.skip` stop calling `FishRumors.ensureTutorialLead()`, and the graduation option "Heard of anywhere worth fishing?" (`catchrelease_introGetFreeRumor`) leads into T1 instead of a random rumour. Extending it by 60 days after the hand-in needs a quest-owned duration, so the normal rumour rotation does not replace it.
 - New: the golden chest treasure, its pity counter and the compass item row. The Glitter Lens already exists.
 - The range data is picked from the cached payment at grant time, so it always matches.
+
+## Side errand: a catch from thin fabric
+
+Decided 2026-12-14: the basic tutorial teaches no coherence (too much to start, [TUTORIAL.md](TUTORIAL.md#step-4-range-data)). It moved into this optional errand, so each quest keeps one topic. Implemented in `ThinFabricErrand` (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+
+- **Offer.** It shows up together with T1, at graduation or after the tutorial skip, as a highlighted business option ("Anything else you need?") and stays on offer until done. It runs beside the chain and gates nothing.
+- **Ask.** One catch of any pattern whose own coherence reading is Unstable or worse (`FishRequirement.lowCoherence`), landed after accepting. No target system and no deadline. The acceptance points at the map's Show Coherence view.
+- **Questions** before accepting, from "Thin fabric? Like a rupture?": what thin fabric is (still whole, but holding things to their shape less firmly, out where nobody lives), "Is it harmful?" (not unless you stay too long; asked what happens then, he says you won't unless you spend an eternity out there fishing), "How has nobody noticed?" (it holds well enough until Breach Lights tear it up) and "Does it affect the quality of the catch?" (no, size and grade are unchanged). He gives the useful part and never explains reality's self-correction ([LORE.md](LORE.md#what-he-knows-and-why-he-stops)).
+- **Rewards.** The usual rolled job rewards (`QuestRewards.roll` for the ask), rolled when the offer first opens and kept through decline and reopen.
+- **Hand-in** at any Fisherman's boat through the shared picker. He shows the catch's distorted feed without blaming the rig, then the receipts.
 
 ## T2: The captain's fleet
 
@@ -326,5 +337,11 @@ Each stage is one pull request and depends on the stages before it. Within a sta
 - [x] 5.5 Legendary reports: one per caught legendary in turns, the ordered rewards, and skipping the open chain steps.
 - [x] 5.6 "Hunting the legendary fish": the question-mark list, told and real names, and concluding once every legendary is caught. The payoff is still open.
 - [ ] 5.7 Text through the Editor process, then the dialogue and rules checks. The checks pass; the Editor pass is pending.
+
+**Side errand: thin fabric.**
+- [x] 6.1 `ThinFabricErrand`: offer beside T1, rolled rewards kept through decline and reopen, the low-coherence ask, intel, picker hand-in and receipts.
+- [x] 6.2 `rules.csv`: business options, the offer and its thin fabric questions, acceptance, reminder and hand-in.
+- [x] 6.3 `TutorialRewardChecks`: offered only from T1 on, rewards rolled once.
+- [ ] 6.4 Text through the Editor process, then the dialogue and rules checks. The checks pass; the Editor pass is pending.
 
 **Behaviour to keep in mind.** With the Retrieval Head and the Explosive Head both fitted, a blast does not refund the harpoon charge, and the head is consumed. The Retrieval Head's description says so. The Tracking Gimbal locks onto quest motes like any buried pattern.

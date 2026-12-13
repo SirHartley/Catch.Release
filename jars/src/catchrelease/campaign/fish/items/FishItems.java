@@ -2,6 +2,7 @@ package catchrelease.campaign.fish.items;
 
 import catchrelease.campaign.fish.data.FishCatch;
 import catchrelease.campaign.fish.fisherman.FishermanQuest;
+import catchrelease.campaign.fish.fisherman.chain.ThinFabricErrand;
 import catchrelease.campaign.fish.jobs.FishJob;
 import catchrelease.campaign.fish.tutorial.FishingIntro;
 import com.fs.starfarer.api.Global;
@@ -191,6 +192,7 @@ public class FishItems {
         FishermanQuest.onCatchStored(catchData);
         FishingIntro.onCatchStored(catchData);
         FishJob.onCatchStored(catchData);
+        ThinFabricErrand.onCatchStored(catchData);
     }
 
     public static void stow(CargoAPI cargo, FishCatch catchData) {

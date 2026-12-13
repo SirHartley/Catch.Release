@@ -29,6 +29,7 @@ import catchrelease.campaign.fish.fisherman.chain.SensorBuild;
 import catchrelease.campaign.fish.fisherman.chain.ReliquaryTrade;
 import catchrelease.campaign.fish.fisherman.chain.WoundedEpic;
 import catchrelease.campaign.fish.fisherman.chain.TreasureRumour;
+import catchrelease.campaign.fish.fisherman.chain.ThinFabricErrand;
 import catchrelease.campaign.fish.jobs.FishJob;
 import catchrelease.campaign.fish.jobs.camp.CampedSpotJob;
 import catchrelease.campaign.fish.legendary.KantaTribute;
@@ -269,6 +270,16 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
                 return TreasureRumour.complete(text(dialog));
             case "t1Equip":
                 return TreasureRumour.equip(text(dialog));
+
+            case "thinPrepare":
+                return ThinFabricErrand.prepareOffer(dialog.getInteractionTarget());
+            case "thinAccept":
+                return ThinFabricErrand.accept(dialog.getInteractionTarget(), text(dialog));
+            case "thinRewardDetails":
+                ThinFabricErrand.showRewardDetails(text(dialog));
+                return true;
+            case "thinHandIn":
+                return ThinFabricErrand.showTurnInPicker(dialog, memoryMap);
 
             case "chainTokens":
                 FishermanChain.writeTokens(memoryMap.get(MemKeys.LOCAL));
@@ -845,6 +856,7 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
         setRumorTokens(local, FishRumors.getActive());
         local.set(BYCATCH_PENDING, FishermanBycatch.isPending(), 0);
         FishermanChain.writeTokens(local);
+        ThinFabricErrand.writeTokens(local);
         ShipReplacement.writeTokens(local);
 
         Backdrop scene = CrabBackdrops.getOffer(getMarket(dialog));
