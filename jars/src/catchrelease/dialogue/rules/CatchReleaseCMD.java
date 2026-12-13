@@ -39,6 +39,7 @@ import catchrelease.campaign.fish.minigame.CatchCelebration;
 import catchrelease.campaign.fish.shop.FishRequirement;
 import catchrelease.campaign.fish.shop.FishCurrency;
 import catchrelease.campaign.fish.shop.FishShopDialog;
+import catchrelease.campaign.fish.shop.ShopLesson;
 import catchrelease.campaign.fish.tutorial.Castaway;
 import catchrelease.campaign.fish.tutorial.FishingIntro;
 import catchrelease.campaign.fish.tutorial.RatingBarEvent;
@@ -82,12 +83,15 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
     public static final String TARGET_HERE = "$catchreleaseTargetHere";
     public static final String TARGET_SET = "$catchreleaseTargetSet";
     public static final String TARGET_PLACED = "$catchreleaseTargetPlaced";
+    public static final String TARGET_LOW = "$catchreleaseTargetLow";
+    public static final String TARGET_LOW_SET = "$catchreleaseTargetLowSet";
 
     public static final String CARRYING = "$catchreleaseCarrying";
     public static final String DEEP_HANDOFF = "$catchreleaseDeepHandoff";
     public static final String CONTINUITY_QUESTION_AVAILABLE =
             "$catchreleaseContinuityQuestionAvailable";
     public static final String OUTFITTER = "$catchreleaseOutfitter";
+    public static final String LESSON_RUNG_OWNED = "$catchreleaseLessonRungOwned";
     public static final String CAN_SKIP = "$catchreleaseCanSkip";
     public static final String RATING_PLANET_NAME = "$ratingPlanetName";
     public static final String RATING_PLANET_KNOWN = "$catchreleaseRatingPlanetKnown";
@@ -231,18 +235,15 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
             case "giveRod":
                 FishingIntro.giveRod(text(dialog), dialog.getInteractionTarget());
                 return true;
-            case "sendOut":
-                FishingIntro.sendOut(text(dialog));
-                return true;
-            case "giveOutfitter":
-                FishingIntro.giveOutfitter(text(dialog));
-                return true;
             case "giveDeepGear":
                 FishingIntro.giveDeepGear(text(dialog));
                 return true;
+            case "startOutfitterLesson":
+                return FishingIntro.startOutfitterLesson();
+            case "openShopLesson":
+                return openPanel(dialog, new FishShopDialog(this::resume, FishingIntro.createShopLesson()));
             case "giveCharts":
-                FishingIntro.giveCharts(text(dialog));
-                return true;
+                return FishingIntro.giveCharts(text(dialog));
             case "finishIntro":
                 FishingIntro.finish(text(dialog));
                 return true;
@@ -797,6 +798,7 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
         local.set(CARRYING, FishingIntro.isCarryingFisherProperty(), 0);
         local.set(DEEP_HANDOFF, deepHandoff, 0);
         local.set(OUTFITTER, FishingIntro.isOutfitterOpen(), 0);
+        local.set(LESSON_RUNG_OWNED, ShopLesson.isRungOwned(), 0);
         local.set(CAN_SKIP, FishingIntro.canSkip(), 0);
 
         String ratingPlanetName = Global.getSector().getMemoryWithoutUpdate()
@@ -813,6 +815,9 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
         local.set(TARGET_POND, rung != null && rung.atPond, 0);
         local.set(TARGET_DEEP, rung != null && rung.needsDeepGear, 0);
         local.set(TARGET_SET, rung != null, 0);
+        String low = FishingIntro.describeLowCoherenceTarget();
+        local.set(TARGET_LOW, low, 0);
+        local.set(TARGET_LOW_SET, !low.isEmpty(), 0);
         local.set(TARGET_PLACED, rung != null && rung.systemName != null, 0);
         boolean targetHere = rung != null && rung.systemId != null && target != null
                 && target.getContainingLocation() != null
@@ -820,7 +825,7 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
 
         local.set(TARGET_HERE, targetHere, 0);
         local.set(CONTINUITY_QUESTION_AVAILABLE,
-                FishingIntro.isNaturalRuptureLesson()
+                FishingIntro.isLightsLesson()
                         && !targetMet
                         && targetHere
                         && !deepHandoff

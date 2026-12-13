@@ -183,7 +183,7 @@ public class FleetQuestSpawner implements EveryFrameScript {
         if (!interval.intervalElapsed()) return;
 
         if (!canOffer()) return;
-        if (!FishingIntro.isComplete()) return;
+        if (!FishingIntro.isOpenForWork()) return;
 
         float chance = CHANCE * Setting.FLEET_FREQUENCY.mult();
         if (chance <= 0f || random.nextFloat() > chance) return;

@@ -187,7 +187,7 @@ public class FleetQuest extends FishJob {
     private static FleetQuest startOn(CampaignFleetAPI giver, FleetQuestType type,
                                       boolean distressOffer, Consumer<String> onFailure) {
         String failure = null;
-        if (!FishingIntro.isComplete()) failure = "The fishing tutorial is not complete.";
+        if (!FishingIntro.isOpenForWork()) failure = "The outfitter lesson is not complete.";
         else if (giver == null) failure = "No quest fleet was supplied.";
         else if (giver.isExpired()) failure = "The selected fleet has expired.";
         else if (type == null) failure = "No quest type was supplied.";

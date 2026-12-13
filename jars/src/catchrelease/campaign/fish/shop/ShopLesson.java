@@ -50,10 +50,14 @@ public class ShopLesson {
         return payment == null;
     }
 
-    public boolean isOwned() {
+    public static boolean isRungOwned() {
         UpgradeStat stat = UpgradeManager.getInstance().getAll().get(STAT_ID);
 
         return stat != null && stat.level >= 1;
+    }
+
+    public boolean isOwned() {
+        return isRungOwned();
     }
 
     // the one thing for sale: the first tier, until it is owned
@@ -82,7 +86,7 @@ public class ShopLesson {
         return switch (step) {
             case OPEN_TAB -> "Open %s.";
             case OPEN_SHELF -> "Upgrades are sorted by rig. Open %s.";
-            case PICK_ROW -> "Each row is one upgrade, the squares are its tiers. Pick %s.";
+            case PICK_ROW -> "Each row is one upgrade. The squares are its tiers. Pick %s.";
             case BUY -> isFree() ? "This tier costs nothing. Press %s."
                     : "This tier costs no credits, only the fish you brought. Press %s.";
             case LEAVE -> "Undo takes a purchase back for as long as you stay. %s when you are done.";

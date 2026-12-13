@@ -922,27 +922,23 @@ Show the ROD/LINE installation's scale, give the equipment and send the player t
 
 ### First return
 
-Explain LYNE drones, basic ROD retrieval, fish/pattern terminology and “ghost” as old spacer slang. Do not explain why patterns become fish.
+Explain LYNE drones, basic ROD retrieval, fish/pattern terminology and “ghost” as old spacer slang. Do not explain why patterns become fish. Then grant Breach Lights and Harpoon and explain practical operation.
 
 ### Second assignment
 
-Send the player to a near-Core system with lower coherence. The Fisherman is there too; the player may question this without receiving a resolution.
+Teach the open-space Breach Light + Harpoon loop in a near-Core system. A special/golden tutorial target is appropriate. The Fisherman is there too; the player may question this without receiving a resolution.
 
 ### Second return
 
-Introduce the Outfitter, grant Breach Lights and Harpoon, and explain practical operation. Hide categories for unowned hardware.
+The Fisherman leaves the catch aboard: it pays for the first upgrade. Introduce the Outfitter in the same conversation, which goes on only once the player has bought the harpoon recharge upgrade. Hide categories for unowned hardware.
 
-### Third catch
+### Third assignment
 
-Teach the open-space Breach Light + Harpoon loop. A special/golden tutorial target is appropriate.
+Give two Common range entries and explain range data and the planner: there are now two destinations to plan for. One of the two must be caught in low-coherence space; point the player to the map's coherence view and keep the visit short.
 
 ### Third return
 
-Unlock the remaining owned-equipment shop categories. Give two Common range entries and explain range data and the planner: there are now two destinations to plan for.
-
-### Final assignment and return
-
-Retrieve both charted patterns, then unlock range-data purchases and grant two Common, one Uncommon and one Rare range entry.
+Show the low-coherence catch's distorted feed without blaming the rig. Unlock range-data purchases and grant two Common, one Uncommon and one Rare range entry.
 
 The tutorial gates player equipment and knowledge, not the existence of the fishing trade. The rarity grants are progression design and do not imply that rarer fish are stronger.
 
