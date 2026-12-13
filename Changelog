@@ -31,7 +31,7 @@ Fixed - A portrait's rank no longer goes blank after a quest map closes
 
 Fisherman
 Added - Treasure rumour: after the tutorial, find the Fisherman's lost chest near the core
-Added - Treasure rumour: the chest comes up on lamp catches there (30% each, certain on the 4th, then every 2nd)
+Added - Treasure rumour: the chest comes up on lamp catches there (30% each, certain on the 3rd, then every 2nd)
 Added - Treasure rumour: pays the Glitter Lens schematic and range data up front
 Added - Treasure rumour: the compass inside pays the lens's credits (buying it is optional)
 Added - Treasure rumour: more bycatch until the compass is back, then for two more months
@@ -70,6 +70,7 @@ Adjusted - Tutorial: the Breach Lights and Harpoon come with the first catch's h
 Adjusted - Tutorial: the second catch pays for your first harpoon recharge upgrade
 Adjusted - Tutorial: the outfitter lesson shows where to click and stays open until you buy it
 Adjusted - Tutorial: the range data lesson wants one of its catches from low-coherence space
+Adjusted - Tutorial: the lights lesson's fish is certain on the 3rd valid catch (was 5th)
 Adjusted - Tutorial skip also covers the treasure rumour and pays its rewards
 Adjusted - Tutorial skip grants the harpoon recharge upgrade the outfitter lesson gives
 Adjusted - The tutorial skip setting turns on when you finish the treasure rumour, not at the last lesson
