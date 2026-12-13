@@ -38,7 +38,11 @@ public final class UiTour {
 
     // x, y, width, height: the target from the panel's top left, lit PAD larger; without dim the step only glows and lets every click through
     public record Step(float x, float y, float width, float height, String text, String highlight, int index,
-                       int count, boolean dim) {
+                       int count, boolean dim, Area area) {
+    }
+
+    // the column the box stays inside, under the lit rect or over it when there is no room below
+    public record Area(float x, float width) {
     }
 
     private UiTour() {
@@ -58,11 +62,12 @@ public final class UiTour {
         CustomPanelAPI panel = parent.createCustomPanel(width, height, overlay);
         parent.addComponent(panel).inTL(0f, 0f);
 
-        if (step.text != null) overlay.box = addBox(panel, width, height, lit, step);
+        if (step.text != null) addBox(panel, width, height, lit, step);
     }
 
-    protected static float[] addBox(CustomPanelAPI panel, float width, float height, float[] lit, Step step) {
-        float textWidth = BOX_WIDTH - 2f * (TEXT_X + 1f);
+    protected static void addBox(CustomPanelAPI panel, float width, float height, float[] lit, Step step) {
+        float boxWidth = step.area == null ? BOX_WIDTH : Math.min(BOX_WIDTH, step.area.width);
+        float textWidth = boxWidth - 2f * (TEXT_X + 1f);
 
         // measured on an element that is never added, so the box gets its height before its text
         TooltipMakerAPI probe = panel.createUIElement(textWidth + UiKit.INSET, 0f, false);
@@ -70,26 +75,31 @@ public final class UiTour {
         float textHeight = probe.getHeightSoFar();
         float boxHeight = TEXT_Y + textHeight + TEXT_GAP + COUNT_HEIGHT + BOTTOM;
 
+        float below = lit[1] + lit[3] + GAP;
+        float above = lit[1] - GAP - boxHeight;
         float x;
         float y;
-        if (lit[0] + lit[2] + GAP + BOX_WIDTH <= width) {
+        if (step.area != null) {
+            x = Math.max(step.area.x, Math.min(lit[0], step.area.x + step.area.width - boxWidth));
+            y = below + boxHeight <= height ? below : above;
+        } else if (lit[0] + lit[2] + GAP + boxWidth <= width) {
             x = lit[0] + lit[2] + GAP;
             y = lit[1];
-        } else if (lit[0] - GAP - BOX_WIDTH >= 0f) {
-            x = lit[0] - GAP - BOX_WIDTH;
+        } else if (lit[0] - GAP - boxWidth >= 0f) {
+            x = lit[0] - GAP - boxWidth;
             y = lit[1];
-        } else if (lit[1] + lit[3] + GAP + boxHeight <= height) {
+        } else if (below + boxHeight <= height) {
             x = lit[0];
-            y = lit[1] + lit[3] + GAP;
+            y = below;
         } else {
             x = lit[0];
-            y = lit[1] - GAP - boxHeight;
+            y = above;
         }
-        x = Math.round(Math.max(0f, Math.min(x, width - BOX_WIDTH)));
+        x = Math.round(Math.max(0f, Math.min(x, width - boxWidth)));
         y = Math.round(Math.max(0f, Math.min(y, height - boxHeight)));
 
         Color edge = UiKit.base();
-        CustomPanelAPI box = UiKit.painted(panel, x, y, BOX_WIDTH, boxHeight,
+        CustomPanelAPI box = UiKit.painted(panel, x, y, boxWidth, boxHeight,
                 (pos, alpha) -> UiKit.quad(pos.getX(), pos.getY(), pos.getWidth(), pos.getHeight(),
                         Color.BLACK, alpha),
                 (pos, alpha) -> UiKit.outline(pos.getX(), pos.getY(), pos.getWidth(), pos.getHeight(),
@@ -99,8 +109,6 @@ public final class UiTour {
                 step.highlight);
         UiKit.textIn(box, TEXT_X, boxHeight - BOTTOM - COUNT_HEIGHT, COUNT_WIDTH, COUNT_HEIGHT,
                 step.index + " / " + step.count, UiKit.BODY, Misc.getGrayColor(), Alignment.LMID);
-
-        return new float[]{x, y, BOX_WIDTH, boxHeight};
     }
 
     protected static class Overlay extends BaseCustomUIPanelPlugin {
@@ -109,7 +117,6 @@ public final class UiTour {
         protected final State state;
         protected final float[] lit;
         protected final float bleed;
-        protected float[] box;
         protected PositionAPI pos;
 
         protected Overlay(Step step, State state, float[] lit, float bleed) {
@@ -162,19 +169,18 @@ public final class UiTour {
             for (InputEventAPI event : events) {
                 if (event.isConsumed()) continue;
                 if (!event.isMouseDownEvent() && !event.isMouseUpEvent() && !event.isMouseScrollEvent()) continue;
-                if (inside(event, lit) || inside(event, box)) continue;
+                // the box can sit over dimmed rows, so only the lit rect lets a click through
+                if (inside(event)) continue;
 
                 event.consume();
             }
         }
 
-        protected boolean inside(InputEventAPI event, float[] rect) {
-            if (rect == null) return false;
-
+        protected boolean inside(InputEventAPI event) {
             float ex = event.getX() - pos.getX();
             float ey = pos.getY() + pos.getHeight() - event.getY();
 
-            return ex >= rect[0] && ex < rect[0] + rect[2] && ey >= rect[1] && ey < rect[1] + rect[3];
+            return ex >= lit[0] && ex < lit[0] + lit[2] && ey >= lit[1] && ey < lit[1] + lit[3];
         }
     }
 }

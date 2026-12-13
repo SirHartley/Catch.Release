@@ -455,7 +455,7 @@ public abstract class FishJob extends HubMissionWithBarEvent
                     ? params.get(1).getStringWithTokenReplacement(ruleId, dialog, memoryMap)
                     : "Target";
 
-            return QuestDialogMap.show(dialog, location, title,
+            return QuestDialogMap.show(dialog, getPerson(), location, title,
                     getGiverFaction(), getIcon(), getIntelTags(null));
         }
 

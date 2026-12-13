@@ -121,7 +121,6 @@ public class FishShopDialog implements InteractionDialogPlugin {
     public static final float UNDO_WIDTH = 200f;
     public static final float LEAVE_WIDTH = 120f;
     public static final float UNDO_TOOLTIP_WIDTH = 280f;
-    public static final float LESSON_BUY_WIDTH = 320f;
     public static final float TOOLTIP_WIDTH = 320f;
 
     protected static final Runnable NOTHING = () -> {
@@ -339,9 +338,11 @@ public class FishShopDialog implements InteractionDialogPlugin {
             ShopEntry rung = findEntry(lesson.getKey());
             String rowName = rung == null ? "" : rung.getListName();
 
+            // the list column steps keep their box over dimmed rows, clear of the selected row's details
+            boolean inList = step == ShopLesson.Step.OPEN_SHELF || step == ShopLesson.Step.PICK_ROW;
             UiTour.add(body, CONTENT_WIDTH, CONTENT_HEIGHT, PAD, new UiTour.Step(at[0], at[1], at[2], at[3],
                             lesson.getText(step), lesson.getHighlight(step, rowName), step.number, ShopLesson.STEPS,
-                            step != ShopLesson.Step.LEAVE),
+                            step != ShopLesson.Step.LEAVE, inList ? new UiTour.Area(0f, LIST_WIDTH) : null),
                     this::getTourGlow);
         }
 
@@ -811,7 +812,8 @@ public class FishShopDialog implements InteractionDialogPlugin {
 
             buildActions(entry, slot, y);
             if (lesson != null && lesson.isForSale(entry)) {
-                target(ShopLesson.Step.BUY, DETAIL_X, buyTop, LESSON_BUY_WIDTH, y + UiKit.BUTTON_HEIGHT - buyTop);
+                target(ShopLesson.Step.BUY, DETAIL_X, buyTop, DETAIL_WIDTH,
+                        y + STATUS_Y + UiKit.LINE_HEIGHT - buyTop);
             }
         }
 

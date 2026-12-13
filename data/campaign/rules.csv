@@ -347,12 +347,12 @@ EndConversation","$PersonRank $personName gives you a moment to reconsider, then
 Your sensors officer reports weapons coming online across the other fleet.",,
 ,,,,,,
 # shared bar job dialogue,,,,,,
-catchrelease_jobAccept,DialogOptionSelected,$option == catchrelease_jobAccept,"HideMapMarker
+catchrelease_jobAccept,DialogOptionSelected,$option == catchrelease_jobAccept,"CatchReleaseCMD hideMap
 unset $menuState
 FireBest catchreleaseJobAccepted
 BarCMD accept $missionId
 BarCMD returnFromEvent true",,,
-catchrelease_jobDecline,DialogOptionSelected,$option == catchrelease_jobDecline,"HideMapMarker
+catchrelease_jobDecline,DialogOptionSelected,$option == catchrelease_jobDecline,"CatchReleaseCMD hideMap
 unset $menuState
 FireBest catchreleaseJobDeclined
 BarCMD returnFromEvent true",,,
@@ -367,11 +367,11 @@ Call $catchrelease_jobRef updateData
 catchrelease_jobLeaveOption,JobSpecificOptions,Call $catchrelease_jobRef isContactActive,"SetShortcut catchrelease_jobClose ""ESCAPE""",,100:catchrelease_jobClose:Leave.,
 catchrelease_jobPaidExit,JobSpecificOptions,"$catchreleasePaid
 !$catchreleaseMore","SetShortcut catchrelease_jobClose ""ESCAPE""",,100:catchrelease_jobClose:Leave.,
-catchrelease_jobCloseSel,DialogOptionSelected,$option == catchrelease_jobClose,"HideMapMarker
+catchrelease_jobCloseSel,DialogOptionSelected,$option == catchrelease_jobClose,"CatchReleaseCMD hideMap
 EndConversation NO_CONTINUE",,,
-catchrelease_jobTurnInSel,DialogOptionSelected,$option == catchrelease_jobTurnIn,"HideMapMarker
+catchrelease_jobTurnInSel,DialogOptionSelected,$option == catchrelease_jobTurnIn,"CatchReleaseCMD hideMap
 Call $catchrelease_jobRef turnIn",,,
-catchrelease_jobTurnInPickSel,DialogOptionSelected,$option == catchrelease_jobTurnInPick,"HideMapMarker
+catchrelease_jobTurnInPickSel,DialogOptionSelected,$option == catchrelease_jobTurnInPick,"CatchReleaseCMD hideMap
 Call $catchrelease_jobRef turnInPick",,,
 catchrelease_jobShortSel,DialogOptionSelected,$option == catchrelease_jobShort,"Call $catchrelease_jobRef updateData
 FireBest catchreleaseJobRemind
@@ -2452,7 +2452,7 @@ $catchreleaseDrift == 3
 catchrelease_fisherOptContinuitySystem,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseContinuityQuestionAvailable",SetOptionColor catchrelease_intro_fourJumps highlight,,"60:catchrelease_intro_fourJumps:""I just left you in another system.""",
 catchrelease_fisherOptLeave,CatchReleaseFisherOptions,$menuState == catchreleaseFisher,"SetShortcut catchrelease_fisherLeave ""ESCAPE""",,100:catchrelease_fisherLeave:Leave,
-catchrelease_fisherLeave,DialogOptionSelected,$option == catchrelease_fisherLeave,"HideMapMarker
+catchrelease_fisherLeave,DialogOptionSelected,$option == catchrelease_fisherLeave,"CatchReleaseCMD hideMap
 CatchReleaseCMD leaveEncounter",,,
 catchrelease_fisherResume,CatchReleaseFisherResume,,"$menuState = catchreleaseFisher 0
 CatchReleaseCMD tokens
@@ -2508,7 +2508,7 @@ CatchReleaseCMD replaceShip LAMP",,,
 catchrelease_fisherReplaced,CatchReleaseFisherReplaced,,"SetShortcut catchrelease_fisherBack ""ESCAPE""","One of his boats breaks formation and falls in with your fleet.
 
 ""There she is. Try to bring this one home, Captain.""",100:catchrelease_fisherBack:Return,
-catchrelease_fisherBack,DialogOptionSelected,$option == catchrelease_fisherBack,"HideMapMarker
+catchrelease_fisherBack,DialogOptionSelected,$option == catchrelease_fisherBack,"CatchReleaseCMD hideMap
 $menuState = catchreleaseFisher 0
 CatchReleaseCMD tokens
 FireAll CatchReleaseFisherOptions",,,
@@ -2625,8 +2625,8 @@ $catchreleaseWorkInstructions
 
 ""I'll pay $catchreleaseWorkPay when you bring it in. And I'll carry another chart on the shelf for you after this.""","0:catchrelease_workTake:Take the work
 100:catchrelease_fisherBack:""Not now""",
-catchrelease_workOfferNone,CatchReleaseWorkOffer,!$catchreleaseWorkRolled,HideMapMarker,"""Nothing I can give you a useful location for. Ask me again later.""",100:catchrelease_fisherBack:Continue,
-catchrelease_workTake,DialogOptionSelected,$option == catchrelease_workTake,"HideMapMarker
+catchrelease_workOfferNone,CatchReleaseWorkOffer,!$catchreleaseWorkRolled,CatchReleaseCMD hideMap,"""Nothing I can give you a useful location for. Ask me again later.""",100:catchrelease_fisherBack:Continue,
+catchrelease_workTake,DialogOptionSelected,$option == catchrelease_workTake,"CatchReleaseCMD hideMap
 CatchReleaseCMD takeWork",The system is added to your intel log.,100:catchrelease_fisherBack:Continue,
 catchrelease_workDone,DialogOptionSelected,"$option == catchrelease_fisherWork score:30
 CatchReleaseCMD tokens
@@ -2666,7 +2666,7 @@ CatchReleaseCMD showChainMap t1 ""Target: $catchreleaseChainT1System""","""The $
 ""I haven't been able to get it back myself. You might have better luck. Work under the lights and watch what comes up with the catch. I'll give you something for those lights before you go. Bring it back and I'll pay you for the trouble. No hurry on it.""","catchrelease_t1Accept:""I'll look for it.""
 catchrelease_t1Decline:""Not right now.""",
 catchrelease_t1OfferNone,CatchReleaseT1Offer,,,"""Nothing worth sending you after.""",catchrelease_fisherBack:Continue,
-catchrelease_t1Accept,DialogOptionSelected,$option == catchrelease_t1Accept,"HideMapMarker
+catchrelease_t1Accept,DialogOptionSelected,$option == catchrelease_t1Accept,"CatchReleaseCMD hideMap
 CatchReleaseCMD t1Accept
 CatchReleaseCMD tokens
 FireBest CatchReleaseT1Accepted",,,
@@ -2680,7 +2680,7 @@ He has his crew send across a schematic and a set of range data. ""That's a lens
 catchrelease_t1AcceptedOwned,CatchReleaseT1Accepted,"$catchreleaseChainT1Active
 $catchreleaseChainT1HasLens",CatchReleaseCMD t1Equip,"""Good. Keep an eye on the catch window when you're working there. It won't sit around waiting for you.""",catchrelease_fisherBack:Continue,
 catchrelease_t1AcceptFailed,CatchReleaseT1Accepted,,,"""Hm. The talk's moved on since I last heard it. Ask me again another time.""",catchrelease_fisherBack:Continue,
-catchrelease_t1Decline,DialogOptionSelected,$option == catchrelease_t1Decline,HideMapMarker,"""Suit yourself. It's not going anywhere. Ask me if you change your mind.""",catchrelease_fisherBack:Continue,
+catchrelease_t1Decline,DialogOptionSelected,$option == catchrelease_t1Decline,CatchReleaseCMD hideMap,"""Suit yourself. It's not going anywhere. Ask me if you change your mind.""",catchrelease_fisherBack:Continue,
 catchrelease_t1Later,DialogOptionSelected,$option == catchrelease_t1Later,"$menuState = catchreleaseFisher 0
 CatchReleaseCMD tokens
 FireAll CatchReleaseFisherOptions","""Another time, then.""",,
@@ -2721,13 +2721,13 @@ CatchReleaseCMD showChainMap t2 ""Target: $catchreleaseChainT2System""","""As it
 ""Go and hear him out. It'll be worthwhile, we take care of our own.""","catchrelease_t2Accept:""I'll go and see him.""
 catchrelease_t2Decline:""Not right now.""",
 catchrelease_t2OfferNone,CatchReleaseT2Offer,,,"""Nobody's asking for anything just now. Try me another time.""",catchrelease_fisherBack:Continue,
-catchrelease_t2Accept,DialogOptionSelected,$option == catchrelease_t2Accept,"HideMapMarker
+catchrelease_t2Accept,DialogOptionSelected,$option == catchrelease_t2Accept,"CatchReleaseCMD hideMap
 CatchReleaseCMD t2Accept
 CatchReleaseCMD tokens
 FireBest CatchReleaseT2Accepted",,,
 catchrelease_t2Accepted,CatchReleaseT2Accepted,$catchreleaseChainT2Meet,,"""Good. His fleet's holding 'round the star. Fly out to him when you get there. He's expecting you.""",catchrelease_fisherBack:Continue,
 catchrelease_t2AcceptFailed,CatchReleaseT2Accepted,,,"""Hm. He'll have moved on since he wrote. Ask me again another time.""",catchrelease_fisherBack:Continue,
-catchrelease_t2Decline,DialogOptionSelected,$option == catchrelease_t2Decline,HideMapMarker,"""Suit yourself. He's waited this long.""",catchrelease_fisherBack:Continue,
+catchrelease_t2Decline,DialogOptionSelected,$option == catchrelease_t2Decline,CatchReleaseCMD hideMap,"""Suit yourself. He's waited this long.""",catchrelease_fisherBack:Continue,
 catchrelease_t2Hail,BeginFleetEncounter,"$catchrelease_t2Captain score:1200
 !$catchrelease_t2Hailed","$catchrelease_t2Hailed = true
 FleetDesc
@@ -2826,13 +2826,13 @@ CatchReleaseCMD showChainMap t3 ""Target: $catchreleaseChainT3Planet""","""I did
 ""Land it and come and tell me. There's range data in it for you, on another one worth the hunt. Take your time.""","catchrelease_t3Accept:""I'll find it.""
 catchrelease_t3Decline:""Not right now.""",
 catchrelease_t3OfferNone,CatchReleaseT3Offer,,,"""Not yet. I'll need to look into it again. Ask me later.""",catchrelease_fisherBack:Continue,
-catchrelease_t3Accept,DialogOptionSelected,$option == catchrelease_t3Accept,"HideMapMarker
+catchrelease_t3Accept,DialogOptionSelected,$option == catchrelease_t3Accept,"CatchReleaseCMD hideMap
 CatchReleaseCMD t3Accept
 CatchReleaseCMD tokens
 FireBest CatchReleaseT3Accepted",,,
 catchrelease_t3Accepted,CatchReleaseT3Accepted,$catchreleaseChainT3Hunt,,"""Good. Keep your lights off until the sensor has found it.""",catchrelease_fisherBack:Continue,
 catchrelease_t3AcceptFailed,CatchReleaseT3Accepted,,,"""Hm. It's moved on from there. Ask me again later and I'll see where it went.""",catchrelease_fisherBack:Continue,
-catchrelease_t3Decline,DialogOptionSelected,$option == catchrelease_t3Decline,HideMapMarker,"""It'll keep. It isn't going far.""",catchrelease_fisherBack:Continue,
+catchrelease_t3Decline,DialogOptionSelected,$option == catchrelease_t3Decline,CatchReleaseCMD hideMap,"""It'll keep. It isn't going far.""",catchrelease_fisherBack:Continue,
 catchrelease_fisherOptT3HandIn,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseChainT3Caught",SetOptionColor catchrelease_t3HandIn highlight,,"36:catchrelease_t3HandIn:""I landed your wounded fish.""",
 catchrelease_t3HandIn,DialogOptionSelected,$option == catchrelease_t3HandIn,"CatchReleaseCMD t3TradePrepare
@@ -3101,7 +3101,7 @@ catchrelease_ratingBarBack,DialogOptionSelected,$option == catchrelease_ratingBa
 catchrelease_ratingLegendaryAdd,AddBarEvents,"CatchReleaseCMD hasRatingReport
 CatchReleaseCMD tokens
 $catchreleaseFishWelcome","AddBarEvent catchrelease_ratingLegendary ""Ask the spacer about the story"" ""A spacer in faded deck coveralls is telling a story to several off-duty crew. One listener has heard it before and keeps trying to supply the ending. \""That's a different captain,\"" the spacer says. \""Let me finish.\""""",,,
-catchrelease_ratingLegendaryTalk,DialogOptionSelected,$option == catchrelease_ratingLegendary,"HideMapMarker
+catchrelease_ratingLegendaryTalk,DialogOptionSelected,$option == catchrelease_ratingLegendary,"CatchReleaseCMD hideMap
 CatchReleaseCMD hearRatingReport
 $global.catchrelease_metRating = true
 FireBest CatchReleaseRatingLegendaryReport",,,
@@ -3169,7 +3169,7 @@ CatchReleaseCMD showRatingReportMap
 FireAll CatchReleaseRatingLegendaryQuestions","The listener who kept interrupting has another version, involving a priest and a ship's bell. The spacer waves it away.
 
 ""No priest in the one I heard. Never heard a name for it, either. But the survey crews back from $catchreleaseRumorSystem have been asking whether anybody knows how that captain got home.""",,
-catchrelease_ratingLegendaryGone,CatchReleaseRatingLegendaryReport,,"HideMapMarker
+catchrelease_ratingLegendaryGone,CatchReleaseRatingLegendaryReport,,"CatchReleaseCMD hideMap
 SetShortcut catchrelease_ratingLegendaryBack ESCAPE","""Oh, that's an old telling now. By the time I heard it again, they'd moved the whole business somewhere else. Added a battleship, too.""",100:catchrelease_ratingLegendaryBack:Go back to the bar,
 catchrelease_ratingLegendaryWhereOption,CatchReleaseRatingLegendaryQuestions,,,,"0:catchrelease_ratingLegendaryWhere:""Where should I look?""",
 catchrelease_ratingLegendaryGearOption,CatchReleaseRatingLegendaryQuestions,,,,"20:catchrelease_ratingLegendaryGear:""What would I need to catch it?""",
@@ -3177,11 +3177,11 @@ catchrelease_ratingLegendaryBackOption,CatchReleaseRatingLegendaryQuestions,,Set
 catchrelease_ratingLegendaryWhere,DialogOptionSelected,$option == catchrelease_ratingLegendaryWhere,"CatchReleaseCMD highlightFishText $catchreleaseRumorSystem
 CatchReleaseCMD showRatingReportMap
 FireAll CatchReleaseRatingLegendaryQuestions","""The latest telling came out of $catchreleaseRumorSystem. I can give you that. Whether they saw the thing themselves or heard it from somebody further out, you'd have to ask them.""",,
-catchrelease_ratingLegendaryGear,DialogOptionSelected,$option == catchrelease_ratingLegendaryGear,"HideMapMarker
+catchrelease_ratingLegendaryGear,DialogOptionSelected,$option == catchrelease_ratingLegendaryGear,"CatchReleaseCMD hideMap
 FireAll CatchReleaseRatingLegendaryQuestions","""In the story? A silver harpoon and a promise to your mother. I'd ask the Fisherman before you started spending money.""
 
 ""He knows these old tales. I've heard him correct the names of the ships.""",,
-catchrelease_ratingLegendaryBack,DialogOptionSelected,$option == catchrelease_ratingLegendaryBack,"HideMapMarker
+catchrelease_ratingLegendaryBack,DialogOptionSelected,$option == catchrelease_ratingLegendaryBack,"CatchReleaseCMD hideMap
 unset $catchreleaseBarReport
 unset $catchreleaseBarReportReady
 BarCMD returnFromEvent false",,,

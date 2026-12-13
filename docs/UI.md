@@ -107,13 +107,17 @@ disabled button with its reason on hover.
 child after `buildFooter`, so it draws over everything and gets input first
 ([Rendering and input](#rendering-and-input)); the body is rebuilt on every change, so
 the overlay goes with it. Each build records its target rect in body coordinates
-(`target`): the Upgrades tab, the Harpoon rig tab, the tier's row, the price table and
-main button, Leave. A dimmed step darkens everything but the lit rect, `FishShopDialog.PAD`
-past the body's edge, and eats mouse down, up and scroll outside the lit rect and the box;
-the Leave step only glows and blocks nothing, so Undo stays live. The overlay keeps
-opacity 1 (a component at opacity 0 takes no input); only the glow pulses, held steady
-under `Setting.REDUCED_EFFECTS`. The box goes right of the lit rect, else left, else
-under, else over. The look follows Industrial Evolution's pet screen tour (`indevo.utils.ui.UiTour`).
+(`target`): the Upgrades tab, the Harpoon rig tab, the tier's row, the price table, main
+button and status line across the detail column's full width, Leave. A dimmed step
+darkens everything but the lit rect, `FishShopDialog.PAD` past the body's edge, and eats
+mouse down, up and scroll outside the lit rect, the box included, since the box can sit
+over rows; the Leave step only glows and blocks nothing, so Undo stays live. The overlay
+keeps opacity 1 (a component at opacity 0 takes no input); only the glow pulses, held
+steady under `Setting.REDUCED_EFFECTS`. A step with a `UiTour.Area` keeps its box inside
+that column, under the lit rect, else over, at most the column's width: the rig tab and
+row steps pass the list column, so the box covers only dimmed rows and never the
+selected entry's details. Without an area the box goes right of the lit rect, else left,
+else under, else over. The look follows Industrial Evolution's pet screen tour (`indevo.utils.ui.UiTour`).
 
 Treasure result rows normally use the chest rarity colour, read from
 `TreasureAward.color`; a quest chest such as T1's golden chest sets its own label and
@@ -127,7 +131,10 @@ the chest colour as the default for existing item rewards.
 - Offers and location reminders use `QuestDialogMap` below the portrait, including
   targets in the current system. Use the stored target; omit unresolved destinations.
   Remove only the temporary map/marker owned by that preview after acceptance,
-  leaving, or switching surfaces.
+  leaving, or switching surfaces, with `CatchReleaseCMD hideMap` (`QuestDialogMap.hide`).
+  Vanilla `HideMapMarker` brings back the card's labels but not its rank and post
+  values, so `hide` rebuilds a card that `show` marked (`PersonCard.rebuild`). `show`
+  marks the target's active person, or the person passed in (FishJob's contact).
 - Navigation follows the current objective: Open fishing map for fish requests
   without a fixed destination, Plot route for a specified fishing location, and Set autopilot
   for non-fishing destinations such as a rumor location or tutorial hand-in.
@@ -236,6 +243,11 @@ Fisherman identity and vanilla person-panel setup are covered by
   `showCustomVisualDialog()` when the panel must have none.
 - `FishShopDialog` takes an optional close callback. Colony use may dismiss the
   interaction; Fisherman use must restore the conversation.
+- The panels hide the text and visual panels and clear the prompt. On close,
+  `CatchReleaseCMD.resume` rebuilds the person card with `PersonCard.rebuild` and sets
+  the prompt back to vanilla's `CatchReleaseCMD.PROMPT`. `showVisualPanel()` alone
+  resizes the hidden card to the text panel's size, which lays it out again with the
+  portrait about 25 px to the right.
 - `FishermanSurveyDialog` (range data) uses `showCustomDialog(712, 437)`: the
   game's frame and its Return button, which, like Escape, closes it through the
   same callback.

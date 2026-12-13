@@ -27,6 +27,7 @@ Fixed - The aquarium no longer slows every frame looking for the colony screen
 Fixed - Fish motes no longer pile up in systems you have left (legendaries stay)
 Fixed - Treasure no longer contains system weapons like the Minelayer
 Fixed - Clicking a fish, drone or harpoon no longer reads "defaultName not set"
+Fixed - A portrait's rank no longer goes blank after a quest map closes
 
 Fisherman
 Added - Treasure rumour: after the tutorial, find the Fisherman's lost chest near the core
@@ -73,6 +74,8 @@ Adjusted - Tutorial skip grants the harpoon recharge upgrade the outfitter lesso
 Adjusted - The tutorial skip setting turns on when you finish the treasure rumour, not at the last lesson
 Fixed - Asking about the ROD now explains it instead of repeating a scene
 Fixed - Asking about The Imposter no longer says you caught it when it got away
+Fixed - The Fisherman's portrait no longer shifts after the outfitter or range data closes
+Fixed - "You decide to..." no longer goes missing after the outfitter or range data closes
 Removed - Tutorial: the natural rupture lesson (coherence moved to the range data lesson)
 Removed - Tutorial: the free Spool Governor schematic
 
