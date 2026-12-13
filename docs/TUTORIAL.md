@@ -71,7 +71,7 @@ Decided 2026-12-13. The first catch of the tutorial teaches the catch minigame, 
 Today's third lesson, moved up.
 
 - One assigned pattern in open space in the nearest other lesson system that has a lights catch, caught under the Breach Lights with the Harpoon. It is never the system of the hand-in (decided 2026-12-13).
-- The single-target protection stays: the fifth valid miss of the same rarity substitutes the assigned pattern.
+- The single-target protection stays, on the third valid catch: after two valid catches of the same rarity that are not the assigned pattern, the next one is (decided 2026-12-13).
 - A Fisherman's boat waits in that system, so a captain who meets him there can ask "I just left you in another system." The scene moved here from the removed rupture lesson (decided 2026-12-13).
 - At hand-in the Fisherman does **not** take the catch. It pays for the upgrade in step 3.
 - The hand-in leads straight into the Outfitter introduction. There is no "I'll look later" and no Leave option, so the player cannot miss the Outfitter.

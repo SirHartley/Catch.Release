@@ -69,8 +69,8 @@ public final class TreasureRumour {
     public static final float EXTENSION_DAYS = 60f;
 
     public static final float CHEST_CHANCE = 0.3f;
-    // the chest is certain on the 4th qualifying minigame, then on every 2nd after it until taken
-    public static final int CHEST_GUARANTEED_AT = 4;
+    // the chest is certain on the 3rd qualifying minigame, then on every 2nd after it until taken
+    public static final int CHEST_GUARANTEED_AT = 3;
     public static final int CHEST_GUARANTEED_EVERY = 2;
 
     private TreasureRumour() {
