@@ -17,6 +17,8 @@ public class SearchlightBreachRenderer implements LunaCampaignRenderingPlugin {
     public static final float OPEN_TIME = 0.6f;
     public static final float RADIUS_MULT = 0.9f;
     public static final float CENTER_ALPHA = 0.85f;
+    public static final float FILL_CORE = 0.3f;
+    public static final float FILL_GLOW = 1.15f;
     public static final float PARALLAX_MAX_DISPLACEMENT = 60f;
 
     public static final float DRIFT = 25f;
@@ -110,7 +112,7 @@ public class SearchlightBreachRenderer implements LunaCampaignRenderingPlugin {
         float uOff = (lean.x + wander.x) / texW;
         float vOff = (lean.y + wander.y) / texH;
 
-        BreachDisc.drawFill(loc.x, loc.y, radius, fill, uOff, vOff, CENTER_ALPHA * alpha);
+        BreachDisc.drawFill(loc.x, loc.y, radius, fill, uOff, vOff, CENTER_ALPHA * alpha, FILL_CORE, FILL_GLOW);
     }
 
     public void loadSpritesIfNeeded() {
