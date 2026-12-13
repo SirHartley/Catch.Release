@@ -44,6 +44,10 @@ import catchrelease.campaign.fish.map.FishMapFilterScript;
 import catchrelease.memory.charges.ChargeManager;
 import catchrelease.campaign.fish.spawner.BuriedMoteSpawner;
 import catchrelease.campaign.ponds.listener.OnJumpPondSpawner;
+import catchrelease.rendering.distortion.CampaignDistortionRenderer;
+import catchrelease.rendering.plugins.MaskGlowRenderer;
+import catchrelease.rendering.plugins.NoiseMappedCircularRingRenderer;
+import catchrelease.rendering.plugins.PondTearRenderer;
 import catchrelease.rendering.spiral.BlackHoleSpiralWarp;
 import catchrelease.distress.DistressCallFramework;
 import catchrelease.skillshot.SkillshotFramework;
@@ -91,10 +95,19 @@ public class ModPlugin extends BaseModPlugin {
         FishCodex.install();
     }
 
+    // compiled here, on the loading screen, so the first pond in view and its opening do not stall a frame
+    private static void warmPondShaders() {
+        NoiseMappedCircularRingRenderer.warm();
+        PondTearRenderer.isReady();
+        MaskGlowRenderer.warm();
+        CampaignDistortionRenderer.warm();
+    }
+
     @Override
     public void onGameLoad(boolean newGame) {
         super.onGameLoad(newGame);
         PlayerSettings.install();
+        warmPondShaders();
 
         OnJumpPondSpawner.register();
         EpicHunt.register();
