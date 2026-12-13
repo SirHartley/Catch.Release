@@ -40,7 +40,7 @@ public class Searchlight implements EveryFrameScript {
     public static final Color RING_COLOR = new Color(255, 120, 255);
 
     public static final float LENS_SIZE_MULT = 0.8f;
-    public static final float LENS_INTENSITY = 9f;
+    public static final float LENS_INTENSITY = 20f;
     public static final float LENS_FADE_IN = 0.6f;
 
     public static final float SINE_CADENCE = 90f;
@@ -57,7 +57,7 @@ public class Searchlight implements EveryFrameScript {
     public static final float LOCK_COOLDOWN = 4f;
 
     public static final int FAN_LENS_STATIONS = 5;
-    public static final float FAN_LENS_INTENSITY = 6f;
+    public static final float FAN_LENS_INTENSITY = 10f;
 
     private transient SearchlightGlowRenderer glow;
     private transient SearchlightBreachRenderer breach;

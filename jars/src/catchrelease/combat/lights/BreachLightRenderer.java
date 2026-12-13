@@ -33,6 +33,7 @@ public class BreachLightRenderer extends BaseCombatLayeredRenderingPlugin {
     // the campaign's rest alpha is tuned for a dark map; a battle is brighter
     public static final float REST_GAIN = 2.5f;
     public static final float HULL_LIGHT = 0.45f;
+    public static final float FAN_LENS_INTENSITY = 6f;
 
     public static final float BREACH_START_SIZE = 0.35f;
     public static final float BREACH_LENS_INTENSITY = 10f;
@@ -220,7 +221,7 @@ public class BreachLightRenderer extends BaseCombatLayeredRenderingPlugin {
             WaveDistortion station = lenses.get(i);
             float along = (i + 0.5f) * spacing;
             station.setLocation(MathUtils.getPointOnCircumference(origin, along, lamp.getDirection()));
-            station.setIntensity(Searchlight.FAN_LENS_INTENSITY * light);
+            station.setIntensity(FAN_LENS_INTENSITY * light);
 
             float radius = Math.max(along * tanHalf, spacing * 0.5f) * Searchlight.LENS_SIZE_MULT;
             if (!station.isFading()) station.setSize(radius);
