@@ -351,7 +351,7 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
         float maskSize = entity.getRadius() * 2f * activity;
 
         String look = Setting.POND_LOOK.choice();
-        if (PondTearRenderer.isReady()) {
+        if (!PondConstants.LOOK_LOW.equals(look) && PondTearRenderer.isReady()) {
             if (!PondConstants.LOOK_CLASSIC.equals(look)) {
                 renderTear(layer, viewport, loc, maskSize, alpha, look);
                 return;

@@ -46,6 +46,7 @@ import catchrelease.campaign.fish.spawner.BuriedMoteSpawner;
 import catchrelease.campaign.ponds.listener.OnJumpPondSpawner;
 import catchrelease.rendering.distortion.CampaignDistortionRenderer;
 import catchrelease.rendering.plugins.MaskGlowRenderer;
+import catchrelease.rendering.plugins.MaskedWarpedSpriteRenderer;
 import catchrelease.rendering.plugins.NoiseMappedCircularRingRenderer;
 import catchrelease.rendering.plugins.PondTearRenderer;
 import catchrelease.rendering.spiral.BlackHoleSpiralWarp;
@@ -100,6 +101,7 @@ public class ModPlugin extends BaseModPlugin {
         NoiseMappedCircularRingRenderer.warm();
         PondTearRenderer.isReady();
         MaskGlowRenderer.warm();
+        MaskedWarpedSpriteRenderer.warm();
         CampaignDistortionRenderer.warm();
     }
 
