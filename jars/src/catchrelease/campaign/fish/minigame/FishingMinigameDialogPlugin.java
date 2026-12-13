@@ -296,8 +296,10 @@ public class FishingMinigameDialogPlugin implements InteractionDialogPlugin {
         // the lens works on what came up under the lamps, whichever rig landed it
         float lampTreasure = CatchImplement.of(anchor) == CatchImplement.BREACH_LAMP
                 ? TackleManager.effects(Tackle.Fit.SEARCHLIGHT).lampTreasureChanceMult : 1f;
-        this.minigame = catchrelease.campaign.fish.legendary.MantaFormationModule.SPECIES.equals(fish.id)
-                ? new MantaMinigame(fish, tackle, location, scars, lampTreasure)
+        boolean manta = catchrelease.campaign.fish.legendary.MantaFormationModule.SPECIES.equals(fish.id);
+        boolean lesson = !manta && fish.rarity != FishRarity.LEGENDARY && FishingIntro.isMinigameLessonDue();
+        this.minigame = manta ? new MantaMinigame(fish, tackle, location, scars, lampTreasure)
+                : lesson ? new LessonMinigame(fish, tackle, location, lampTreasure)
                 : new FishingMinigame(fish, tackle, location, scars, lampTreasure);
         // read off the anchor now, as the specimen fields below are: the mote is gone by resolve()
         this.chestQualifying = TreasureRumour.isChestQualifying(fish, anchor);
@@ -440,6 +442,7 @@ public class FishingMinigameDialogPlugin implements InteractionDialogPlugin {
         if (caught) {
             FishingIntro.recordCatchForTargetProtection(specimen,
                     anchor == null ? null : anchor.getContainingLocation());
+            if (minigame instanceof LessonMinigame) FishingIntro.finishMinigameLesson();
         }
         if (chestQualifying) {
             TreasureRumour.recordChestMinigame(caught && minigame.getTakenTreasures().stream()

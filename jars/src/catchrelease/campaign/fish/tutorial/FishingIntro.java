@@ -521,6 +521,16 @@ public class FishingIntro {
         return isAtLeast(CHARTS);
     }
 
+    // the skip jumps straight to DONE, so a skipped tutorial never gets the lesson
+    public static boolean isMinigameLessonDue() {
+        return isUnderway() && !isComplete()
+                && !Global.getSector().getMemoryWithoutUpdate().getBoolean(TutorialConstants.MINIGAME_LESSON_KEY);
+    }
+
+    public static void finishMinigameLesson() {
+        Global.getSector().getMemoryWithoutUpdate().set(TutorialConstants.MINIGAME_LESSON_KEY, true);
+    }
+
     public static boolean hasGear(String abilityId) {
         CampaignFleetAPI player = Global.getSector().getPlayerFleet();
 

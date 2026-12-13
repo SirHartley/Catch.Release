@@ -57,6 +57,7 @@ public final class TutorialFlowChecks {
             checks.checkShelves();
             checks.checkOutfitterLesson();
             checks.checkShopSteps();
+            checks.checkMinigameLesson();
         } finally {
             Global.setSector(original);
         }
@@ -166,6 +167,23 @@ public final class TutorialFlowChecks {
         require(!lesson.isOwned(), "Undo left the rung owned");
         require(lesson.getStep(ShopEntry.Kind.UPGRADE, ShopLesson.SHELF, row) == ShopLesson.Step.BUY,
                 "Undo did not return to the buy step");
+    }
+
+    // first catch with the rig, never after the skip, which jumps to DONE
+    private void checkMinigameLesson() {
+        memory.remove(TutorialConstants.MINIGAME_LESSON_KEY);
+        for (int stage : STAGES) {
+            setStage(stage);
+            gate(stage, "Minigame lesson", FishingIntro.isMinigameLessonDue(),
+                    stage >= FishingIntro.RODDED && stage < FishingIntro.DONE);
+        }
+
+        FishingIntro.finishMinigameLesson();
+        for (int stage : STAGES) {
+            setStage(stage);
+            gate(stage, "Seen minigame lesson", FishingIntro.isMinigameLessonDue(), false);
+        }
+        memory.remove(TutorialConstants.MINIGAME_LESSON_KEY);
     }
 
     private void gate(int stage, String name, boolean actual, boolean expected) {

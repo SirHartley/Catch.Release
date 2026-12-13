@@ -4,6 +4,7 @@ import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
+import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
@@ -17,6 +18,7 @@ public final class UiTour {
     public static final float PAD = 4f;
     public static final float GAP = 8f;
     public static final float BOX_WIDTH = 360f;
+    public static final String NEXT = "Continue";
 
     protected static final float PULSE_UP = 0.4f;
     protected static final float PULSE_DOWN = 0.9f;
@@ -29,6 +31,7 @@ public final class UiTour {
     protected static final float COUNT_WIDTH = 60f;
     protected static final float COUNT_HEIGHT = 17f;
     protected static final float BOTTOM = 9f;
+    protected static final float NEXT_WIDTH = 120f;
 
     public interface State {
 
@@ -36,13 +39,20 @@ public final class UiTour {
         float glow();
     }
 
-    // x, y, width, height: the target from the panel's top left, lit PAD larger; without dim the step only glows and lets every click through
+    // x, y, width, height: the target from the panel's top left, lit PAD larger; without dim the step only glows and lets every click through; next puts a Continue button on the count line
     public record Step(float x, float y, float width, float height, String text, String highlight, int index,
-                       int count, boolean dim, Area area) {
+                       int count, boolean dim, Place place, Runnable next) {
+    }
+
+    public sealed interface Place permits Area, At {
     }
 
     // the column the box stays inside, under the lit rect or over it when there is no room below
-    public record Area(float x, float width) {
+    public record Area(float x, float width) implements Place {
+    }
+
+    // the box's top left from the panel's top left, also outside the panel
+    public record At(float x, float y) implements Place {
     }
 
     private UiTour() {
@@ -55,7 +65,8 @@ public final class UiTour {
     }
 
     // the last child of parent, so it draws over and takes input before everything built earlier; bleed dims past its edge
-    public static void add(CustomPanelAPI parent, float width, float height, float bleed, Step step, State state) {
+    public static CustomPanelAPI add(CustomPanelAPI parent, float width, float height, float bleed, Step step,
+                                     State state) {
         float[] lit = {step.x - PAD, step.y - PAD, step.width + 2f * PAD, step.height + 2f * PAD};
         Overlay overlay = new Overlay(step, state, lit, bleed);
 
@@ -63,40 +74,50 @@ public final class UiTour {
         parent.addComponent(panel).inTL(0f, 0f);
 
         if (step.text != null) addBox(panel, width, height, lit, step);
+
+        return panel;
     }
 
     protected static void addBox(CustomPanelAPI panel, float width, float height, float[] lit, Step step) {
-        float boxWidth = step.area == null ? BOX_WIDTH : Math.min(BOX_WIDTH, step.area.width);
+        float boxWidth = step.place instanceof Area area ? Math.min(BOX_WIDTH, area.width) : BOX_WIDTH;
         float textWidth = boxWidth - 2f * (TEXT_X + 1f);
 
         // measured on an element that is never added, so the box gets its height before its text
         TooltipMakerAPI probe = panel.createUIElement(textWidth + UiKit.INSET, 0f, false);
         probe.addPara(step.text, 0f, Misc.getTextColor(), Misc.getHighlightColor(), step.highlight);
         float textHeight = probe.getHeightSoFar();
-        float boxHeight = TEXT_Y + textHeight + TEXT_GAP + COUNT_HEIGHT + BOTTOM;
+        float countHeight = step.next == null ? COUNT_HEIGHT : UiKit.BUTTON_HEIGHT;
+        float boxHeight = TEXT_Y + textHeight + TEXT_GAP + countHeight + BOTTOM;
 
         float below = lit[1] + lit[3] + GAP;
         float above = lit[1] - GAP - boxHeight;
         float x;
         float y;
-        if (step.area != null) {
-            x = Math.max(step.area.x, Math.min(lit[0], step.area.x + step.area.width - boxWidth));
-            y = below + boxHeight <= height ? below : above;
-        } else if (lit[0] + lit[2] + GAP + boxWidth <= width) {
-            x = lit[0] + lit[2] + GAP;
-            y = lit[1];
-        } else if (lit[0] - GAP - boxWidth >= 0f) {
-            x = lit[0] - GAP - boxWidth;
-            y = lit[1];
-        } else if (below + boxHeight <= height) {
-            x = lit[0];
-            y = below;
+        if (step.place instanceof At at) {
+            x = at.x;
+            y = at.y;
         } else {
-            x = lit[0];
-            y = above;
+            if (step.place instanceof Area area) {
+                x = Math.max(area.x, Math.min(lit[0], area.x + area.width - boxWidth));
+                y = below + boxHeight <= height ? below : above;
+            } else if (lit[0] + lit[2] + GAP + boxWidth <= width) {
+                x = lit[0] + lit[2] + GAP;
+                y = lit[1];
+            } else if (lit[0] - GAP - boxWidth >= 0f) {
+                x = lit[0] - GAP - boxWidth;
+                y = lit[1];
+            } else if (below + boxHeight <= height) {
+                x = lit[0];
+                y = below;
+            } else {
+                x = lit[0];
+                y = above;
+            }
+            x = Math.max(0f, Math.min(x, width - boxWidth));
+            y = Math.max(0f, Math.min(y, height - boxHeight));
         }
-        x = Math.round(Math.max(0f, Math.min(x, width - boxWidth)));
-        y = Math.round(Math.max(0f, Math.min(y, height - boxHeight)));
+        x = Math.round(x);
+        y = Math.round(y);
 
         Color edge = UiKit.base();
         CustomPanelAPI box = UiKit.painted(panel, x, y, boxWidth, boxHeight,
@@ -107,8 +128,12 @@ public final class UiTour {
 
         UiKit.para(box, TEXT_X, TEXT_Y, textWidth, step.text, Misc.getTextColor(), Misc.getHighlightColor(),
                 step.highlight);
-        UiKit.textIn(box, TEXT_X, boxHeight - BOTTOM - COUNT_HEIGHT, COUNT_WIDTH, COUNT_HEIGHT,
-                step.index + " / " + step.count, UiKit.BODY, Misc.getGrayColor(), Alignment.LMID);
+        float countY = boxHeight - BOTTOM - countHeight;
+        UiKit.textIn(box, TEXT_X, countY, COUNT_WIDTH, countHeight, step.index + " / " + step.count, UiKit.BODY,
+                Misc.getGrayColor(), Alignment.LMID);
+        if (step.next != null) {
+            UiKit.button(box, boxWidth - TEXT_X - 1f - NEXT_WIDTH, countY, NEXT_WIDTH, NEXT, CutStyle.ALL, step.next);
+        }
     }
 
     protected static class Overlay extends BaseCustomUIPanelPlugin {

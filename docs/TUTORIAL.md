@@ -1,6 +1,6 @@
 # Tutorial flow
 
-**Status: approved design, implemented. All four stages of the [plan](#implementation-plan) are merged; the live test in game is still open.** No open questions remain. This document records the author's decisions for the reordered tutorial, the gates each step opens, the tutorial shop, the changed first chain quest and the skip, plus the open questions and the work each part needs. Read it before revising the tutorial lessons, their gates or the skip.
+**Status: approved design, implemented. All stages of the [plan](#implementation-plan) are merged; the live test in game is still open.** No open questions remain. This document records the author's decisions for the reordered tutorial, the gates each step opens, the tutorial shop, the changed first chain quest and the skip, plus the open questions and the work each part needs. Read it before revising the tutorial lessons, their gates or the skip.
 
 It does not govern lore, prose, conversation structure or Java UI contracts. [LORE.md](LORE.md) remains the authority on facts, knowledge limits and voice, [DIALOGUE.md](DIALOGUE.md) owns the text workflow, [RULES_WRITING.md](RULES_WRITING.md) owns conversation structure and [UI.md](UI.md) owns panel contracts. Text described here is a brief, not approved dialogue. Until a stage of the [plan](#implementation-plan) is merged, [ARCHITECTURE.md](ARCHITECTURE.md) and [FISHERMAN_CHAIN.md](FISHERMAN_CHAIN.md) describe the game as built; move implemented technical detail there and tick the plan here.
 
@@ -52,6 +52,19 @@ Today's first lesson, unchanged in content.
 - The Outfitter and range data are locked.
 - At hand-in he takes the catch. The first-catch questions stay.
 - The conversation then hands over the Breach Lights and the Harpoon, with the questions that go with them today (the light, the harpoon line, whether it is a weapon), and sends the player to step 2.
+
+## Minigame lesson
+
+Decided 2026-12-13. The first catch of the tutorial teaches the catch minigame, the way the tutorial shop teaches the Outfitter.
+
+- It shows on the first catch after the ROD is granted and before graduation. A skipped tutorial never shows it. A legendary catch never carries it; the next catch does. It counts as seen only when the lesson catch lands.
+- The lesson catch cannot be lost: the meter never empties and Escape does nothing.
+- Four steps, each a box that pauses the game until its Continue button is pressed. Clicking is the game's own input, so a click elsewhere never moves the tour on.
+  1. The catching bar. After Continue only the bar moves; step 2 comes when it has been lifted and released.
+  2. The catch. The catch moves, the meter holds; step 3 comes after two seconds with the catch inside the bar.
+  3. The catch meter. The meter runs; step 4 comes when it has gained 12 points. Until the tour ends the meter stops at 85%, or at the start value when that is higher, so the catch cannot land mid-lesson.
+  4. A chest. The chest the catch rolled, a quest chest if one is due, or else a Common chest is put on the track. Continue ends the tour and the catch plays out normally; a missed chest runs out as usual.
+- The step box sits at a fixed place left of the dialog and the step's target glows; nothing is dimmed. A box right of the dialog lists the basics (bar, catch, meter, chest, the movement warning while that setting is on, Escape) from the first frame until the result appears. Its last line is "This first catch cannot get away." Contract in [UI.md](UI.md#minigame-lesson).
 
 ## Step 2: lights, harpoon and the second fish
 
@@ -156,8 +169,9 @@ Four stages, done in order. Stage 0 changes no visible behaviour. Player-facing 
 | Tutorial shop | `shop/FishShopDialog`, `ShopLesson`, `ShopRowPlugin`, `ui/UiTour` (done) | Lesson mode through `FishShopDialog(OnClose, ShopLesson)`: one purchasable entry, Leave and Escape locked until it is owned, relocked by undo, the step overlay. Contract in [UI.md](UI.md#tutorial-shop). |
 | Conversation | `data/campaign/rules.csv`, `dialogue/rules/CatchReleaseCMD` (done) | Step 2 hand-in without `takeTarget`, shop opened from the flow, a `CatchReleaseFisherResume` row that continues into step 4, a resume row for a broken-off step 3. Rows in [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishtutorial). |
 | T1 rewards | `fisherman/chain/TreasureRumour`, `FishermanChain` (done) | Schematic, range data and shopping-list mark in `equip`, run by the accepted reply after its text; credits and the rumour extension in `complete`; `skip` pays what is still owed, each part once. The lens purchase no longer gates the chain. See [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishfisherman). |
+| Minigame lesson | `minigame/LessonMinigame`, `LessonOverlay`, `FishingIntro.isMinigameLessonDue`, `ui/UiTour` (done) | The tutorial's first catch; see [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishminigame). |
 | Skip | `FishingIntro.skip`, `ShopLesson.grantRung`, `TreasureRumour.skip`, `testing/DevShortcut` (done) | Grants through step 5 and sets the chain to `T1_DONE`; `DevShortcut` calls the same skip. See [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishtutorial). |
-| Checks | `tools/TutorialFlowChecks`, `tools/TutorialRewardChecks` (done) | Gate predicates per stage and the step 3 lock; T1's reward split and the skip's grants. |
+| Checks | `tools/TutorialFlowChecks`, `tools/TutorialRewardChecks`, `tools/MinigameLessonChecks` (done) | Gate predicates per stage and the step 3 lock; T1's reward split and the skip's grants; the minigame lesson's steps. |
 
 ### Stages
 
@@ -192,6 +206,12 @@ Each stage is one pull request and depends on the stages before it. Within a sta
 - [x] 3.1 `FishingIntro.skip` grants through step 5 and sets the chain to `T1_DONE`; `DevShortcut` keeps sharing its grants. `enableFutureSkip` moves from `FishingIntro.finish` to the end of T1.
   - Check: a skipped campaign owns what a played one owns, and T2 is the next offer (`TutorialRewardChecks`).
 - [x] 3.2 Skip dialogue text and the skip setting's description, then the dialogue and rules checks.
+  - Not tested in game. The Starsector Editor pass on the new lines has not been run.
+
+**Stage 4: minigame lesson.**
+- [x] 4.1 UI scoping by the UI subagent, boards approved by the author.
+- [x] 4.2 `LessonMinigame`, `LessonOverlay`, the lesson predicate, the `UiTour` placement and Continue button, the text pass.
+  - Check: the tour step by step (`MinigameLessonChecks`) and the predicate per stage (`TutorialFlowChecks`).
   - Not tested in game. The Starsector Editor pass on the new lines has not been run.
 
 ### Behaviour to keep in mind

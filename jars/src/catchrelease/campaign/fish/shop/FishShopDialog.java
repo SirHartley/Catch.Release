@@ -342,7 +342,7 @@ public class FishShopDialog implements InteractionDialogPlugin {
             boolean inList = step == ShopLesson.Step.OPEN_SHELF || step == ShopLesson.Step.PICK_ROW;
             UiTour.add(body, CONTENT_WIDTH, CONTENT_HEIGHT, PAD, new UiTour.Step(at[0], at[1], at[2], at[3],
                             lesson.getText(step), lesson.getHighlight(step, rowName), step.number, ShopLesson.STEPS,
-                            step != ShopLesson.Step.LEAVE, inList ? new UiTour.Area(0f, LIST_WIDTH) : null),
+                            step != ShopLesson.Step.LEAVE, inList ? new UiTour.Area(0f, LIST_WIDTH) : null, null),
                     this::getTourGlow);
         }
 
