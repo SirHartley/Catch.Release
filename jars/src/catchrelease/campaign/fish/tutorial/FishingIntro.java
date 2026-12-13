@@ -896,7 +896,7 @@ public class FishingIntro {
         if (player == null) return null;
 
         StarSystemAPI current = asSystem(player.getContainingLocation());
-        StarSystemAPI system = stage == RODDED ? pickRodSystem(current) : pickSystem(stage);
+        StarSystemAPI system = stage == RODDED ? pickRodSystem(current) : pickAdjacentSystem(current);
 
         if (system == null && isLessonSystem(current)) system = current;
         if (system == null) return null;
@@ -982,14 +982,24 @@ public class FishingIntro {
     protected static StarSystemAPI pickRodSystem(StarSystemAPI current) {
         if (isLessonSystem(current)) return current;
 
+        return pickNearest(current, RODDED, CatchImplement.POND, null);
+    }
+
+    // another system, so the boat waiting there is not the one that sent you
+    protected static StarSystemAPI pickAdjacentSystem(StarSystemAPI current) {
+        return pickNearest(current, LIGHTS, CatchImplement.BREACH_LAMP, current);
+    }
+
+    protected static StarSystemAPI pickNearest(StarSystemAPI current, int stage, CatchImplement implement,
+                                               StarSystemAPI exclude) {
         Vector2f from = current != null ? current.getLocation()
                 : Global.getSector().getPlayerFleet().getLocationInHyperspace();
         StarSystemAPI nearest = null;
         float best = Float.MAX_VALUE;
 
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (!isLessonSystem(system)) continue;
-            if (getSpeciesCandidates(RODDED, system, CatchImplement.POND).isEmpty()) continue;
+            if (system == exclude || !isLessonSystem(system)) continue;
+            if (getSpeciesCandidates(stage, system, implement).isEmpty()) continue;
 
             float distance = Misc.getDistanceLY(from, system.getLocation());
             if (distance < best) {
@@ -999,24 +1009,6 @@ public class FishingIntro {
         }
 
         return nearest;
-    }
-
-    protected static StarSystemAPI pickSystem(int stage) {
-        WeightedRandomPicker<StarSystemAPI> thin = new WeightedRandomPicker<>();
-        WeightedRandomPicker<StarSystemAPI> any = new WeightedRandomPicker<>();
-
-        for (StarSystemAPI system : getLessonBand(stage, null)) {
-            any.add(system, 1f);
-
-            if (Aberration.baseAt(system.getLocation(), system)
-                    >= TutorialConstants.SECOND_MIN_DRIFT) {
-                thin.add(system, 1f);
-            }
-        }
-
-        StarSystemAPI pick = thin.pick();
-
-        return pick != null ? pick : any.pick();
     }
 
     // lesson systems near the core worlds, at the usual distance from the player or as close to it as the core allows
