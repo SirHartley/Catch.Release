@@ -65,6 +65,8 @@ public final class DevShortcutChecks {
         final List<String> messages = new ArrayList<>();
         int stops;
         boolean dev = true;
+        boolean dialog;
+        boolean codex;
 
         Fixture() throws Exception {
             List<List<FishCsv.Cell>> rows = FishCsv.parse(Files.readString(Path.of("data/config/UpgradeData.csv")));
@@ -101,6 +103,7 @@ public final class DevShortcutChecks {
                 default -> throw new AssertionError(m);
             });
             CampaignUIAPI ui = proxy(CampaignUIAPI.class, (p, m, a) -> switch (m.getName()) {
+                case "isShowingDialog" -> dialog;
                 case "addMessage" -> {
                     check(upgrades.getAll().values().stream().allMatch(stat -> stat.level == stat.maxLevel),
                             "confirmation follows the upgrade grants");
@@ -119,6 +122,7 @@ public final class DevShortcutChecks {
             }));
             Global.setSettings(proxy(SettingsAPI.class, (p, m, a) -> switch (m.getName()) {
                 case "isDevMode" -> dev;
+                case "isShowingCodex" -> codex;
                 case "getColor" -> Color.YELLOW;
                 case "getFloat" -> 0f;
                 case "getInt" -> 0;
@@ -136,6 +140,16 @@ public final class DevShortcutChecks {
         shortcut.processCampaignInputPreCore(List.of(disabled.event));
         check(!disabled.consumed && f.memory.get(STEP_KEY) == null, "dev-mode gate");
         f.dev = true;
+        f.dialog = true;
+        Key inDialog = new Key('j', true);
+        shortcut.processCampaignInputPreCore(List.of(inDialog.event));
+        check(!inDialog.consumed && shortcut.grants == 0, "ignore presses while a dialog is open");
+        f.dialog = false;
+        f.codex = true;
+        Key inCodex = new Key('j', true);
+        shortcut.processCampaignInputPreCore(List.of(inCodex.event));
+        check(!inCodex.consumed && shortcut.grants == 0, "ignore presses while the codex is open");
+        f.codex = false;
         for (Key ignored : List.of(new Key('j', false), new Key('x', true))) {
             shortcut.processCampaignInputPreCore(List.of(ignored.event));
             check(!ignored.consumed && shortcut.grants == 0, "ignore unrelated input");

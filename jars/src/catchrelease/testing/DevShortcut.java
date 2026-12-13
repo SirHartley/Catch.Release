@@ -37,6 +37,7 @@ public class DevShortcut implements CampaignInputListener {
     @Override
     public void processCampaignInputPreCore(List<InputEventAPI> events) {
         if (!Global.getSettings().isDevMode()) return;
+        if (Global.getSector().getCampaignUI().isShowingDialog() || Global.getSettings().isShowingCodex()) return;
 
         MemoryAPI mem = Global.getSector().getMemoryWithoutUpdate();
         String key =  "$" + ModPlugin.MOD_ID + "_devSkip";
