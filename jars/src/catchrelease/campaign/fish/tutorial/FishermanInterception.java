@@ -45,7 +45,7 @@ public class FishermanInterception implements EveryFrameScript {
 
     @Override
     public void advance(float amount) {
-        if (FishingIntro.isAtLeast(FishingIntro.RODDED)) return;
+        if (FishingIntro.isUnderway()) return;
 
         interval.advance(amount);
         if (!interval.intervalElapsed()) return;

@@ -28,7 +28,7 @@ public final class CrablobabBarPresence {
         SectorEntityToken target = dialog == null ? null : dialog.getInteractionTarget();
         MarketAPI market = target == null ? null : target.getMarket();
         if (market == null || FishingTaboo.isTaboo(market)
-                || !FishingIntro.isAtLeast(FishingIntro.DONE)) return false;
+                || !FishingIntro.isComplete()) return false;
 
         MemoryAPI memory = market.getMemoryWithoutUpdate();
         if (memory.contains(ROLL_KEY) && memory.contains(VANILLA_ROLL_KEY)) {

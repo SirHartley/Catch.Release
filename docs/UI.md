@@ -94,6 +94,27 @@ a hotspot past the star carries a hover naming the slot or the conflicting modul
 blocked row stays selectable so the detail can say why: the reason is the line under
 the buttons. A ship module shows "Ship" where an owned module shows "Owned".
 
+### Tutorial shop
+
+`FishShopDialog` with a `ShopLesson` is the tutorial shop. Entries that are not for
+sale take the blocked row look above (dim fill unless selected, grey accent, name grey
+at 0.6 alpha, no price mark) and stay selectable; their detail has no price table, a
+grey main button and `ShopLesson.UNAVAILABLE` as the status line. No row draws a
+shopping-list star, and Select and Dev are not built. A locked Leave is the stock
+disabled button with its reason on hover.
+
+`ui/UiTour` draws the step over the body. `buildLessonTour` adds it as the body's last
+child after `buildFooter`, so it draws over everything and gets input first
+([Rendering and input](#rendering-and-input)); the body is rebuilt on every change, so
+the overlay goes with it. Each build records its target rect in body coordinates
+(`target`): the Upgrades tab, the Harpoon rig tab, the tier's row, the price table and
+main button, Leave. A dimmed step darkens everything but the lit rect, `FishShopDialog.PAD`
+past the body's edge, and eats mouse down, up and scroll outside the lit rect and the box;
+the Leave step only glows and blocks nothing, so Undo stays live. The overlay keeps
+opacity 1 (a component at opacity 0 takes no input); only the glow pulses, held steady
+under `Setting.REDUCED_EFFECTS`. The box goes right of the lit rect, else left, else
+under, else over. The look follows Industrial Evolution's pet screen tour (`indevo.utils.ui.UiTour`).
+
 Treasure result rows normally use the chest rarity colour, read from
 `TreasureAward.color`; a quest chest such as T1's golden chest sets its own label and
 colour there, and `MinigameTreasure.getColor` draws it on the track. Range-data bonuses

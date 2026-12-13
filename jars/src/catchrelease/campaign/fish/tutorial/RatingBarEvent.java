@@ -52,7 +52,7 @@ public class RatingBarEvent {
         public void reportPlayerOpenedMarket(MarketAPI market) {
             // Generate outside AddBarEvents conditions so rebuilding a menu cannot reroll a sighting.
             prepareReport();
-            if (FishingIntro.isAtLeast(FishingIntro.POINTED)) return;
+            if (FishingIntro.isPointed()) return;
 
             MemoryAPI memory = Global.getSector().getMemoryWithoutUpdate();
 

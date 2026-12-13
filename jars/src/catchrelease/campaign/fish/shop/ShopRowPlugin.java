@@ -51,6 +51,14 @@ public class ShopRowPlugin extends ListRow {
 
         // the slot Fit puts a module into: 0, or 1 while the rig has its second slot
         int getTargetSlot();
+
+        default boolean isForSale(ShopEntry entry) {
+            return true;
+        }
+
+        default boolean showsMarks() {
+            return true;
+        }
     }
 
     public ShopRowPlugin(ShopEntry entry, Host host) {
@@ -102,9 +110,14 @@ public class ShopRowPlugin extends ListRow {
                 && !entry.canFitIn(slot());
     }
 
+    // blocked for this slot, or not for sale in the tutorial shop: the same quiet look, and no price is asked
+    protected boolean isDimmed() {
+        return isBlocked() || !host.isForSale(entry);
+    }
+
     @Override
     protected Color getAccentColor() {
-        if (isBlocked() || entry.isUndiscovered()) return Misc.getGrayColor();
+        if (isDimmed() || entry.isUndiscovered()) return Misc.getGrayColor();
 
         FishRarity tier = entry.getPriceRarity();
         return tier == null ? Misc.getBasePlayerColor() : tier.color;
@@ -120,7 +133,7 @@ public class ShopRowPlugin extends ListRow {
             return;
         }
 
-        float fill = selected ? ShopUi.FILL_SELECTED : isBlocked() ? ShopUi.FILL_DIM
+        float fill = selected ? ShopUi.FILL_SELECTED : isDimmed() ? ShopUi.FILL_DIM
                 : hovered ? ShopUi.FILL_HOVER : ShopUi.FILL_IDLE;
 
         ShopUi.drawQuad(x, y, width, height, ShopUi.fill(), fill * alphaMult);
@@ -143,7 +156,7 @@ public class ShopRowPlugin extends ListRow {
     protected void renderMark(float x, float y, float height, float alphaMult) {
         // a row that cannot be marked must not draw a saving-for-this star, marked or not: a
         // BOTH-fit module bought on one shelf used to keep a lit mark on the other
-        if (!ShopMarks.isMarkable(entry)) return;
+        if (!host.showsMarks() || !ShopMarks.isMarkable(entry)) return;
 
         Color rim = isMouseOverMark() ? Misc.getBasePlayerColor() : Misc.getGrayColor();
 
@@ -182,11 +195,11 @@ public class ShopRowPlugin extends ListRow {
 
         // fitted gear reads as good news, not as spent; a maxed ladder and a locked rung stay quiet
         Color color = entry.isFittedIn(slot()) ? Misc.getPositiveHighlightColor()
-                : entry.isDone(slot()) || entry.isPurchaseLocked() || isBlocked() || (entry.isCurio() && !entry.isOn())
+                : entry.isDone(slot()) || entry.isPurchaseLocked() || isDimmed() || (entry.isCurio() && !entry.isOn())
                 ? Misc.getGrayColor()
                 : selected ? Misc.getBrightPlayerColor() : Misc.getBasePlayerColor();
 
-        name.setBaseColor(ShopUi.withAlpha(color, (isBlocked() ? BLOCKED_TEXT_ALPHA : 1f) * alphaMult));
+        name.setBaseColor(ShopUi.withAlpha(color, (isDimmed() ? BLOCKED_TEXT_ALPHA : 1f) * alphaMult));
 
         // indented past the star's slot whether or not this row draws one, so the names stay in a column
         name.draw(Math.round(x + NAME_LEFT), top(y, height, name.getHeight()));
@@ -245,6 +258,8 @@ public class ShopRowPlugin extends ListRow {
             return;
         }
 
+        if (!host.isForSale(entry)) return;
+
         FishRarity rarity = entry.getPriceRarity();
         if (rarity == null) return;
 
@@ -294,7 +309,7 @@ public class ShopRowPlugin extends ListRow {
 
     @Override
     protected void onRowClick(float pointX, float pointY) {
-        if (isInMarkSlot(pointX) &&
+        if (host.showsMarks() && isInMarkSlot(pointX) &&
                 (ShopMarks.isMarked(entry) || ShopMarks.isMarkable(entry))) {
             ShopMarks.toggle(entry);
             return;

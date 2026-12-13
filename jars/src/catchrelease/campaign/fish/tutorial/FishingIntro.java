@@ -494,8 +494,24 @@ public class FishingIntro {
         Global.getSector().getMemoryWithoutUpdate().set(TutorialConstants.STAGE_KEY, stage);
     }
 
+    public static boolean isPointed() {
+        return isAtLeast(POINTED);
+    }
+
+    public static boolean isUnderway() {
+        return isAtLeast(RODDED);
+    }
+
+    public static boolean isNaturalRuptureLesson() {
+        return getStage() == FISH_ONE;
+    }
+
     public static boolean isOpenForWork() {
         return isAtLeast(FISH_ONE);
+    }
+
+    public static boolean isOutfitterOpen() {
+        return isAtLeast(FISH_TWO);
     }
 
     public static boolean isShelfOpen(catchrelease.campaign.fish.shop.ShopGroup shelf) {

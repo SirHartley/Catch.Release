@@ -338,7 +338,7 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
                 return FishermanQuest.showTurnInPicker(dialog, memoryMap);
 
             case "rumor":
-                return FishingIntro.isAtLeast(FishingIntro.DONE)
+                return FishingIntro.isComplete()
                         && FishRumors.isAvailable() && FishRumors.create() != null;
             case "showRumorIntel":
                 return FishRumors.showCurrentIntel(text(dialog));
@@ -796,7 +796,7 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
         local.set(STAGE, stage, 0);
         local.set(CARRYING, FishingIntro.isCarryingFisherProperty(), 0);
         local.set(DEEP_HANDOFF, deepHandoff, 0);
-        local.set(OUTFITTER, FishingIntro.isAtLeast(FishingIntro.FISH_TWO), 0);
+        local.set(OUTFITTER, FishingIntro.isOutfitterOpen(), 0);
         local.set(CAN_SKIP, FishingIntro.canSkip(), 0);
 
         String ratingPlanetName = Global.getSector().getMemoryWithoutUpdate()
@@ -820,7 +820,7 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
 
         local.set(TARGET_HERE, targetHere, 0);
         local.set(CONTINUITY_QUESTION_AVAILABLE,
-                stage == FishingIntro.FISH_ONE
+                FishingIntro.isNaturalRuptureLesson()
                         && !targetMet
                         && targetHere
                         && !deepHandoff
@@ -837,7 +837,7 @@ public class CatchReleaseCMD extends BaseCommandPlugin {
         local.set(SELL_UNCOMMON_COLOR, rgba(FishRarity.UNCOMMON.color), 0);
         local.set(SELL_RARE_COLOR, rgba(FishRarity.RARE.color), 0);
         local.set(SELL_EPIC_COLOR, rgba(FishRarity.EPIC.color), 0);
-        local.set(RUMOR, FishingIntro.isAtLeast(FishingIntro.DONE)
+        local.set(RUMOR, FishingIntro.isComplete()
                 && FishRumors.isAvailable(), 0);
 
         setRumorTokens(local, FishRumors.getActive());

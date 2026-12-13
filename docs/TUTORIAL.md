@@ -1,6 +1,6 @@
 # Tutorial flow
 
-**Status: approved design, not implemented.** One open question remains. This document records the author's decisions for the reordered tutorial, the gates each step opens, the tutorial shop, the changed first chain quest and the skip, plus the open questions and the work each part needs. Read it before revising the tutorial lessons, their gates or the skip.
+**Status: approved design. Stage 0 of the [plan](#implementation-plan) is done; the game still plays the old tutorial.** No open questions remain. This document records the author's decisions for the reordered tutorial, the gates each step opens, the tutorial shop, the changed first chain quest and the skip, plus the open questions and the work each part needs. Read it before revising the tutorial lessons, their gates or the skip.
 
 It does not govern lore, prose, conversation structure or Java UI contracts. [LORE.md](LORE.md) remains the authority on facts, knowledge limits and voice, [DIALOGUE.md](DIALOGUE.md) owns the text workflow, [RULES_WRITING.md](RULES_WRITING.md) owns conversation structure and [UI.md](UI.md) owns panel contracts. Text described here is a brief, not approved dialogue. Until a stage of the [plan](#implementation-plan) is merged, [ARCHITECTURE.md](ARCHITECTURE.md) and [FISHERMAN_CHAIN.md](FISHERMAN_CHAIN.md) describe the game as built; move implemented technical detail there and tick the plan here.
 
@@ -79,7 +79,8 @@ The player stays in the conversation for all of this step.
 - The Leave button and Escape do nothing until the rung is owned.
 - Undo stays available. Undoing the purchase disables Leave and Escape again.
 - It opens on the Outfitter's default tab and shelf (Upgrades, Breach lamps), so the player has to navigate to the Harpoon shelf.
-- An overlay explains the screen and shows where to click, one step at a time: the shelf, then the row, then the purchase. It is the same kind of overlay Industrial Evolution uses to explain its pet screen. Each step moves on when the player has done it.
+- An overlay explains the screen and shows where to click, one step at a time: the shelf, then the row, then the purchase, then Leave. It is the same kind of overlay Industrial Evolution uses to explain its pet screen. Each step moves on when the player has done it.
+- Approved look (boards of 2026-12-13): the first three steps dim everything but their target and take no clicks elsewhere; the Leave step only glows, so Undo and the other shelves stay usable. There is no opening "this is the Outfitter" step, since the Fisherman has just introduced it. Unavailable entries are dimmed and selectable, with a grey button and a reason line but no price. No shopping-list stars are shown during the lesson.
 - If no matching specimen is aboard when the tutorial shop opens, the rung costs nothing. This can only happen on the [resume path](#behaviour-to-keep-in-mind).
 
 **On completion**
@@ -109,7 +110,7 @@ T1 keeps its premise, chest, compass and lost-compass handling ([FISHERMAN_CHAIN
 - The lens stays a module. This is the free schematic of the tutorial.
 - The player catches the payment fish themselves. The range data replaces the fish so the pattern can be found.
 - The lens goes on the Outfitter shopping list at the start, not at the hand-in.
-- Buying the lens is not required to complete T1. What becomes of today's buy-the-lens follow-up is [open](#open-questions).
+- Buying the lens is not required to complete T1. Today's buy-the-lens follow-up (`T1_LENS`, `LensIntel`) is dropped: T1 ends at the compass hand-in, the rumour's two months of raised bycatch start there, and the shopping-list mark is the only reminder to buy.
 - A player who already knows the pattern's range gets the usual credit fallback for known range data.
 
 Steps 6 to 8 (T2, T3 with the Reliquary trade, T4) run as they do today.
@@ -124,12 +125,12 @@ Steps 6 to 8 (T2, T3 with the Reliquary trade, T4) run as they do today.
 
 ## Engine and code facts
 
-Checked against master `ac28faa`. Game-side behaviour marked unverified is a spike in the plan.
+Checked against master `ac28faa`, game sources 0.98.5a-RC9. Game-side behaviour marked unverified is a spike in the plan.
 
-- The Outfitter closes only through `FishShopDialog.Delegate`: its Leave button (`leave()`) and its own Escape handling (`processInput`) both call `callbacks.dismissDialog()`. Unverified: that the engine has no other way to close a `showCustomVisualDialog` panel.
+- The Outfitter closes only through `FishShopDialog.Delegate`: its Leave button (`leave()`), its own Escape handling (`processInput`) and the manual payment picker (`selectedPaymentClicked`, which reopens the shop afterwards). In the game source, the dialog `showCustomVisualDialog` builds sets its keyboard cancel and confirm options to -1, so Escape, Enter, Space and a right click do not dismiss it by themselves, and it never sets left-click-outside-cancels; it swallows every key its children leave unconsumed. Unverified in game, and for other mods.
 - After the Outfitter closes, `CatchReleaseCMD.resume` fires `CatchReleaseFisherResume` with `FireBest`. A higher-scoring row conditioned on the tutorial state can continue the conversation instead of rebuilding the Fisherman's menu.
 - Unverified: that Escape does nothing in a rules conversation whose options carry no `SetShortcut ... ESCAPE`.
-- Upgrade and module fish payments are generated by `ShopFishPayments.generate` from every pattern in range anywhere in the sector with the gear the player owns, not from ranges the player knows, and are cached per entry in `ShopPricing`. The tutorial rung must not go through this generator or its cache.
+- Upgrade and module fish payments are generated by `ShopFishPayments.generate` from every pattern in range anywhere in the sector with the gear the player owns, not from ranges the player knows, and are cached per entry in `ShopPricing`. The tutorial rung does not go through this generator or its cache: `ShopLesson` prices it.
 - `PaymentSpecimens.pickSpecies` already picks one pattern that satisfies a saved payment. T1's range data uses the same pick.
 - `FishBuyer` does not sell specimens an active `FishAsker` wants. The tutorial intel is a `FishAsker`, so the step 2 catch cannot be sold while the lesson is open.
 - Tutorial stages are integers in sector memory (`$catchrelease_intro_stage`), compared in Java and on 58 `rules.csv` lines through `$catchreleaseStage`.
@@ -137,7 +138,7 @@ Checked against master `ac28faa`. Game-side behaviour marked unverified is a spi
 
 ## Open questions
 
-1. **What becomes of T1's buy-the-lens follow-up.** Decided: the player does not have to buy the lens to complete T1. Today T1 has a second part after the compass (`T1_LENS`, `LensIntel`): it ends when the lens is owned, the rumour's raised bycatch then runs another two months, and only then is T2 offered. Suggestion, not decided: drop that part. T1 ends at the compass hand-in, the two months start there, and the shopping-list mark is the only reminder to buy.
+None. The last one, T1's buy-the-lens follow-up, was decided on 2026-12-13: it is dropped ([step 5](#step-5-t1-the-treasure-rumour)).
 
 ## Implementation plan
 
@@ -150,8 +151,8 @@ Four stages, done in order. Stage 0 changes no visible behaviour. Player-facing 
 | Stages and gates | `campaign/fish/tutorial/FishingIntro` | New stage order; one named predicate per gate (`isOpenForWork`, the Outfitter, graduation). Callers stop comparing stage numbers. |
 | Job gates | `FishJob`, `FleetQuestSpawner`, `FleetQuest`, `CatchReleaseDistressProvider` | All read `FishingIntro.isOpenForWork()`, true once step 3 is complete. |
 | Shelves | `shop/ShopGroup`, `FishingIntro.isShelfOpen` | The per-shelf tutorial gate goes; the ability check stays. |
-| Lesson price | `shop/ShopPricing` | Returns the tutorial price (0 credits, one specimen of the step 2 pattern) for the first `harpoon_recharge_time` rung while step 3 is open, without generating or caching a payment. |
-| Tutorial shop | `shop/FishShopDialog`, `ShopEntry`, `ShopRowPlugin`, `ShopTabPlugin` | Lesson mode: one purchasable entry, Leave and Escape locked until it is owned, relocked by undo, the explaining overlay. |
+| Lesson price | `shop/ShopLesson` (done) | Its own entry for the first `harpoon_recharge_time` rung prices it at 0 credits and one specimen of the requirement it is given, without `ShopPricing`, so nothing is generated or cached. Stage 1 passes the step 2 pattern. |
+| Tutorial shop | `shop/FishShopDialog`, `ShopLesson`, `ShopRowPlugin`, `ui/UiTour` (done) | Lesson mode through `FishShopDialog(OnClose, ShopLesson)`: one purchasable entry, Leave and Escape locked until it is owned, relocked by undo, the step overlay. Contract in [UI.md](UI.md#tutorial-shop). |
 | Conversation | `data/campaign/rules.csv`, `dialogue/rules/CatchReleaseCMD` | Step 2 hand-in without `takeTarget`, shop opened from the flow, a `CatchReleaseFisherResume` row that continues into step 4, a resume row for a broken-off step 3. |
 | T1 rewards | `fisherman/chain/TreasureRumour`, `FishermanChain` | Schematic, range data and shopping-list mark in `start`; credits in `complete`; `skip` pays what is still owed. The lens purchase no longer gates the chain. |
 | Skip | `FishingIntro.skip`, `testing/DevShortcut` | Grants through step 5 and sets the chain to `T1_DONE`. |
@@ -162,10 +163,10 @@ Four stages, done in order. Stage 0 changes no visible behaviour. Player-facing 
 Each stage is one pull request and depends on the stages before it. Within a stage, do the subtasks in order, one commit each. Tick a subtask when it is merged. Every stage finishes with the compile gate, the checks named in it, its Changelog entries and its `ARCHITECTURE.md` routes. A finished stage's technical detail then moves from this document to `ARCHITECTURE.md`.
 
 **Stage 0: groundwork.** No visible change.
-- [ ] 0.1 Gate predicates in `FishingIntro` for the Outfitter, jobs and graduation; `CatchReleaseCMD.writeTokens`, `FishJob`, `FleetQuestSpawner`, `FleetQuest` and `CatchReleaseDistressProvider` read them. Values as today. Done when: behaviour is unchanged and no caller outside `FishingIntro` names a lesson stage.
-- [ ] 0.2 **Spike:** confirm in game that the Outfitter panel closes only through its own Leave and Escape handling, and that a rules conversation without an Escape shortcut cannot be left with Escape. If either fails, find the engine path and record it under [Engine and code facts](#engine-and-code-facts) before the stage goes on.
-- [ ] 0.3 UI scoping for the lesson mode by the UI subagent: the overlay and its steps, read from Industrial Evolution's pet screen overlay first, and the unavailable look of other entries. Update this document with the result.
-- [ ] 0.4 `ShopPricing` lesson price hook and `FishShopDialog` lesson mode, reachable only through a constructor argument nothing passes yet.
+- [x] 0.1 Gate predicates in `FishingIntro` for the Outfitter, jobs and graduation; `CatchReleaseCMD.writeTokens`, `FishJob`, `FleetQuestSpawner`, `FleetQuest` and `CatchReleaseDistressProvider` read them. Values as today. Done when: behaviour is unchanged and no caller outside `FishingIntro` names a lesson stage.
+- [ ] 0.2 **Spike:** confirm in game that the Outfitter panel closes only through its own Leave and Escape handling, and that a rules conversation without an Escape shortcut cannot be left with Escape. If either fails, find the engine path and record it under [Engine and code facts](#engine-and-code-facts) before the stage goes on. The Outfitter half is source-checked on 0.98.5a-RC9; both in-game checks are still open and go with stage 1's live test.
+- [x] 0.3 UI scoping for the lesson mode by the UI subagent: the overlay and its steps, read from Industrial Evolution's pet screen overlay first, and the unavailable look of other entries. Update this document with the result.
+- [x] 0.4 Lesson price (`ShopLesson`, not a `ShopPricing` hook) and `FishShopDialog` lesson mode, reachable only through a constructor argument nothing passes yet.
   - Check: the lesson price for the rung, and that no payment is cached under its key.
   - Done when: the normal Outfitter is unchanged.
 
@@ -175,11 +176,11 @@ Each stage is one pull request and depends on the stages before it. Within a sta
 - [ ] 1.3 Gates: whole shop, jobs, fleet quests and distress calls at step 3; `isShelfOpen` removed.
 - [ ] 1.4 Coherence in step 4: the low-coherence requirement on one of the two charted catches, with a target system that can satisfy it, and the briefing's pointer to the coherence toggle.
 - [ ] 1.5 `TutorialFlowChecks`: every gate at every stage, and that step 3 cannot end without the rung.
-- [ ] 1.6 Text review pass, then the dialogue and rules checks.
+- [ ] 1.6 Text review pass, including the tutorial shop strings in `ShopLesson` (drafts from the UI scoping), then the dialogue and rules checks.
   - Done when: a new game plays steps 1 to 4 in order, the player cannot leave between the step 2 hand-in and accepting step 4, and the rung is owned at graduation. Live test by the author.
 
 **Stage 2: T1 rewards.**
-- [ ] 2.1 `TreasureRumour.start` grants the schematic, the range data and the shopping-list mark; `complete` pays the credit price; `skip` (an early legendary report) pays whichever of these is still owed. The open question decides the lens follow-up first.
+- [ ] 2.1 `TreasureRumour.start` grants the schematic, the range data and the shopping-list mark; `complete` pays the credit price; `skip` (an early legendary report) pays whichever of these is still owed. The lens follow-up goes: `T1_LENS`, `LensIntel` and the release in `checkLensBought`; the extension starts in `complete`.
   - Check: the reward split at each T1 stage, with the lens bought before the compass, after it and never.
 - [ ] 2.2 `rules.csv` and intel text for the new hand-over; update [FISHERMAN_CHAIN.md](FISHERMAN_CHAIN.md#t1-the-treasure-rumour) to the new rewards.
 - [ ] 2.3 Text review pass, then the dialogue and rules checks.

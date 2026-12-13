@@ -28,7 +28,7 @@ public class Castaway {
                 && host.getMarket() != null
                 && host.getMarket().getSurveyLevel() != MarketAPI.SurveyLevel.FULL
                 && !isPlaced()
-                && !FishingIntro.isAtLeast(FishingIntro.POINTED)
+                && !FishingIntro.isPointed()
                 && !OuterReaches.isPopulated(host.getStarSystem());
     }
 

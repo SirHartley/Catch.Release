@@ -6,6 +6,7 @@ import catchrelease.campaign.fish.shop.ShopFishPayments;
 import catchrelease.campaign.fish.shop.FishRequirement;
 import catchrelease.campaign.fish.shop.FishCurrency;
 import catchrelease.campaign.fish.shop.ShopEntry;
+import catchrelease.campaign.fish.shop.ShopLesson;
 import catchrelease.campaign.fish.shop.ShopSchematics;
 import catchrelease.campaign.fish.data.CatchImplement;
 import catchrelease.campaign.fish.data.FishCatch;
@@ -154,6 +155,7 @@ public final class ShopPricingChecks {
             availabilityAndPersistence(fixture);
             sharedPayment(fixture);
             settings(fixture);
+            lessonPrice(fixture);
         }
         System.out.println("Shop pricing checks passed: " + checks);
     }
@@ -402,6 +404,32 @@ public final class ShopPricingChecks {
             PlayerSettingsChecks.use(PlayerSettings.defaults());
         }
         require(ShopPricing.getPrice(stat, 1).fish == original, "restoring defaults restores the saved payment");
+    }
+
+    private static void lessonPrice(Fixture fixture) {
+        UpgradeStat stat = new UpgradeStat();
+        stat.id = StatIds.HARPOON_RECHARGE_TIME;
+        stat.maxLevel = 4;
+        UpgradeStat other = new UpgradeStat();
+        other.id = StatIds.HARPOON_CHARGES;
+        other.maxLevel = 4;
+        FishRequirement brought = new FishRequirement();
+        brought.speciesId = FishSpecLoader.getAllFishSpecs().get(0).id;
+        brought.count = 3;
+        Map<String, FishRequirement> payments = new LinkedHashMap<>();
+        fixture.data.put(ShopPricing.PAYMENTS_KEY, payments);
+
+        ShopLesson lesson = new ShopLesson(brought);
+        ShopEntry rung = lesson.stock(stat);
+        ShopPricing.Price price = rung.getPrice();
+        require(lesson.isForSale(rung) && !lesson.isForSale(ShopEntry.of(other)), "only the first tier is for sale");
+        require(price != null && price.credits == 0 && price.fish.count == 1
+                && brought.speciesId.equals(price.fish.speciesId), "lesson price is one brought specimen, no credits");
+        require(brought.count == 3, "the lesson copies the ask it is given");
+        require(payments.isEmpty(), "no payment is generated or cached for the lesson tier");
+        require(new ShopLesson(null).stock(stat).getPrice() == null, "with nothing matching aboard the tier is free");
+        stat.level = 1;
+        require(!lesson.isForSale(rung), "an owned tier is not for sale again");
     }
 
     private static void require(boolean condition, String message) {
