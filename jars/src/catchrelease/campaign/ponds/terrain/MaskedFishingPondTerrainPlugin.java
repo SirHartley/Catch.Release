@@ -462,7 +462,8 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
     // one pass for the opening, then the same animated edge again as the clip for everything inside it
     private void renderTear(CampaignEngineLayers layer, ViewportAPI viewport, Vector2f loc,
                             float maskSize, float alpha, String look) {
-        float burn = PondConstants.LOOK_BURNING.equals(look) ? PlayerSettings.effects() : 0f;
+        float burn = PondConstants.LOOK_BURNING.equals(look) ? 1f : PondConstants.TEAR_TORN_BURN;
+        burn *= PlayerSettings.effects();
         float pxUnit = viewport.getViewMult();
 
         if (layer == CampaignEngineLayers.TERRAIN_1) {
