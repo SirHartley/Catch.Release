@@ -117,7 +117,34 @@ steady under `Setting.REDUCED_EFFECTS`. A step with a `UiTour.Area` keeps its bo
 that column, under the lit rect, else over, at most the column's width: the rig tab and
 row steps pass the list column, so the box covers only dimmed rows and never the
 selected entry's details. Without an area the box goes right of the lit rect, else left,
-else under, else over. The look follows Industrial Evolution's pet screen tour (`indevo.utils.ui.UiTour`).
+else under, else over. A `UiTour.At` puts the box at a given top left instead, also
+outside the parent, with no clamping. A step with a `next` action gets a neutral Continue
+button (`UiTour.NEXT`, 120 wide) at the right of its count line, run through the box's
+`UiKit.Canvas`. `UiTour.add` returns the overlay panel so its owner can remove it. The look follows Industrial Evolution's pet screen tour (`indevo.utils.ui.UiTour`).
+
+### Minigame lesson
+
+`LessonOverlay` adds the lesson's components to the minigame dialog panel (140 x 480)
+in `FishingMinigamePanel.attachFrame`; both sit outside the panel, where components
+still draw and take input. While `LessonMinigame.isPaused`, a `UiTour` step with
+`dim` off and a Continue button lights the step's target (the track or the meter with
+their 5 unit dressing, or a 52 unit band of the track around the chest) and puts its box
+at a fixed `UiTour.At` left of the dialog (x -386, y 199), clear of the dev buttons at
+x -180, y 0 to 116. No dim, because the bar lifts on a click anywhere and the dim eats
+clicks outside the lit rect. Continue is the only way on; a click on the track while
+paused is consumed and does not lift the bar. `refresh` removes the overlay when the
+step or pause changes and adds the next one in `advance`, never during render.
+
+The basics box is 300 wide, `MINIGAME_RESULT_GAP` right of the dialog and centred on it,
+from the first frame until the catch leaves `RUNNING`, then removed before the result
+panel takes that place. A heading bar, then one row per rule: a glyph column 24 wide at
+x 9, text at x 41, rows 12 apart, a rule and the grey last line. Each glyph's top sits
+on the ink top of its row's first text line, `INK` (4) below the line top; a row is at
+least as tall as its glyph. Glyphs are painted in the panel's own colours: the bar in
+the positive highlight, the catch light in the presented colour, the meter in the
+dark and bright player colours, the chest sprite, and the warning row only while
+`Setting.SHOW_TELLS` is on. While paused the panel skips the model, the jitter clock,
+the warp and the line loop, and holds `reeling` off.
 
 Treasure result rows normally use the chest rarity colour, read from
 `TreasureAward.color`; a quest chest such as T1's golden chest sets its own label and

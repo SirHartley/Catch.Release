@@ -20,6 +20,7 @@ public class TutorialConstants {
 
     public static final String FISHER_PROPERTY_KEY = "$catchrelease_fisherProperty";
     public static final String DEEP_HANDOFF_KEY = "$catchrelease_deepHandoff";
+    public static final String MINIGAME_LESSON_KEY = "$catchrelease_minigameLessonDone";
 
     public static final String[] WRECK_HULLS = {
             "eagle_Balanced",

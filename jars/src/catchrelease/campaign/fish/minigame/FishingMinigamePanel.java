@@ -49,6 +49,7 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
     protected FishingMinigame minigame;
     protected final ChromaticAberrationOverlay aberration;
     protected final LegendaryScarDisplay scars;
+    protected final LessonOverlay lesson;
     protected Listener listener;
     protected FishCatch specimen;
     protected SectorEntityToken where;
@@ -94,6 +95,7 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
                 ? new ChromaticAberrationOverlay() : null;
         this.scars = minigame.getFish().rarity == FishRarity.LEGENDARY
                 ? new LegendaryScarDisplay(minigame.getScars()) : null;
+        this.lesson = minigame instanceof LessonMinigame game ? new LessonOverlay(game) : null;
         this.specimen = specimen;
         this.where = where;
         this.method = method;
@@ -104,6 +106,7 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
     public void attachFrame(CustomPanelAPI frame) {
         this.frame = frame;
         if (scars != null) scars.attach(frame);
+        if (lesson != null) lesson.attach(frame);
     }
 
     @Override
@@ -113,7 +116,12 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
 
     @Override
     public void advance(float amount) {
+        if (lesson != null) lesson.advance(amount);
         if (reported) return;
+        if (isLessonPaused()) {
+            reeling = false;
+            return;
+        }
         jitterTime += amount;
 
         getWarp().advance(amount);
@@ -283,7 +291,9 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
                 continue;
             }
 
-            if (event.isLMBDownEvent()) {
+            if (isLessonPaused() && (event.isLMBDownEvent() || event.isLMBUpEvent())) {
+                event.consume();
+            } else if (event.isLMBDownEvent()) {
                 if (!FishConstants.PLAY_LINE_CLICK_ON_RELEASE && minigame.isRunning())
                     CatchCelebration.playHook(FishConstants.SOUND_LINE_CLICK);
                 reeling = !minigame.usesToggleLift() || !reeling;
@@ -295,11 +305,17 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
                 event.consume();
             } else if (event.isKeyDownEvent() && event.getEventValue() == Keyboard.KEY_ESCAPE){
                 event.consume();
+                // the lesson catch cannot be let go
+                if (lesson != null) continue;
                 if (minigame.isRunning()) Achievements.onLetGo(minigame.getProgress());
                 minigame.setEscaped();
                 endLingerLeft = 0f;
             }
         }
+    }
+
+    protected boolean isLessonPaused() {
+        return minigame instanceof LessonMinigame game && game.isPaused();
     }
 
     protected void processResultInput(InputEventAPI event) {
@@ -361,6 +377,7 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
 
     public void dispose() {
         if (aberration != null) aberration.dispose();
+        if (lesson != null) lesson.dispose();
         if (scars != null) scars.dispose();
         if (frame != null && fishHover != null) frame.removeComponent(fishHover);
         fishHover = null;
