@@ -157,7 +157,7 @@ Four stages, done in order. Stage 0 changes no visible behaviour. Player-facing 
 | Conversation | `data/campaign/rules.csv`, `dialogue/rules/CatchReleaseCMD` (done) | Step 2 hand-in without `takeTarget`, shop opened from the flow, a `CatchReleaseFisherResume` row that continues into step 4, a resume row for a broken-off step 3. Rows in [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishtutorial). |
 | T1 rewards | `fisherman/chain/TreasureRumour`, `FishermanChain` (done) | Schematic, range data and shopping-list mark in `equip`, run by the accepted reply after its text; credits and the rumour extension in `complete`; `skip` pays what is still owed, each part once. The lens purchase no longer gates the chain. See [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishfisherman). |
 | Skip | `FishingIntro.skip`, `testing/DevShortcut` | Grants through step 5 and sets the chain to `T1_DONE`. |
-| Checks | `tools/TutorialFlowChecks` (gates done) | Gate predicates per stage and the step 3 lock are in; the skip's grants and T1's reward split come with stages 2 and 3. |
+| Checks | `tools/TutorialFlowChecks` (gates done), `tools/T1RewardChecks` (done) | Gate predicates per stage and the step 3 lock; T1's reward split. The skip's grants come with stage 3. |
 
 ### Stages
 
@@ -182,8 +182,8 @@ Each stage is one pull request and depends on the stages before it. Within a sta
   - The Starsector Editor pass on the new lines has not been run.
 
 **Stage 2: T1 rewards.**
-- [ ] 2.1 `TreasureRumour.equip` (the accepted reply) grants the schematic, the range data and the shopping-list mark; `complete` pays the credit price; `skip` (an early legendary report) pays whichever of these is still owed. The lens follow-up goes: `T1_LENS`, `LensIntel` and the release in `checkLensBought`; the extension starts in `complete`.
-  - Check: the reward split at each T1 stage, with the lens bought before the compass, after it and never.
+- [x] 2.1 `TreasureRumour.equip` (the accepted reply) grants the schematic, the range data and the shopping-list mark; `complete` pays the credit price; `skip` (an early legendary report) pays whichever of these is still owed. The lens follow-up goes: `T1_LENS`, `LensIntel` and the release in `checkLensBought`; the extension starts in `complete`.
+  - Check: the reward split at each T1 stage, with the lens bought before the compass, after it and never (`T1RewardChecks`).
 - [x] 2.2 `rules.csv` and intel text for the new hand-over; update [FISHERMAN_CHAIN.md](FISHERMAN_CHAIN.md#t1-the-treasure-rumour) to the new rewards.
 - [x] 2.3 Text review pass, then the dialogue and rules checks.
   - Not tested in game. The Starsector Editor pass on the new lines has not been run.

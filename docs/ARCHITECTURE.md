@@ -430,6 +430,7 @@ one-time options. See [question routing](RULES.md#project-routing).
 | `TutorialWreck.java` | Creates a vanilla derelict cruiser beside the first suitable rupture. It carries a `ShipRecoverySpecial`, so it can be recovered like a found hulk; in survival it gets `Tags.UNRECOVERABLE` instead, which also hides vanilla's story point recovery option. |
 | `Castaway.java` | Stores planet eligibility and rescue state for the stranded crewman encounter. |
 | `tools/TutorialFlowChecks.java` | Every gate predicate at every stage against the gates table in [TUTORIAL.md](TUTORIAL.md#gates), the fleet quest start and harpoon shelf at each stage, that step 4 never starts without the tutorial tier or outside step 3, and the tutorial shop's tour steps through a purchase and an undo. |
+| `tools/T1RewardChecks.java` | T1's reward split against [TUTORIAL.md](TUTORIAL.md#step-5-t1-the-treasure-rumour): the start rewards and the credits paid once each across `equip`, `complete` and `skip`, with the lens bought before the compass, after it, before T1 or never; the range data pays the lens's fish price, a known range pays its credit fallback, and the extension starts at the hand-in. |
 
 Tutorial questions rebuild shared `FireAll` menus: `CatchReleaseIntroRodQuestions`,
 `CatchReleaseIntroFirstQuestions`, `ShopIntroQuestions`, `CatchReleaseIntroDeepQuestions`
