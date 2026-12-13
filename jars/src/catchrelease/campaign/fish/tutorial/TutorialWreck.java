@@ -41,7 +41,7 @@ public class TutorialWreck {
         @Override
         public void advance(float amount) {
             if (isPlaced()) return;
-            if (FishingIntro.isAtLeast(FishingIntro.RODDED)) return;
+            if (FishingIntro.isUnderway()) return;
 
             CampaignFleetAPI player = Global.getSector().getPlayerFleet();
             if (player == null) return;

@@ -1121,6 +1121,7 @@ Java custom-panel behavior, sprite state, drawing gotchas and minigame UI timing
 - The returning-player skip is available only before the R.O.D. lesson begins. The saved Luna setting controls future campaigns and remains disabled when the player turns it off.
 - Tutorial single-target protection advances only when the requested species could naturally spawn at the current location with the required implement. The count carries between valid locations and pauses elsewhere.
 - No bar, local fleet, or distress fleet job may appear before `FishingIntro.isOpenForWork()` or tutorial completion as appropriate. Equipment requirements are limited to gear the player owns.
+- Code outside `FishingIntro` reads the tutorial through its named predicates (`isPointed`, `isUnderway`, `isNaturalRuptureLesson`, `isOpenForWork`, `isOutfitterOpen`, `isShelfOpen`, `isComplete`), never a stage number. Only `CatchReleaseCMD.writeTokens` passes the raw stage to `rules.csv` (`$catchreleaseStage`).
 
 ### Distress and reusable framework boundaries
 

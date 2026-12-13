@@ -346,7 +346,7 @@ public class FishermanBehavior implements EveryFrameScript {
         boolean tutorialApproach = target != null && !target.isExpired()
                 && target.getContainingLocation() == system
                 && assignment.getAssignment() == FleetAssignment.INTERCEPT
-                && !FishingIntro.isAtLeast(FishingIntro.RODDED)
+                && !FishingIntro.isUnderway()
                 && target == Global.getSector().getPlayerFleet();
 
         if (fleet.getAI() instanceof ModularFleetAIAPI ai) {
