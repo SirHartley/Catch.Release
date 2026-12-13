@@ -7,6 +7,7 @@ It does not govern lore, prose or rules structure. [LORE.md](LORE.md) remains th
 ## Framing
 
 - Every tutorial lesson after the first rod cast and every chain step with a location (T1 to T3 and the Reliquary trade) is in or near the core worlds, however far out the Fisherman who gives it stands (`CoreWorlds`, see [ARCHITECTURE.md](ARCHITECTURE.md)).
+- A planned change to the tutorial's lessons, T1's rewards and the skip is recorded in [TUTORIAL.md](TUTORIAL.md). Until its stages are merged, this document describes the chain as built.
 - The tutorial still ends where it does today. `FishingIntro.isComplete()` keeps its current meaning, and everything gated on it (legendary spawns and the shop) is unchanged.
 - The Fisherman offers T1 straight after the tutorial's last hand-in. After a skipped tutorial, which has no last hand-in, he offers it on the next visit. T1 replaces the free rumour the tutorial gives today on both paths. The chain is not presented as more tutorial: the tutorial should feel short, and this reads as ordinary work.
 - Each step teaches one thing:
