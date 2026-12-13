@@ -21,11 +21,10 @@ import catchrelease.campaign.fish.intel.FishIntelIcon;
 import catchrelease.campaign.fish.intel.FishIntelMapButton;
 import catchrelease.campaign.fish.intel.FishIntelNotifications;
 import catchrelease.campaign.fish.jobs.QuestPond;
-import catchrelease.campaign.fish.jobs.FishReward;
 import catchrelease.campaign.fish.shop.FishCurrency;
 import catchrelease.campaign.fish.shop.FishRequirement;
-import catchrelease.campaign.fish.shop.ShopSchematics;
-import catchrelease.campaign.fish.tackle.Tackle;
+import catchrelease.campaign.fish.shop.ShopLesson;
+import catchrelease.campaign.fish.constants.FishConstants;
 import catchrelease.helper.loading.FishSpecLoader;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
@@ -66,9 +65,10 @@ public class FishingIntro {
     public static final int POINTED = 1;
     public static final int RODDED = 2;
 
-    public static final int FISH_ONE = 3;
-    public static final int FISH_TWO = 4;
-    public static final int FISH_THREE = 5;
+    public static final int LIGHTS = 3;
+    // the step 2 catch is handed in and pays for the outfitter lesson, which ends only with its tier owned
+    public static final int OUTFITTER = 4;
+    public static final int CHARTS = 5;
     public static final int DONE = 6;
 
     public static class TutorialBoatKeeper implements EveryFrameScript, Serializable {
@@ -92,7 +92,7 @@ public class FishingIntro {
             }
 
             Target target = getTarget();
-            if (getStage() == FISH_ONE && target != null
+            if (getStage() == LIGHTS && target != null
                     && systemId.equals(target.systemId)) return;
 
             if (catchrelease.helper.CampaignHelper.isPlayerHere(boat)) return;
@@ -133,6 +133,7 @@ public class FishingIntro {
         public boolean anySpecies;
         public boolean landed;
         public int qualifyingCatches;
+        public String lowCoherenceId;
     }
 
     public static class Keeper implements com.fs.starfarer.api.EveryFrameScript {
@@ -163,10 +164,10 @@ public class FishingIntro {
             Target target = getTarget();
             if (target == null) return;
 
-            if (target.stage == FISH_ONE) ensureTargetBoat(target);
+            if (target.stage == LIGHTS) ensureTargetBoat(target);
 
             setLanded(target, isTargetMet());
-            if (target.landed) return;
+            if (target.landed || target.stage == OUTFITTER) return;
 
             ensureTargetPondClaim(target);
 
@@ -204,7 +205,7 @@ public class FishingIntro {
             }
             if (!isAtLeast(RODDED)) return "Fishing: find a boat";
 
-            if (isLanded()) return "Fishing: take it back";
+            if (isReturning(getTarget())) return "Fishing: take it back";
 
             return "Fishing: " + describeTarget();
         }
@@ -213,7 +214,7 @@ public class FishingIntro {
         public String getSmallDescriptionTitle() {
             Target target = getTarget();
             if (target == null) return getName();
-            if (target.landed) return "Fishing: take it back";
+            if (isReturning(target)) return "Fishing: take it back";
             return "Fishing lesson";
         }
 
@@ -241,7 +242,7 @@ public class FishingIntro {
             } else {
                 pad = addProgressLines(info, target, text, pad);
 
-                if (target.landed) {
+                if (isReturning(target)) {
                     info.addPara("Return to the nearest fishing boat", text, pad);
                 } else {
                     pad = addDestinationLine(info, target, text, pad);
@@ -343,9 +344,9 @@ public class FishingIntro {
                 addProgressLines(info, target, text, 0f);
                 unindent(info);
 
-                info.addPara(target.landed ? "Return to:" : "Where and how:", opad);
+                info.addPara(isReturning(target) ? "Return to:" : "Where and how:", opad);
                 bullet(info);
-                if (target.landed) {
+                if (isReturning(target)) {
                     info.addPara("The nearest fishing boat", text, 0f);
                 } else {
                     addDestinationLine(info, target, text, 0f);
@@ -360,9 +361,9 @@ public class FishingIntro {
                 unindent(info);
             }
 
-            if (target != null && target.systemId != null && !target.landed) {
+            if (target != null && target.systemId != null && !isReturning(target)) {
                 FishIntelMapButton.addPlotRoute(info, width, getMapLocation(null));
-            } else if (target == null || target.landed) {
+            } else if (target == null || isReturning(target)) {
                 FishIntelMapButton.addSetAutopilot(info, width, getMapLocation(null));
             } else {
                 FishIntelMapButton.add(info, width, getAsks());
@@ -376,23 +377,26 @@ public class FishingIntro {
                 return "The first lesson covers basic ROD/LYNE retrieval: land any catch and "
                         + "bring it back to the Fisherman. Use the ROD ability to open a patch of unstable fabric, then use it again to catch something.";
             }
-            if (target.stage == FISH_THREE) {
-                return "The final lesson works from range data: use the fishing planner in the hyperspace map to locate both "
-                        + "charted patterns, catch them, and bring them back.";
+            if (target.stage == OUTFITTER) {
+                return "Bring the catch back to the Fisherman. It pays for your first upgrade at the outfitter.";
             }
-            if (target.needsDeepGear) {
-                return "This lesson moves to open space: use Breach Lights and the Harpoon ability to "
-                        + "make the assigned catch, then bring it back.";
+            if (target.stage == CHARTS) {
+                return target.lowCoherenceId == null
+                        ? "The final lesson works from range data: use the fishing planner in the hyperspace map to locate"
+                        + " both charted patterns, catch them, and bring them back."
+                        : "The final lesson works from range data: use the fishing planner in the hyperspace map to locate"
+                        + " both charted patterns, catch them, and bring them back. One must be caught in low-coherence"
+                        + " space: Show Coherence on the map's fishing pane marks where the fabric is thin.";
             }
 
-            return "This lesson covers a natural rupture in low-coherence space: use the ROD/LYNE ability to land the "
-                    + "assigned catch and bring it back.";
+            return "This lesson moves to open space: use Breach Lights and the Harpoon ability to "
+                    + "make the assigned catch, then bring it back.";
         }
 
         @Override
         public void buttonPressConfirmed(Object buttonId, IntelUIAPI ui) {
             Target target = getTarget();
-            if ((target == null || target.landed)
+            if ((target == null || isReturning(target))
                     && FishIntelMapButton.handleSetAutopilot(buttonId, getMapLocation(null))) return;
 
             if (target != null && target.systemId != null
@@ -413,12 +417,8 @@ public class FishingIntro {
             if (stage <= POINTED) {
                 return Global.getSettings().getSpriteName(ModPlugin.MOD_ID, "intel_tutorial");
             }
-            if (stage == RODDED || stage == FISH_ONE) {
-                return FishIntelIcon.get(CatchImplement.POND);
-            }
-            if (stage == FISH_TWO) {
-                return FishIntelIcon.get(CatchImplement.BREACH_LAMP);
-            }
+            if (stage == RODDED) return FishIntelIcon.get(CatchImplement.POND);
+            if (stage == LIGHTS || stage == OUTFITTER) return FishIntelIcon.get(CatchImplement.BREACH_LAMP);
 
             return FishIntelIcon.get(getAsks());
         }
@@ -452,7 +452,7 @@ public class FishingIntro {
             Target target = getTarget();
 
             // once it is aboard the water is not where the player is being sent
-            if (target != null && !target.landed) {
+            if (target != null && !isReturning(target)) {
                 if (target.systemId == null) return null;
 
                 for (StarSystemAPI system : Global.getSector().getStarSystems()) {
@@ -502,27 +502,21 @@ public class FishingIntro {
         return isAtLeast(RODDED);
     }
 
-    public static boolean isNaturalRuptureLesson() {
-        return getStage() == FISH_ONE;
+    public static boolean isLightsLesson() {
+        return getStage() == LIGHTS;
     }
 
+    public static boolean isOutfitterLessonOpen() {
+        return getStage() == OUTFITTER;
+    }
+
+    // step 3 is complete: the whole outfitter, bar and camp jobs, fleet quests and distress calls
     public static boolean isOpenForWork() {
-        return isAtLeast(FISH_ONE);
+        return isAtLeast(CHARTS);
     }
 
     public static boolean isOutfitterOpen() {
-        return isAtLeast(FISH_TWO);
-    }
-
-    public static boolean isShelfOpen(catchrelease.campaign.fish.shop.ShopGroup shelf) {
-        if (shelf == null) return true;
-
-        boolean deep = shelf == catchrelease.campaign.fish.shop.ShopGroup.SEARCHLIGHTS
-                || shelf == catchrelease.campaign.fish.shop.ShopGroup.SEARCHLIGHT_RIG
-                || shelf == catchrelease.campaign.fish.shop.ShopGroup.HARPOON
-                || shelf == catchrelease.campaign.fish.shop.ShopGroup.HARPOON_TIPS;
-
-        return !deep || isAtLeast(FISH_THREE);
+        return isAtLeast(CHARTS);
     }
 
     public static boolean hasGear(String abilityId) {
@@ -559,7 +553,6 @@ public class FishingIntro {
     public static void skip(TextPanelAPI text) {
         grant(TutorialConstants.ROD, text);
         for (String ability : TutorialConstants.DEEP_GEAR) grant(ability, text);
-        giveOutfitterSchematic(text);
 
         giveCharts(TutorialConstants.FREE_COMMONS, null, text);
         for (int rung = 0; rung < TutorialConstants.GRADUATION_CHARTS.length; rung++) {
@@ -593,16 +586,9 @@ public class FishingIntro {
         setTarget(rollTarget(RODDED, fisherman));
     }
 
-    public static void sendOut(TextPanelAPI text) {
-        setStage(FISH_ONE);
-
-        Target target = rollTarget(FISH_ONE, null);
-        setTarget(target);
-        ensureTargetBoat(target);
-    }
-
+    // a boat waits in the step 2 system, so a captain who meets it there can ask about the one who sent them
     protected static void ensureTargetBoat(Target target) {
-        if (target == null || target.stage != FISH_ONE || target.systemId == null) return;
+        if (target == null || target.stage != LIGHTS || target.systemId == null) return;
 
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
             if (!target.systemId.equals(system.getId())) continue;
@@ -631,43 +617,64 @@ public class FishingIntro {
         }
     }
 
-    public static void giveOutfitter(TextPanelAPI text) {
-        Global.getSector().getMemoryWithoutUpdate().set(TutorialConstants.DEEP_HANDOFF_KEY, true);
-        giveOutfitterSchematic(text);
-    }
-
-    protected static void giveOutfitterSchematic(TextPanelAPI text) {
-        if (ShopSchematics.has(Tackle.SPOOL_GOVERNOR)) return;
-
-        FishReward reward = FishReward.tackleSchematic(Tackle.SPOOL_GOVERNOR);
-        FishReward.showReceipts(text, List.of(reward.grantWithReceipt()));
-    }
-
     public static boolean isDeepHandoffPending() {
         return Global.getSector().getMemoryWithoutUpdate()
                 .getBoolean(TutorialConstants.DEEP_HANDOFF_KEY);
     }
 
     public static void giveDeepGear(TextPanelAPI text) {
-        setStage(FISH_TWO);
+        setStage(LIGHTS);
 
         for (String ability : TutorialConstants.DEEP_GEAR) grant(ability, text);
         Global.getSector().getMemoryWithoutUpdate().unset(TutorialConstants.DEEP_HANDOFF_KEY);
 
-        setTarget(rollTarget(FISH_TWO, null));
+        Target target = rollTarget(LIGHTS, null);
+        setTarget(target);
+        ensureTargetBoat(target);
     }
 
-    public static void giveCharts(TextPanelAPI text) {
-        setStage(FISH_THREE);
+    // the catch stays aboard and stays the lesson's ask, so the intel and the sale protection keep it until it pays
+    public static boolean startOutfitterLesson() {
+        Target target = getTarget();
+        if (getStage() != LIGHTS || target == null || !isTargetMet()) return false;
+
+        setStage(OUTFITTER);
+        target.stage = OUTFITTER;
+        updateIntel();
+
+        return true;
+    }
+
+    // one specimen of the step 2 catch, or free when none is aboard (only on the resume path)
+    public static ShopLesson createShopLesson() {
+        Target target = getTarget();
+        FishRequirement payment = null;
+
+        if (getStage() == OUTFITTER && target != null) {
+            List<FishRequirement> asks = getAsks(target);
+            if (!asks.isEmpty() && FishCurrency.count(asks.get(0)) >= 1) payment = asks.get(0);
+        }
+
+        return new ShopLesson(payment);
+    }
+
+    public static boolean giveCharts(TextPanelAPI text) {
+        if (getStage() != OUTFITTER || !ShopLesson.isRungOwned()) return false;
+
+        setStage(CHARTS);
 
         List<String> given = new ArrayList<>();
-        giveNearbyCommonCharts(TutorialConstants.FREE_COMMONS, given, text);
+        String low = giveLowCoherenceChart(given, text);
+        giveNearbyCommonCharts(TutorialConstants.FREE_COMMONS - given.size(), given, text);
 
         Target target = new Target();
-        target.stage = FISH_THREE;
+        target.stage = CHARTS;
         target.speciesIds = given;
+        target.lowCoherenceId = low;
 
         setTarget(target);
+
+        return true;
     }
 
     public static void finish(TextPanelAPI text) {
@@ -831,7 +838,7 @@ public class FishingIntro {
 
     protected static FishSpec getProtectedTarget(Target target) {
         if (target == null || target.landed || target.anySpecies) return null;
-        if (target.stage != FISH_ONE && target.stage != FISH_TWO) return null;
+        if (target.stage != LIGHTS) return null;
         if (target.speciesIds == null || target.speciesIds.size() != 1) return null;
 
         return FishSpecLoader.getFishSpec(target.speciesIds.get(0));
@@ -859,6 +866,11 @@ public class FishingIntro {
         return target != null && target.landed;
     }
 
+    // landed, or handed in and waiting on the outfitter lesson: either way the player is sent to a boat
+    protected static boolean isReturning(Target target) {
+        return target != null && (target.landed || target.stage == OUTFITTER);
+    }
+
     protected static Target rollTarget(int stage, SectorEntityToken fisherman) {
         CampaignFleetAPI player = Global.getSector().getPlayerFleet();
         if (player == null) return null;
@@ -874,7 +886,7 @@ public class FishingIntro {
         target.systemId = system.getId();
         target.systemName = system.getName();
         target.assignedAt = Global.getSector().getClock().getTimestamp();
-        target.needsDeepGear = stage == FISH_TWO;
+        target.needsDeepGear = stage == LIGHTS;
         target.anySpecies = stage == RODDED;
 
         CatchImplement implement = target.needsDeepGear
@@ -1016,9 +1028,7 @@ public class FishingIntro {
     }
 
     protected static FishRarity getMaxTargetRarity(int stage) {
-        if (stage == RODDED || stage == FISH_ONE) return FishRarity.COMMON;
-        if (stage == FISH_TWO || stage == FISH_THREE) return FishRarity.UNCOMMON;
-        return FishRarity.COMMON;
+        return stage == LIGHTS ? FishRarity.UNCOMMON : FishRarity.COMMON;
     }
 
     protected static List<FishSpec> getSpeciesCandidates(int stage, StarSystemAPI system,
@@ -1041,7 +1051,7 @@ public class FishingIntro {
     }
 
     protected static boolean isHarpoonLessonCandidate(int stage, FishSpec spec) {
-        if (stage != FISH_TWO) return true;
+        if (stage != LIGHTS) return true;
 
         return spec.reachedBy.size() == 1 && spec.reachedBy.contains(CatchImplement.BREACH_LAMP);
     }
@@ -1102,6 +1112,11 @@ public class FishingIntro {
 
         clearTarget();
 
+        // the gear handover follows in the same conversation; the flag resumes it if that conversation ends first
+        if (getStage() == RODDED) {
+            Global.getSector().getMemoryWithoutUpdate().set(TutorialConstants.DEEP_HANDOFF_KEY, true);
+        }
+
         return true;
     }
 
@@ -1153,6 +1168,7 @@ public class FishingIntro {
                 ask.implement = CatchImplement.BREACH_LAMP;
                 ask.method = FishLogEntry.Method.HARPOON;
             }
+            if (speciesId.equals(target.lowCoherenceId)) ask.lowCoherence = true;
 
             asks.add(ask);
         }
@@ -1216,6 +1232,66 @@ public class FishingIntro {
             if (givenOut != null) givenOut.add(spec.id);
             if (text != null) addRangeDataGainText(spec, text);
         }
+    }
+
+    // one common that can be caught in low-coherence space, near the core if anywhere there is thin enough; null when none
+    protected static String giveLowCoherenceChart(List<String> givenOut, TextPanelAPI text) {
+        List<StarSystemAPI> lessons = new ArrayList<>();
+        for (StarSystemAPI system : Global.getSector().getStarSystems()) {
+            if (isLessonSystem(system) && isLowCoherence(system)) lessons.add(system);
+        }
+
+        List<StarSystemAPI> near = CoreWorlds.inBand(CoreWorlds.keepNear(lessons),
+                0f, TutorialConstants.CHART_TARGET_RANGE_LY);
+        FishSpec spec = pickLowCoherenceCommon(near);
+
+        if (spec == null) {
+            lessons.sort(Comparator.comparing(system -> Misc.getDistanceLY(
+                    Global.getSector().getPlayerFleet().getLocationInHyperspace(), system.getLocation())));
+            for (StarSystemAPI system : lessons) {
+                spec = pickLowCoherenceCommon(List.of(system));
+                if (spec != null) break;
+            }
+        }
+
+        if (spec == null) {
+            Global.getLogger(FishingIntro.class).warn(
+                    "No common pattern reachable in low-coherence space; the range data lesson asks for no coherence.");
+            return null;
+        }
+
+        FishLog.unlockLocationData(spec.id);
+        givenOut.add(spec.id);
+        if (text != null) addRangeDataGainText(spec, text);
+
+        return spec.id;
+    }
+
+    // the base reading clears the threshold by the catch spread, so every catch there counts
+    protected static boolean isLowCoherence(StarSystemAPI system) {
+        return !Aberration.isColonySystem(system) && Aberration.naturalAt(system.getLocation(), system)
+                >= FishRequirement.LOW_COHERENCE + FishConstants.ABERRATION_SPREAD;
+    }
+
+    protected static FishSpec pickLowCoherenceCommon(List<StarSystemAPI> systems) {
+        FishRequirement low = new FishRequirement();
+        low.lowCoherence = true;
+        FishSpec best = null;
+        float bestScore = 0f;
+
+        for (FishSpec spec : FishSpecLoader.getAllFishSpecs()) {
+            if (spec == null || spec.id == null || spec.rarity != FishRarity.COMMON) continue;
+            if (!spec.hasHabitat() || spec.spawnWeight <= 0f || !low.couldBeSatisfiedBy(spec)) continue;
+            if (FishLog.isCaught(spec.id) || FishLog.isLocationDataUnlocked(spec.id)) continue;
+
+            float score = getNearbySpawnScore(spec, systems);
+            if (score > bestScore || score == bestScore && score > 0f && spec.id.compareTo(best.id) < 0) {
+                best = spec;
+                bestScore = score;
+            }
+        }
+
+        return bestScore > 0f ? best : null;
     }
 
     protected static List<StarSystemAPI> getNearbyChartSystems() {
@@ -1386,6 +1462,14 @@ public class FishingIntro {
         }
 
         return String.join(" and ", names);
+    }
+
+    public static String describeLowCoherenceTarget() {
+        Target target = getTarget();
+        FishSpec spec = target == null || target.lowCoherenceId == null
+                ? null : FishSpecLoader.getFishSpec(target.lowCoherenceId);
+
+        return spec == null ? "" : spec.getDisplayName();
     }
 
     protected static boolean isPlanted(StarSystemAPI system, String speciesId) {

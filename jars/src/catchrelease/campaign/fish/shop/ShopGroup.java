@@ -37,9 +37,8 @@ public enum ShopGroup {
         if (needsAbility == null) return true;
 
         if (Global.getSector() == null || Global.getSector().getPlayerFleet() == null) return false;
-        if (!Global.getSector().getPlayerFleet().hasAbility(needsAbility)) return false;
 
-        return catchrelease.campaign.fish.tutorial.FishingIntro.isShelfOpen(this);
+        return Global.getSector().getPlayerFleet().hasAbility(needsAbility);
     }
 
     public static ShopGroup forStat(UpgradeStat stat) {

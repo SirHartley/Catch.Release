@@ -2457,6 +2457,9 @@ CatchReleaseCMD leaveEncounter",,,
 catchrelease_fisherResume,CatchReleaseFisherResume,,"$menuState = catchreleaseFisher 0
 CatchReleaseCMD tokens
 FireAll CatchReleaseFisherOptions",,,
+catchrelease_fisherResumeLesson,CatchReleaseFisherResume,"CatchReleaseCMD tokens
+$catchreleaseStage == 4","$option = catchrelease_introLessonDone 0
+FireBest DialogOptionSelected",,,the tutorial shop closed; the step 3 conversation goes on instead of the menu
 catchrelease_introSkip,DialogOptionSelected,$option == catchrelease_introSkip,CatchReleaseCMD skipIntro,"The Fisherman studies you for a moment, then nods. ""Yes. You don't need the lessons.""
 
 A crewman adds the transfer to the manifest. ""Take the rig. Good luck.""",100:catchrelease_fisherBack:Continue,
@@ -2943,7 +2946,7 @@ catchrelease_fisherOptAsk_howLong,CatchReleaseFisherQuestions,"$catchreleaseStag
 !$global.catchrelease_fisherAsked_howLong
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_howLong:""How long have you been out here?""",
 catchrelease_ask_howLong,DialogOptionSelected,$option == catchrelease_ask_howLong,$global.catchrelease_fisherAsked_howLong = true,"""Fishing?"" He gives the question some thought. ""Since the ROD was supposed to move cargo. Been fishing longer.""",0:catchrelease_fisherAskBack:Something else,
-catchrelease_fisherOptAsk_whyOut,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
+catchrelease_fisherOptAsk_whyOut,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
 !$global.catchrelease_fisherAsked_whyOut
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_whyOut:""Why are you always so far out?""",
 catchrelease_ask_whyOut,DialogOptionSelected,$option == catchrelease_ask_whyOut,$global.catchrelease_fisherAsked_whyOut = true,"""Fabric's thick where people are."" He presses one palm flat against the table. ""All that living. All those buildings. Ships, stations, names on doors. Holds things down."" He lifts the hand. ""You want a clean rupture, you go where there's less holding.""",0:catchrelease_fisherAskBack:Something else,
@@ -2963,11 +2966,11 @@ catchrelease_ask_patterns,DialogOptionSelected,$option == catchrelease_ask_patte
 catchrelease_ask_patternsWhy,DialogOptionSelected,$option == catchrelease_ask_patternsWhy,,"""No idea."" he ponders the question for half a second.
 
 ""Never found an answer that improved the fishing.""",0:catchrelease_fisherAskBack:Something else,
-catchrelease_fisherOptAsk_deepWater,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
+catchrelease_fisherOptAsk_deepWater,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
 !$global.catchrelease_fisherAsked_deepWater
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_deepWater:""Why is the deep water worse?""",
 catchrelease_ask_deepWater,DialogOptionSelected,$option == catchrelease_ask_deepWater,$global.catchrelease_fisherAsked_deepWater = true,"""Not water. Thinner fabric. A pattern gets less help holding one shape out there. Same goes for your crew. Keep the trip short, and don't turn it into research.""",0:catchrelease_fisherAskBack:Something else,
-catchrelease_fisherOptAsk_searchlightDrones,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
+catchrelease_fisherOptAsk_searchlightDrones,CatchReleaseFisherQuestions,"$catchreleaseStage >= 3
 !$global.catchrelease_fisherAsked_searchlightDrones
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_searchlightDrones:""Why can't I use the drones with the searchlights?""",
 catchrelease_ask_searchlightDrones,DialogOptionSelected,$option == catchrelease_ask_searchlightDrones,$global.catchrelease_fisherAsked_searchlightDrones = true,"""An ordinary drone can't find its way back through a light-made breach. You'd be leaving it stuck beyond the fabric. The harpoon keeps a return trace to your ship, so it doesn't have to navigate back the way a drone does.""","0:catchrelease_ask_searchlightDronesGotIt:""Got it.""
@@ -3020,7 +3023,7 @@ CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_fisherBycatch gray,
 catchrelease_fisherAsked_howLong,CatchReleaseFisherQuestions,"$catchreleaseStage >= 1
 $global.catchrelease_fisherAsked_howLong
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_howLong gray,,"50:catchrelease_ask_howLong:""How long have you been out here?""",
-catchrelease_fisherAsked_whyOut,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
+catchrelease_fisherAsked_whyOut,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
 $global.catchrelease_fisherAsked_whyOut
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_whyOut gray,,"50:catchrelease_ask_whyOut:""Why are you always so far out?""",
 catchrelease_fisherAsked_looking,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
@@ -3029,10 +3032,10 @@ CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_looking gray,,"
 catchrelease_fisherAsked_patterns,CatchReleaseFisherQuestions,"$catchreleaseStage >= 3
 $global.catchrelease_fisherAsked_patterns
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_patterns gray,,"50:catchrelease_ask_patterns:""The patterns. What are they, actually?""",
-catchrelease_fisherAsked_deepWater,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
+catchrelease_fisherAsked_deepWater,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
 $global.catchrelease_fisherAsked_deepWater
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_deepWater gray,,"50:catchrelease_ask_deepWater:""Why is the deep water worse?""",
-catchrelease_fisherAsked_searchlightDrones,CatchReleaseFisherQuestions,"$catchreleaseStage >= 4
+catchrelease_fisherAsked_searchlightDrones,CatchReleaseFisherQuestions,"$catchreleaseStage >= 3
 $global.catchrelease_fisherAsked_searchlightDrones
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_searchlightDrones gray,,"50:catchrelease_ask_searchlightDrones:""Why can't I use the drones with the searchlights?""",
 catchrelease_fisherAsked_fishBack,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
@@ -3592,42 +3595,46 @@ FireAll CatchReleaseIntroFishShapeQuestions","""Spacers have a lot of names for 
 catchrelease_introFirstQuestionsBack,DialogOptionSelected,$option == catchrelease_introFirstQuestionsBack,FireAll CatchReleaseIntroFirstQuestions,,,
 catchrelease_introFirstDone,DialogOptionSelected,"$option == catchrelease_introFirstDone
 CatchReleaseCMD tokens
-$catchreleaseStage == 2","CatchReleaseCMD sendOut
-CatchReleaseCMD tokens
-FireBest CatchReleaseIntroBrief
-CatchReleaseCMD showIntroIntel",,,
+$catchreleaseStage == 2",,"""Have your deck crew clear some space. There's more equipment coming over.""",catchrelease_introDeepGear:Continue,
 catchrelease_introFirstDoneAlready,DialogOptionSelected,"$option == catchrelease_introFirstDone
 CatchReleaseCMD tokens
 $catchreleaseStage >= 3",FireBest CatchReleaseIntroBrief,,,
 catchrelease_introTurnIn3Distinct,DialogOptionSelected,"$option == catchrelease_fisherIntro score:64
 CatchReleaseCMD tokens
 $catchreleaseStage == 3
-$catchreleaseTargetMet","CatchReleaseCMD takeTarget
-CatchReleaseCMD giveOutfitter
-CatchReleaseCMD tokens
-AddTextSmall ""Basic outfitter unlocked"" highlight","""There."" He brings up a feed of your catch. It seems to jitter and warp as if viewed through a bad connection. ""See what I meant? Nothing wrong with your rig. This is what you get working thinner fabric. Keep the retrieval records; a buyer may want to know where it came from.""
+$catchreleaseTargetMet",CatchReleaseCMD startOutfitterLesson,"""Good hit."" The Fisherman looks the catch over on the feed, then waves off the crewman sent to receive it. ""Keep it aboard, Captain. You'll be paying with it.""
 
-He has your fleet entered on the outfitter's books. ""You ought to have a look at the rest of the gear, now you've used the basic equipment.""","0:catchrelease_introShopLook:""What's an outfitter?""
-10:catchrelease_introShopLater2:""Got it.""
-100:catchrelease_introShopLater:""I'll look later.""",
+He has your fleet entered on the outfitter's books. ""Have them shorten the harpoon's recharge first. It's the upgrade I'd give anyone starting out, and that catch covers it.""","0:catchrelease_introShopLook:""What's an outfitter?""
+100:catchrelease_introShopOpen:""Let's have a look.""",
 catchrelease_introDeepResume,DialogOptionSelected,"$option == catchrelease_fisherIntro score:66
 CatchReleaseCMD tokens
-$catchreleaseStage == 3
+$catchreleaseStage == 2
 $catchreleaseDeepHandoff","$option = catchrelease_introDeepGear 0
 FireBest DialogOptionSelected",,,
-catchrelease_introShopLook,DialogOptionSelected,$option == catchrelease_introShopLook,FireAll ShopIntroQuestions,"""Our workshop. We can build modules for your rig and improve the equipment you've already got. You'll find the prices listed. Have a look through it whenever you hail me; ask if something isn't clear.""",,
+catchrelease_introShopLook,DialogOptionSelected,$option == catchrelease_introShopLook,FireAll ShopIntroQuestions,"""Our workshop. We can build modules for your rig and improve the equipment you've already got. You'll find the prices listed. Once that first upgrade's paid for, you can look through the rest whenever you hail me. Ask if something isn't clear.""",,
 catchrelease_introAskTackleOption,ShopIntroQuestions,!$catchrelease_introAskedTackle,,,"0:catchrelease_introAskTackle:""What are rig modules?""",
 catchrelease_introAskUpgradeOption,ShopIntroQuestions,!$catchrelease_introAskedUpgrade,,,"0:catchrelease_introAskUpgrade:""What is an upgrade?""",
 catchrelease_introAskWhereOption,ShopIntroQuestions,!$catchrelease_introAskedWhere,,,"0:catchrelease_introAskWhere:""Where can I find schematics?""",
-catchrelease_introAskShopContinue,ShopIntroQuestions,,,,100:catchrelease_introDeepGear:Continue,
+catchrelease_introAskShopContinue,ShopIntroQuestions,,,,"100:catchrelease_introShopOpen:""Let's have a look.""",
 catchrelease_introAskTackle,DialogOptionSelected,$option == catchrelease_introAskTackle,"$catchrelease_introAskedTackle = true
 FireAll ShopIntroQuestions","""Modules change how a rig works. You'll need the schematic before I can have one built for you. Once you've paid for it, it's yours to fit whenever you like. Swapping it out won't cost you another one.""",,
 catchrelease_introAskUpgrade,DialogOptionSelected,$option == catchrelease_introAskUpgrade,"$catchrelease_introAskedUpgrade = true
 FireAll ShopIntroQuestions","""Those improve the gear you've got. They're permanent, so you keep the benefit whichever module you fit. I can do the early tiers with what I have here. The last two need schematics.""",,
 catchrelease_introAskWhere,DialogOptionSelected,$option == catchrelease_introAskWhere,"$catchrelease_introAskedWhere = true
 FireAll ShopIntroQuestions","""Ask around in port, or see what the working fleets need. People sometimes offer schematics in payment. Check which rig they're for before you take a job; there's no shortage of work that pays you in something you can't use yet.""",,
-catchrelease_introShopLater,DialogOptionSelected,$option == catchrelease_introShopLater,,"""It'll be there when you need it. Have your deck crew clear some space; there's more equipment coming over.""",catchrelease_introDeepGear:Continue,
-catchrelease_introShopLater2,DialogOptionSelected,$option == catchrelease_introShopLater2,,"""Then have your deck crew clear some space. There's more equipment coming over.""",catchrelease_introDeepGear:Continue,
+catchrelease_introShopOpen,DialogOptionSelected,$option == catchrelease_introShopOpen,CatchReleaseCMD openShopLesson,,,
+catchrelease_introOutfitterResume,DialogOptionSelected,"$option == catchrelease_fisherIntro score:66
+CatchReleaseCMD tokens
+$catchreleaseStage == 4","$option = catchrelease_introLessonDone 0
+FireBest DialogOptionSelected",,,"the outfitter lesson was left open, from a hail or after the shop closed"
+catchrelease_introLessonPending,DialogOptionSelected,"$option == catchrelease_introLessonDone
+CatchReleaseCMD tokens
+$catchreleaseStage == 4
+!$catchreleaseLessonRungOwned",FireAll ShopIntroQuestions,"The outfitter's books are open on the Fisherman's display. ""The harpoon upgrade first, Captain. We'll go on once it's done.""",,
+catchrelease_introLessonDone,DialogOptionSelected,"$option == catchrelease_introLessonDone
+CatchReleaseCMD tokens
+$catchreleaseStage == 4
+$catchreleaseLessonRungOwned","AddTextSmall ""Outfitter unlocked"" highlight","""That'll shorten the wait between shots."" The Fisherman closes the outfitter's books. ""The rest of the stock's open to you now. Have a look whenever you hail me. I've something else for you first, though.""",0:catchrelease_introTurnIn4_continue:Continue,
 catchrelease_introDeepGear,DialogOptionSelected,$option == catchrelease_introDeepGear,CatchReleaseCMD giveDeepGear,"The next equipment transfer brings a bank of articulated projectors on a reinforced frame, followed by a massive harpoon launcher, heavy enough to require both cargo booms. Your deck officer calls for another crew to help with the mounting.
 
 ""Breach Lights,"" the Fisherman says, indicating the projectors. ""They work the fabric until we can reach a pattern without opening a full rupture. That's what the harpoon is for.""",0:catchrelease_introDeepResume_continue:Continue,
@@ -3649,13 +3656,6 @@ catchrelease_introDeepQuestionsDone,CatchReleaseIntroDeepQuestions,,,,"100:catch
 catchrelease_introDeepDone,DialogOptionSelected,$option == catchrelease_introDeepDone,"CatchReleaseCMD tokens
 FireBest CatchReleaseIntroBrief
 CatchReleaseCMD showIntroIntel",,,
-catchrelease_introTurnIn4,DialogOptionSelected,"$option == catchrelease_fisherIntro score:64
-CatchReleaseCMD tokens
-$catchreleaseStage == 4
-$catchreleaseTargetMet","CatchReleaseCMD takeTarget
-AddTextSmall ""Advanced outfitter unlocked"" highlight","""Good hit. Have your crew bring the catch alongside.""
-
-The Fisherman calls for someone to receive it. ""You can buy parts for the harpoon and lights now. I've something else for you first, though.""",0:catchrelease_introTurnIn4_continue:Continue,
 catchrelease_introTurnIn4_continue,DialogOptionSelected,$option == catchrelease_introTurnIn4_continue,"Highlight ""range data""
 CatchReleaseCMD giveCharts
 CatchReleaseCMD tokens
@@ -3687,6 +3687,17 @@ CatchReleaseCMD tokens
 AddTextSmall ""Range data purchasing unlocked"" highlight","""Both of them. Good."" The Fisherman calls down to have your catches received.
 
 ""I've four more entries for you: two common, one uncommon and a rare one. Anything else you'll have to buy.""",catchrelease_introTurnIn5_cont:Continue,
+catchrelease_introTurnIn5Thin,DialogOptionSelected,"$option == catchrelease_fisherIntro score:65
+CatchReleaseCMD tokens
+$catchreleaseStage == 5
+$catchreleaseTargetMet
+$catchreleaseTargetLowSet","CatchReleaseCMD highlightFishText $catchreleaseTargetLow ""four more entries"" ""common"" ""uncommon"" ""rare""
+CatchReleaseCMD takeTarget
+CatchReleaseCMD finishIntro
+CatchReleaseCMD tokens
+AddTextSmall ""Range data purchasing unlocked"" highlight","""Both of them. Good."" He brings up a feed of the $catchreleaseTargetLow. It seems to jitter and warp as if viewed through a bad connection. ""See what I meant? Nothing wrong with your rig. This is what you get working thinner fabric. Keep the retrieval records; a buyer may want to know where it came from.""
+
+The Fisherman calls down to have your catches received. ""I've four more entries for you: two common, one uncommon and a rare one. Anything else you'll have to buy.""",catchrelease_introTurnIn5_cont:Continue,
 catchrelease_introTurnIn5_cont,DialogOptionSelected,$option == catchrelease_introTurnIn5_cont,,"""You know enough to take work now. Read what they're asking for before you agree to a price. People get particular when it's their money.""
 
 He picks up a tool from the bench. ""Bring me whatever you want to sell. And keep the rig serviced, Captain. I'd rather hear about your catch than your breakdowns.""","catchrelease_introGetFreeRumor:""Heard of anywhere worth fishing?""",
@@ -3702,15 +3713,15 @@ catchrelease_briefOne,CatchReleaseIntroBrief,"CatchReleaseCMD tokens
 $catchreleaseTargetSet
 $catchreleaseStage == 3
 $catchreleaseTargetPlaced","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetWhere
-CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""I'd like $catchreleaseTarget from $catchreleaseTargetWhere next. The fabric's thinner there. Same rig will do the job, but make it a short visit and keep an eye on the coherence reading.""",100:catchrelease_fisherBack:Continue,
-catchrelease_briefTwo,CatchReleaseIntroBrief,"CatchReleaseCMD tokens
-$catchreleaseTargetSet
-$catchreleaseStage == 4
-$catchreleaseTargetPlaced","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetWhere
 CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""Try for $catchreleaseTarget in the open space at $catchreleaseTargetWhere. You won't find it in a rupture. Use the lights until you've got a return, then put the harpoon into it.""",100:catchrelease_fisherBack:Continue,
 catchrelease_briefThree,CatchReleaseIntroBrief,"CatchReleaseCMD tokens
 $catchreleaseTargetSet
 $catchreleaseStage == 5",CatchReleaseCMD highlightIntroText $catchreleaseTarget,"""One of each: $catchreleaseTarget. You've got the range data. Put them both in the planner and work out where to go before you leave.""",100:catchrelease_fisherBack:Continue,
+catchrelease_briefThreeThin,CatchReleaseIntroBrief,"CatchReleaseCMD tokens
+$catchreleaseTargetSet
+$catchreleaseStage == 5
+$catchreleaseTargetLowSet","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetLow
+AddTextSmall ""Show Coherence at the bottom of the map's fishing pane marks low-coherence space. Brighter purple is less stable."" highlight","""One of each: $catchreleaseTarget. The $catchreleaseTargetLow has to come out of thin fabric. Switch your map to show coherence before you plan. Out there, watch the coherence reading and make it a short visit.""",100:catchrelease_fisherBack:Continue,
 catchrelease_briefFallback,CatchReleaseIntroBrief,,,,100:catchrelease_fisherBack:Continue,fallback: FishingIntro.rollTarget can fail to place a target
 catchrelease_introWaiting2,DialogOptionSelected,"$option == catchrelease_fisherIntro score:57
 CatchReleaseCMD tokens
@@ -3721,24 +3732,22 @@ catchrelease_introWaiting3,DialogOptionSelected,"$option == catchrelease_fisherI
 CatchReleaseCMD tokens
 $catchreleaseStage == 3
 !$catchreleaseTargetMet
-!$catchreleaseTargetHere
-!$catchreleaseDeepHandoff","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetWhere
-CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""$catchreleaseTarget from $catchreleaseTargetWhere, Captain. Same rig as before. I'd like to have a look at it beside your first catch.""",catchrelease_fisherBack:Continue,
-catchrelease_introWaiting4,DialogOptionSelected,"$option == catchrelease_fisherIntro score:59
-CatchReleaseCMD tokens
-$catchreleaseStage == 4
-!$catchreleaseTargetMet","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetWhere
+!$catchreleaseTargetHere","CatchReleaseCMD highlightIntroText $catchreleaseTarget $catchreleaseTargetWhere
 CatchReleaseCMD showIntroMap ""Target: $catchreleaseTargetWhere""","""You're after $catchreleaseTarget in $catchreleaseTargetWhere. Work the open space with the Breach Lights and use the harpoon when you get a return. You won't find it in a rupture.""",catchrelease_fisherBack:Continue,
 catchrelease_introWaiting5,DialogOptionSelected,"$option == catchrelease_fisherIntro score:60
 CatchReleaseCMD tokens
 $catchreleaseStage == 5
 !$catchreleaseTargetMet","Highlight ""Put them both in the planner""","""One of each of those two patterns. Put them both in the planner and work out your trip before you leave. I'll take the pair when you bring them in.""",catchrelease_fisherBack:Continue,
+catchrelease_introWaiting5Thin,DialogOptionSelected,"$option == catchrelease_fisherIntro score:60
+CatchReleaseCMD tokens
+$catchreleaseStage == 5
+!$catchreleaseTargetMet
+$catchreleaseTargetLowSet",CatchReleaseCMD highlightIntroText $catchreleaseTargetLow,"""One of each of those two patterns, and the $catchreleaseTargetLow from thin fabric. The coherence view on your map shows you where. I'll take the pair when you bring them in.""",catchrelease_fisherBack:Continue,
 catchrelease_introNoExplain,DialogOptionSelected,"$option == catchrelease_fisherIntro
 CatchReleaseCMD tokens
 $catchreleaseStage == 3
 !$catchreleaseTargetMet
-$catchreleaseTargetHere
-!$catchreleaseDeepHandoff",FireBest CatchReleaseIntroContinuityOption true,"The Fisherman answers with the local plot open beside him.
+$catchreleaseTargetHere",FireBest CatchReleaseIntroContinuityOption true,"The Fisherman answers with the local plot open beside him.
 
 ""Captain. Any luck?""","catchrelease_introWhyHere:""Why did you send me here?""
 catchrelease_fisherBack:Return to other business.",
@@ -3749,7 +3758,7 @@ catchrelease_introPressLocation,DialogOptionSelected,$option == catchrelease_int
 
 His tone has not changed. ""Some knots hold better if you don't pull every loose end.""
 
-He looks back to the local plot. ""Your fish is still here. Get it while the rupture's holding.""",catchrelease_fisherBack:Continue,
+He looks back to the local plot. ""Your fish is still out there. Get the lights on it.""",catchrelease_fisherBack:Continue,
 ,,,,,,
 # breach light enforcement,,,,,,
 catchrelease_lampStop,BeginFleetEncounter,"$catchrelease_sawLamps score:1050
@@ -4259,15 +4268,15 @@ $entity.catchrelease_fleetQuest
 !$entity.isHostile",FireBest CatchReleaseFleetQuestOffer,,,
 catchrelease_introYouWereAboard,DialogOptionSelected,$option == catchrelease_introYouWereAboard,,"""Yes, Captain, you did.""
 
-He moves the rupture marker into the centre of the display. ""Have you had a look at the fishing here yet?""","catchrelease_introPressLocation:""That does not answer the question.""
+He centres the display on the stretch of open space he marked for you. ""Have you had a look at the fishing here yet?""","catchrelease_introPressLocation:""That does not answer the question.""
 catchrelease_introWhyHere:""About the fish...""
 catchrelease_fisherBack:Let it go.",
 catchrelease_introWhyHere,DialogOptionSelected,"$option == catchrelease_introWhyHere
-CatchReleaseCMD tokens",CatchReleaseCMD highlightIntroText $catchreleaseTarget,"""You'll be fishing in places like this. I'd sooner you tried it now than on a contract halfway out of the Core. If your catch won't keep its shape, you'll know the rig hasn't necessarily gone wrong.""
+CatchReleaseCMD tokens",CatchReleaseCMD highlightIntroText $catchreleaseTarget,"""You'll be working open space with the lights more often than ruptures before long. I'd sooner you learned it here than on a contract halfway out of the Core.""
 
 He points out the area he wants you to work. ""Bring me the $catchreleaseTarget. I'll have a look before you start taking the machinery apart.""","catchrelease_introThinCrew:""Can it affect my crew?""
 catchrelease_fisherBack:""All right. I'll get on with it.""",
-catchrelease_introThinCrew,DialogOptionSelected,$option == catchrelease_introThinCrew,,"""It can. That's why I told you to make it a short visit. You've got the gear and you know what you're after. If the crew start giving you cause for concern, leave the fish.""","catchrelease_introWhyHere:Go over the catch again.
+catchrelease_introThinCrew,DialogOptionSelected,$option == catchrelease_introThinCrew,,"""It can. Same as I told you about the lights. Don't leave them burning longer than the work needs. If the crew start giving you cause for concern, leave the fish.""","catchrelease_introWhyHere:Go over the catch again.
 catchrelease_fisherBack:Return to other business.",
 catchrelease_standingOrder_substitutions,DialogOptionSelected,$option == catchrelease_standingOrder_substitutions,,"""I'm buying for somebody else, so I can't do much about them. Anything the order doesn't specify is up to you. If you're thinking of a substitution, check the written terms before you go to the trouble of catching it.""","catchrelease_jobAccept:Take the order.
 catchrelease_jobDecline:Decline.",
