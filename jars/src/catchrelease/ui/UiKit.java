@@ -140,6 +140,15 @@ public final class UiKit {
         quad(x + width - 1f, y + 1f, 1f, height - 2f, color, alpha);
     }
 
+    // 1 px outlines growing outward, alpha falling with the square of the distance
+    public static void glow(float x, float y, float width, float height, float reach, Color color,
+                            float alpha) {
+        for (int i = 1; i <= reach; i++) {
+            float fall = (reach + 1f - i) / (reach + 1f);
+            outline(x - i, y - i, width + 2f * i, height + 2f * i, color, alpha * fall * fall);
+        }
+    }
+
     public static CustomPanelAPI border(CustomPanelAPI parent, float x, float y, float width,
                                         float height) {
         Color edge = dark();

@@ -15,6 +15,7 @@ import catchrelease.campaign.fish.tackle.RigLoadout;
 import catchrelease.campaign.fish.tackle.Tackle;
 import catchrelease.campaign.fish.tackle.TackleManager;
 import catchrelease.config.FishingSounds;
+import catchrelease.config.Setting;
 import catchrelease.helper.loading.SpriteLoader;
 import catchrelease.memory.upgrades.StatIds;
 import catchrelease.memory.upgrades.UpgradeManager;
@@ -23,6 +24,7 @@ import catchrelease.ui.FishPurse;
 import catchrelease.ui.ListRow;
 import catchrelease.ui.ShopUi;
 import catchrelease.ui.UiKit;
+import catchrelease.ui.UiTour;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
@@ -52,6 +54,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -119,6 +122,7 @@ public class FishShopDialog implements InteractionDialogPlugin {
     public static final float UNDO_WIDTH = 200f;
     public static final float LEAVE_WIDTH = 120f;
     public static final float UNDO_TOOLTIP_WIDTH = 280f;
+    public static final float LESSON_BUY_WIDTH = 320f;
     public static final float TOOLTIP_WIDTH = 320f;
 
     protected static final Runnable NOTHING = () -> {
@@ -129,6 +133,8 @@ public class FishShopDialog implements InteractionDialogPlugin {
     protected boolean closed;
     protected boolean reopenPending;
     protected final OnClose onClose;
+    // the tutorial shop: one tier for sale, Leave and Escape locked until it is owned
+    protected final ShopLesson lesson;
 
     public interface OnClose {
 
@@ -163,6 +169,10 @@ public class FishShopDialog implements InteractionDialogPlugin {
 
         protected ShopEntry selectedPaymentEntry;
         protected Receipt selectedPaymentReceipt;
+
+        // what each lesson step lights, recorded while the body is built
+        protected final Map<ShopLesson.Step, float[]> lessonTargets = new EnumMap<>(ShopLesson.Step.class);
+        protected float tourTime;
 
         protected class Receipt {
 
@@ -247,7 +257,9 @@ public class FishShopDialog implements InteractionDialogPlugin {
                 if (!group.isUnlocked()) continue;
 
                 for (UpgradeStat stat : stats) {
-                    if (ShopGroup.forStat(stat) == group) entries.add(ShopEntry.of(stat));
+                    if (ShopGroup.forStat(stat) != group) continue;
+
+                    entries.add(lesson == null ? ShopEntry.of(stat) : lesson.stock(stat));
                 }
             }
 
@@ -300,6 +312,7 @@ public class FishShopDialog implements InteractionDialogPlugin {
 
             list = null;
             listViewport = null;
+            lessonTargets.clear();
             body = UiKit.plain(panel, CONTENT_WIDTH, CONTENT_HEIGHT);
             panel.addComponent(body).inTL(PAD, PAD);
 
@@ -309,6 +322,46 @@ public class FishShopDialog implements InteractionDialogPlugin {
             UiKit.vrule(body, DIVIDER_X, TOP, LIST_BOTTOM - TOP);
             buildDetail();
             buildFooter();
+            buildLessonTour();
+        }
+
+        protected void target(ShopLesson.Step step, float x, float y, float width, float height) {
+            if (lesson != null) lessonTargets.put(step, new float[]{x, y, width, height});
+        }
+
+        // last, so the overlay draws over the body and gets its clicks first; the step is read from the shop's state
+        protected void buildLessonTour() {
+            if (lesson == null) return;
+
+            ShopLesson.Step step = lesson.getStep(mainTab, category, selectedKey);
+            float[] at = lessonTargets.get(step);
+            if (at == null) return;
+
+            ShopEntry rung = findEntry(lesson.getKey());
+            String rowName = rung == null ? "" : rung.getListName();
+
+            UiTour.add(body, CONTENT_WIDTH, CONTENT_HEIGHT, PAD, new UiTour.Step(at[0], at[1], at[2], at[3],
+                            lesson.getText(step), lesson.getHighlight(step, rowName), step.number, ShopLesson.STEPS,
+                            step != ShopLesson.Step.LEAVE),
+                    this::getTourGlow);
+        }
+
+        protected float getTourGlow() {
+            return Setting.REDUCED_EFFECTS.enabled() ? 1f : UiTour.pulse(tourTime);
+        }
+
+        @Override
+        public boolean isForSale(ShopEntry entry) {
+            return lesson == null || lesson.isForSale(entry);
+        }
+
+        @Override
+        public boolean showsMarks() {
+            return lesson == null;
+        }
+
+        protected boolean isLeaveLocked() {
+            return lesson != null && !lesson.isOwned();
         }
 
         protected void buildHeader() {
@@ -321,6 +374,9 @@ public class FishShopDialog implements InteractionDialogPlugin {
 
                 UiKit.tab(body, i * TAB_PITCH, TAB_Y, TAB_WIDTH, kind.tabTitle, on,
                         on ? NOTHING : later(() -> onTabClicked(kind)));
+                if (kind == ShopEntry.Kind.UPGRADE) {
+                    target(ShopLesson.Step.OPEN_TAB, i * TAB_PITCH, TAB_Y, TAB_WIDTH, UiKit.BUTTON_HEIGHT);
+                }
             }
 
             UiKit.rule(body, 0f, RULE_Y, CONTENT_WIDTH);
@@ -414,6 +470,9 @@ public class FishShopDialog implements InteractionDialogPlugin {
                 CustomPanelAPI tab = body.createCustomPanel(TAB_WIDTH, RIG_TAB_HEIGHT,
                         new ShopTabPlugin(groups[i], groups[i].tabTitle, groups[i].iconId, this));
                 body.addComponent(tab).inTL(i * TAB_PITCH, TOP);
+                if (groups[i] == ShopLesson.SHELF) {
+                    target(ShopLesson.Step.OPEN_SHELF, i * TAB_PITCH, TOP, TAB_WIDTH, RIG_TAB_HEIGHT);
+                }
             }
 
             return TOP + RIG_TAB_HEIGHT + LIST_GAP;
@@ -578,6 +637,15 @@ public class FishShopDialog implements InteractionDialogPlugin {
                 float max = Math.max(0f, list.getHeightSoFar() - height);
                 scroller.setYOffset(Math.max(0f, Math.min(max, listOffset)));
             }
+
+            if (lesson == null) return;
+
+            float shift = scroller == null ? 0f : scroller.getYOffset();
+            for (int i = 0; i < visible.size(); i++) {
+                if (!visible.get(i).getKey().equals(lesson.getKey())) continue;
+
+                target(ShopLesson.Step.PICK_ROW, 0f, top + i * ROW_PITCH - shift, LIST_WIDTH, ROW_HEIGHT);
+            }
         }
 
         // transparent hotspots over the drawn parts, so each tooltip covers only its part of the row
@@ -593,7 +661,7 @@ public class FishShopDialog implements InteractionDialogPlugin {
                 return;
             }
 
-            if (ShopMarks.isMarked(entry) || ShopMarks.isMarkable(entry)) {
+            if (showsMarks() && (ShopMarks.isMarked(entry) || ShopMarks.isMarkable(entry))) {
                 CustomPanelAPI mark = UiKit.plain(row, ShopRowPlugin.MARK_SLOT, ROW_HEIGHT);
                 row.addComponent(mark).inTL(ListRow.ACCENT_WIDTH, 0f);
 
@@ -682,6 +750,12 @@ public class FishShopDialog implements InteractionDialogPlugin {
                 return;
             }
 
+            if (lesson != null && !(isForSale(entry) && rung == entry.getLevel() + 1)) {
+                tooltip.addPara("Unavailable", Misc.getNegativeHighlightColor(), 0f);
+                tooltip.addPara(ShopLesson.UNAVAILABLE, 6f);
+                return;
+            }
+
             tooltip.addPara("Available", Misc.getHighlightColor(), 0f);
 
             if (rung == entry.getLevel() + 1) {
@@ -732,10 +806,14 @@ public class FishShopDialog implements InteractionDialogPlugin {
                         entry.isOn() ? "Switched on." : "Switched off."));
             }
 
+            float buyTop = y;
             ShopPricing.Price price = getShownPrice(entry, slot);
             if (price != null) y += buildPrice(y, price);
 
             buildActions(entry, slot, y);
+            if (lesson != null && lesson.isForSale(entry)) {
+                target(ShopLesson.Step.BUY, DETAIL_X, buyTop, LESSON_BUY_WIDTH, y + UiKit.BUTTON_HEIGHT - buyTop);
+            }
         }
 
         protected float step(float height) {
@@ -794,6 +872,7 @@ public class FishShopDialog implements InteractionDialogPlugin {
 
         // the price table shows only while there is something to pay; the reasons it does not are the status line's
         protected ShopPricing.Price getShownPrice(ShopEntry entry, int slot) {
+            if (!isForSale(entry)) return null;
             if (entry.isCurio() || entry.isMaxed() || entry.isFittedIn(slot)) return null;
             if (entry.tackle == Tackle.NONE || entry.isOwned() || entry.isShipModule()) return null;
             if (entry.isLocked()) return null;
@@ -842,11 +921,13 @@ public class FishShopDialog implements InteractionDialogPlugin {
         }
 
         protected void buildActions(ShopEntry entry, int slot, float y) {
-            boolean open = !entry.isDone(slot) && entry.canAfford() && entry.canFitIn(slot);
-            ShopPricing.Price price = entry.getPrice();
+            boolean forSale = isForSale(entry);
+            boolean open = forSale && !entry.isDone(slot) && entry.canAfford() && entry.canFitIn(slot);
+            ShopPricing.Price price = forSale ? entry.getPrice() : null;
             boolean paid = !entry.isCurio() && price != null;
-            boolean select = paid && price.fish != null;
-            boolean dev = Global.getSettings().isDevMode() && !entry.isCurio();
+            // the lesson's payment is fixed, and Dev would buy anything
+            boolean select = paid && price.fish != null && lesson == null;
+            boolean dev = Global.getSettings().isDevMode() && !entry.isCurio() && lesson == null;
             int count = 1 + (select ? 1 : 0) + (dev ? 1 : 0);
             CutStyle cut = count == 1 ? CutStyle.ALL : CutStyle.TL_BR;
 
@@ -884,6 +965,17 @@ public class FishShopDialog implements InteractionDialogPlugin {
         protected void addStatus(ShopEntry entry, int slot, float y) {
             Color gray = Misc.getGrayColor();
             Color highlight = Misc.getHighlightColor();
+
+            if (!isForSale(entry) && !entry.isMaxed() && !entry.isFittedIn(slot)) {
+                status(y, entry.isUpgrade() && entry.isLocked() ? "Schematic required." : ShopLesson.UNAVAILABLE,
+                        Misc.getNegativeHighlightColor());
+                return;
+            }
+
+            if (lesson != null && lesson.isForSale(entry) && lesson.isFree()) {
+                status(y, ShopLesson.FREE, gray);
+                return;
+            }
 
             if (entry.isCurio()) {
                 status(y, "Toggle at any time, no cost.", gray);
@@ -992,18 +1084,27 @@ public class FishShopDialog implements InteractionDialogPlugin {
                     tooltip -> tooltip.addPara("Returns the last purchase made this visit and refunds the"
                             + " credits and exact fish used to pay for it.", 0f));
 
-            UiKit.button(body, CONTENT_WIDTH - LEAVE_WIDTH, FOOTER_Y, LEAVE_WIDTH, "Leave", CutStyle.ALL,
-                    later(this::leave));
+            boolean locked = isLeaveLocked();
+            ButtonAPI leave = UiKit.button(body, CONTENT_WIDTH - LEAVE_WIDTH, FOOTER_Y, LEAVE_WIDTH, "Leave",
+                    CutStyle.ALL, locked ? null : later(this::leave));
+            target(ShopLesson.Step.LEAVE, CONTENT_WIDTH - LEAVE_WIDTH, FOOTER_Y, LEAVE_WIDTH, UiKit.BUTTON_HEIGHT);
+
+            if (locked) {
+                UiKit.tooltip(body, leave, UNDO_TOOLTIP_WIDTH, TooltipLocation.ABOVE, false,
+                        tooltip -> tooltip.addPara(ShopLesson.LEAVE_LOCKED, 0f));
+            }
         }
 
         protected void leave() {
+            if (isLeaveLocked()) return;
+
             if (callbacks != null) callbacks.dismissDialog();
         }
 
         protected void buyClicked(ShopEntry entry, boolean free,
                                   FishHandoffPicker.Selection automaticPayment) {
             int slot = getTargetSlot();
-            if (!entry.canFitIn(slot)) return;
+            if (!isForSale(entry) || !entry.canFitIn(slot)) return;
 
             Receipt receipt = !free && entry.getPrice() != null
                     ? new Receipt(entry, slot) : null;
@@ -1037,7 +1138,7 @@ public class FishShopDialog implements InteractionDialogPlugin {
 
         protected void selectedPaymentClicked(ShopEntry entry) {
             ShopPricing.Price price = entry.getPrice();
-            if (entry.isCurio() || price == null || price.fish == null
+            if (!isForSale(entry) || entry.isCurio() || price == null || price.fish == null
                     || !entry.canAfford() || !entry.canFitIn(getTargetSlot()) || callbacks == null) return;
 
             selectedPaymentEntry = entry;
@@ -1230,6 +1331,8 @@ public class FishShopDialog implements InteractionDialogPlugin {
         public void advance(float amount) {
             if (panel == null) return;
 
+            if (lesson != null) tourTime += amount;
+
             // actions change the panel tree, so they wait until input dispatch is over
             if (!pending.isEmpty()) {
                 List<Runnable> actions = new ArrayList<>(pending);
@@ -1263,7 +1366,7 @@ public class FishShopDialog implements InteractionDialogPlugin {
                 if (event.getEventValue() != Keyboard.KEY_ESCAPE) continue;
 
                 event.consume();
-                if (callbacks != null) callbacks.dismissDialog();
+                leave();
             }
         }
 
@@ -1290,7 +1393,12 @@ public class FishShopDialog implements InteractionDialogPlugin {
     }
 
     public FishShopDialog(OnClose onClose) {
+        this(onClose, null);
+    }
+
+    public FishShopDialog(OnClose onClose, ShopLesson lesson) {
         this.onClose = onClose;
+        this.lesson = lesson;
     }
 
     public static boolean open() {
