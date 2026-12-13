@@ -397,12 +397,14 @@ public final class TreasureRumour {
         FishermanChain.setStage(FishermanChain.Stage.T1_DONE);
         FishRumors.release(getRumour(), EXTENSION_DAYS);
         FishReward.showReceipts(text, receipts);
+        FishingIntro.enableFutureSkip();
 
         return true;
     }
 
-    // A legendary reported before T1 is over (LegendaryHunt.skipChain): the Fisherman takes his compass back and
-    // pays whatever T1 still owes, and the rumour runs out as it would after the hand-in.
+    // T1 skipped, by the tutorial skip (FishingIntro.skip) or a legendary reported before T1 is over
+    // (LegendaryHunt.skipChain): the Fisherman takes his compass back and pays whatever T1 still owes, and the rumour,
+    // if there is one, runs out as it would after the hand-in.
     public static void skip(List<FishReward.Receipt> receipts) {
         if (!FishermanChain.isBefore(FishermanChain.Stage.T1_DONE)) return;
 
@@ -412,6 +414,7 @@ public final class TreasureRumour {
         receipts.addAll(grantStart());
         receipts.add(FishReward.credits(getCreditReward()).grantWithReceipt());
         FishRumors.release(getRumour(), EXTENSION_DAYS);
+        FishingIntro.enableFutureSkip();
     }
 
     // Once per chain (Saved.equipped), whichever of equip, complete or skip comes first.

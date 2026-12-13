@@ -112,7 +112,7 @@ public final class FishermanChain {
 
         public String systemId;
         public String systemName;
-        // the Fisherman has raised T1 himself, at graduation or on the first call after a skip
+        // the Fisherman has raised T1 himself, at graduation or, when that conversation broke off, on the next call
         public boolean pitched;
         // T1 lamp minigames in the target system that could have shown the golden chest, and whether it was taken
         public int chestMinigames;
@@ -181,7 +181,7 @@ public final class FishermanChain {
         return getStage().ordinal() < stage.ordinal();
     }
 
-    // The tutorial's end, finished or skipped, opens the chain; a chain already under way is left alone.
+    // Graduation opens the chain (the tutorial skip passes T1 instead); a chain already under way is left alone.
     public static void offerFirst() {
         if (getStage() == Stage.NONE) setStage(Stage.T1_OFFERED);
     }

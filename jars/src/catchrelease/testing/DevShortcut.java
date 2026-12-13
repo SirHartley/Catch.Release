@@ -106,7 +106,7 @@ public class DevShortcut implements CampaignInputListener {
         }
 
         Global.getSector().getCampaignUI().addMessage(
-                "Dev shortcut: fishing gear granted, tutorial skipped, charts issued.",
+                "Dev shortcut: fishing gear granted, tutorial and treasure rumour skipped, charts issued.",
                 Misc.getHighlightColor());
     }
 

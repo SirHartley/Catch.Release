@@ -2462,7 +2462,7 @@ $catchreleaseStage == 4","$option = catchrelease_introLessonDone 0
 FireBest DialogOptionSelected",,,the tutorial shop closed; the step 3 conversation goes on instead of the menu
 catchrelease_introSkip,DialogOptionSelected,$option == catchrelease_introSkip,CatchReleaseCMD skipIntro,"The Fisherman studies you for a moment, then nods. ""Yes. You don't need the lessons.""
 
-A crewman adds the transfer to the manifest. ""Take the rig. Good luck.""",100:catchrelease_fisherBack:Continue,
+A crewman adds the transfer to the manifest. ""Take the rig. There's a lens array schematic in there too, and the credits to have it built. Good luck.""",100:catchrelease_fisherBack:Continue,
 catchrelease_fisherShop,DialogOptionSelected,$option == catchrelease_fisherShop,CatchReleaseCMD openShop,,,
 catchrelease_fisherCharts,DialogOptionSelected,$option == catchrelease_fisherCharts,CatchReleaseCMD openCharts,,,
 catchrelease_fisherChartsBare,DialogOptionSelected,$option == catchrelease_fisherChartsBare,,"""You've had the last of those, Captain. Try me again when I've got some more in.""",100:catchrelease_fisherBack:Return,
