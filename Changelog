@@ -14,6 +14,7 @@ None
 General
 Added - Version Checker support (changelog and download in LunaLib and triOS)
 Added - Achievements: 64 MagicLib achievements, some of them hidden
+Added - Open ruptures have a bright torn edge
 Added - Setting "Open pond look": Classic, Torn edge or Burning edge
 Adjusted - Updated to Starsector 0.98.5a
 Adjusted - Open ruptures show layers of drifting cloud inside
