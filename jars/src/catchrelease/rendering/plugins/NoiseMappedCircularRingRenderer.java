@@ -117,6 +117,10 @@ public class NoiseMappedCircularRingRenderer {
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
     }
 
+    public static void warm() {
+        ensureShader();
+    }
+
     // one program for every instance, compiled once per session
     private static void ensureShader() {
         if (attempted) return;

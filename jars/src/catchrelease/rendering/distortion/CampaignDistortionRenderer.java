@@ -90,6 +90,13 @@ public class CampaignDistortionRenderer implements LunaCampaignRenderingPlugin {
         }
     }
 
+    // needs GraphicsLib's ShaderLib.init() done, so not from onApplicationLoad: this mod's runs first
+    public static void warm() {
+        if (instance == null) instance = new CampaignDistortionRenderer();
+
+        instance.load();
+    }
+
     public static CampaignDistortionRenderer get() {
         if (instance == null) instance = new CampaignDistortionRenderer();
 

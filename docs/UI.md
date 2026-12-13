@@ -549,6 +549,10 @@ and button handling in `sources-obf/ui.java`; mouse-event predicates in
 
 - `NoiseMappedCircularRingRenderer`, `MaskGlowRenderer`, `MaskedWarpedSpriteRenderer` and
   `PondTearRenderer` share one static program each, compiled on first use and kept for the session.
+  `ModPlugin.onGameLoad` compiles the ring, pond and campaign distortion programs on the
+  loading screen (`warmPondShaders`), because a compile during a pond's opening stalls a frame.
+  The distortion programs cannot move to `onApplicationLoad`: hooks run in mod name order, so
+  this mod's runs before GraphicsLib's `ShaderLib.init()` and `isSupported()` would read false.
   Never hold a program per instance: there is one ring renderer per ripple, each
   compile reads both shader files and links, and nothing deletes the program or the
   two shader objects GraphicsLib's `ShaderLib.loadShader` leaves behind.
