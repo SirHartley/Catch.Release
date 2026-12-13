@@ -429,6 +429,7 @@ one-time options. See [question routing](RULES.md#project-routing).
 | `FishingIntro.java` | Tutorial stages (`UNSTARTED` to `DONE`: ROD lesson, lights lesson, outfitter lesson, range data lesson), grants, target selection, save repair and IntroIntel. Shared requirement/currency path; fifth valid same-rarity miss substitutes the single lesson target; invalid locations pause the count. Final multi-species lesson is excluded. |
 | `TutorialWreck.java` | Creates a vanilla derelict cruiser beside the first suitable rupture. It carries a `ShipRecoverySpecial`, so it can be recovered like a found hulk; in survival it gets `Tags.UNRECOVERABLE` instead, which also hides vanilla's story point recovery option. |
 | `Castaway.java` | Stores planet eligibility and rescue state for the stranded crewman encounter. |
+| `tools/TutorialFlowChecks.java` | Every gate predicate at every stage against the gates table in [TUTORIAL.md](TUTORIAL.md#gates), the fleet quest start and harpoon shelf at each stage, that step 4 never starts without the tutorial tier or outside step 3, and the tutorial shop's tour steps through a purchase and an undo. |
 
 Tutorial questions rebuild shared `FireAll` menus: `CatchReleaseIntroRodQuestions`,
 `CatchReleaseIntroFirstQuestions`, `ShopIntroQuestions`, `CatchReleaseIntroDeepQuestions`
