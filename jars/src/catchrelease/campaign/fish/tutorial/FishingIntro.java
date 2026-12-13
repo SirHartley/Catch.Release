@@ -645,14 +645,13 @@ public class FishingIntro {
         ensureTargetBoat(target);
     }
 
-    // the catch stays aboard and stays the lesson's ask, so the intel and the sale protection keep it until it pays
+    // the catch stays aboard and stays the lesson's ask, so the intel and the sale protection keep it until it pays; no update, the landed note already said "take it back"
     public static boolean startOutfitterLesson() {
         Target target = getTarget();
         if (getStage() != LIGHTS || target == null || !isTargetMet()) return false;
 
         setStage(OUTFITTER);
         target.stage = OUTFITTER;
-        updateIntel();
 
         return true;
     }
