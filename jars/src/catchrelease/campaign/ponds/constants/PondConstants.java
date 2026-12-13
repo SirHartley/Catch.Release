@@ -66,6 +66,12 @@ public class PondConstants {
     public static final float HOLE_RIM_SHADOW = 0.55f;
     public static final float MIN_RING_CLEARANCE = 200f;
 
+    public static final String LOOK_BURNING = "Burning edge";
+    public static final String LOOK_CLASSIC = "Classic";
+    public static final float TEAR_PARALLAX = 0.35f;
+    public static final float TEAR_PARALLAX_MAX = 500f;
+    public static final float TEAR_HEAT_CURVE = 1.5f;
+
     public static final float POND_FILL_DRIFT = 90f;
     public static final float POND_FILL_DRIFT_PERIOD = 23f;
 

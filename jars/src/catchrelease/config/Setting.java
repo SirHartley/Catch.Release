@@ -93,6 +93,7 @@ public enum Setting {
     LAMP_PATROLS("catchrelease_lamp_patrols", true),
     LAMP_ESCALATION("catchrelease_lamp_escalation", 100d, 25d, 300d),
     CAMERA_SPEED("catchrelease_camera_speed", 100d, 25d, 300d),
+    POND_LOOK("catchrelease_pond_look", "Burning edge", "Burning edge,Torn edge,Classic"),
     MAP_COHERENCE("catchrelease_map_coherence", false),
 
     // Outfitter & Progression
@@ -177,5 +178,9 @@ public enum Setting {
 
     public boolean enabled() {
         return (Boolean) PlayerSettings.get(this);
+    }
+
+    public String choice() {
+        return (String) PlayerSettings.get(this);
     }
 }
