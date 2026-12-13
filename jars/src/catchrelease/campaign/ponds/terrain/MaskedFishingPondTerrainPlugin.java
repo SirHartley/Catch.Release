@@ -351,9 +351,17 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
         float maskSize = entity.getRadius() * 2f * activity;
 
         String look = Setting.POND_LOOK.choice();
-        if (!PondConstants.LOOK_CLASSIC.equals(look) && PondTearRenderer.isReady()) {
-            renderTear(layer, viewport, loc, maskSize, alpha, look);
-            return;
+        if (PondTearRenderer.isReady()) {
+            if (!PondConstants.LOOK_CLASSIC.equals(look)) {
+                renderTear(layer, viewport, loc, maskSize, alpha, look);
+                return;
+            }
+
+            // classic keeps its soft edge, glow and sprite clip below and only takes the new fill
+            if (layer == CampaignEngineLayers.TERRAIN_1) {
+                renderTearFill(viewport, loc, maskSize, alpha, 0f, 0f, 1f);
+                return;
+            }
         }
 
         if (layer == CampaignEngineLayers.TERRAIN_1) {
@@ -463,18 +471,7 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
                 heat = (float) Math.pow(1f - activity, PondConstants.TEAR_HEAT_CURVE) * PlayerSettings.flashStrength();
             }
 
-            // what lies behind the opening holds still on screen while the camera moves
-            Vector2f center = viewport.getCenter();
-            float parallaxX = (loc.x - center.x) * PondConstants.TEAR_PARALLAX;
-            float parallaxY = (loc.y - center.y) * PondConstants.TEAR_PARALLAX;
-            float length = (float) Math.sqrt(parallaxX * parallaxX + parallaxY * parallaxY);
-            if (length > PondConstants.TEAR_PARALLAX_MAX) {
-                parallaxX *= PondConstants.TEAR_PARALLAX_MAX / length;
-                parallaxY *= PondConstants.TEAR_PARALLAX_MAX / length;
-            }
-
-            PondTearRenderer.render(mask, noise, starfield, cloud, loc, maskSize, alpha,
-                    tearTime, burn, heat, pxUnit, parallaxX, parallaxY);
+            renderTearFill(viewport, loc, maskSize, alpha, burn, heat, 0f);
             return;
         }
 
@@ -485,6 +482,22 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
             renderDepths(viewport, loc, alpha);
             Stencil.endDepthMask();
         }
+    }
+
+    private void renderTearFill(ViewportAPI viewport, Vector2f loc, float maskSize, float alpha,
+                                float burn, float heat, float soft) {
+        // what lies behind the opening holds still on screen while the camera moves
+        Vector2f center = viewport.getCenter();
+        float parallaxX = (loc.x - center.x) * PondConstants.TEAR_PARALLAX;
+        float parallaxY = (loc.y - center.y) * PondConstants.TEAR_PARALLAX;
+        float length = (float) Math.sqrt(parallaxX * parallaxX + parallaxY * parallaxY);
+        if (length > PondConstants.TEAR_PARALLAX_MAX) {
+            parallaxX *= PondConstants.TEAR_PARALLAX_MAX / length;
+            parallaxY *= PondConstants.TEAR_PARALLAX_MAX / length;
+        }
+
+        PondTearRenderer.render(mask, noise, starfield, cloud, loc, maskSize, alpha,
+                tearTime, burn, heat, viewport.getViewMult(), parallaxX, parallaxY, soft);
     }
 
     private void renderDepths(ViewportAPI viewport, Vector2f loc, float alpha) {
@@ -540,7 +553,7 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
     public void loadSpritesIfNeeded() {
         if (starfield == null) starfield = SpriteLoader.getSprite("hs_bg");
         if (mask == null) mask = SpriteLoader.getSprite("pond_1");
-        if (noise == null) noise = SpriteLoader.getSprite("ring_noise");
+        if (noise == null) noise = SpriteLoader.getSprite("pond_noise");
         if (cloud == null) cloud = SpriteLoader.getSprite("pond_cloud");
     }
 }

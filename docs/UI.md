@@ -710,13 +710,17 @@ and button handling in `sources-obf/ui.java`; mouse-event predicates in
   alpha 0.5; for a shape only a shader knows, draw it between `beginDepthMaskWrite` and
   `finishDepthMaskWrite` with a program that discards outside the shape.
 - `PondTearRenderer` draws the open pond in one premultiplied pass
-  (`GL_ONE, GL_ONE_MINUS_SRC_ALPHA`): the fill covers, the rim and glow add. The edge is
-  the pond mask's alpha plus scrolling `ring_noise`, cut at 0.5, so `render` and
+  (`GL_ONE, GL_ONE_MINUS_SRC_ALPHA`): the fill covers, the rim and glow add. With
+  `soft` 1 it draws only the fill under the mask's own alpha. Otherwise the edge is
+  the pond mask's alpha plus scrolling `pond_noise`, cut at 0.5, so `render` and
   `renderMask` must get the same `maskSize`, `time`, `burn` and `pxUnit` or the motes
   stop matching the opening. `time` wraps at `TIME_PERIOD`; a new scroll speed in
   `pond_tear_fragment.shader` has to be a multiple of `1 / TIME_PERIOD` or the wrap
   shows as a jump. `MASK_RAMP` in the shader is measured from `fishing_hole_1.png`;
-  a new mask needs a new value.
+  a new mask needs a new value. `pond_noise` holds smooth noise with features tens of
+  texels wide; noise with texel-sized detail makes the edge look pixelated. Widths in
+  the shader that are measured in mask alpha use the capped `gb`, or a small pond shows
+  them as contours across its inside.
 - `GL_LINE_STIPPLE` restarts on each `GL_LINES` segment and is unusable for short
   campaign lines. `SkillshotUtils` builds dash geometry explicitly.
 
