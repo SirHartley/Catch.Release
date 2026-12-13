@@ -478,7 +478,8 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
 
         if (layer == CampaignEngineLayers.ABOVE) {
             Stencil.beginDepthMaskWrite();
-            PondTearRenderer.renderMask(mask, noise, loc, maskSize, tearTime, burn, pxUnit);
+            PondTearRenderer.renderMask(mask, noise, loc, maskSize, tearTime, burn, pxUnit,
+                    tearSeedX(), tearSeedY());
             Stencil.finishDepthMaskWrite(true);
             renderDepths(viewport, loc, alpha);
             Stencil.endDepthMask();
@@ -498,7 +499,17 @@ public class MaskedFishingPondTerrainPlugin extends BaseTerrain {
         }
 
         PondTearRenderer.render(mask, noise, starfield, cloud, loc, maskSize, alpha,
-                tearTime, burn, heat, viewport.getViewMult(), parallaxX, parallaxY, soft);
+                tearTime, burn, heat, viewport.getViewMult(), parallaxX, parallaxY, soft,
+                tearSeedX(), tearSeedY());
+    }
+
+    // offsets the noise and cloud per pond, in world units
+    private float tearSeedX() {
+        return entity.getId().hashCode() & 0xFFF;
+    }
+
+    private float tearSeedY() {
+        return (entity.getId().hashCode() >>> 12) & 0xFFF;
     }
 
     private void renderDepths(ViewportAPI viewport, Vector2f loc, float alpha) {

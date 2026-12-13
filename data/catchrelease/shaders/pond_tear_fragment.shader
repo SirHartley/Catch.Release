@@ -13,13 +13,15 @@ uniform float pxUnit;
 uniform vec2 parallax;
 uniform float maskOnly;
 uniform float soft;
+uniform vec2 seed;
 
 const vec3 RIM_HOT = vec3(1.0, 0.93, 1.0);
 const vec3 RIM_BLUE = vec3(0.36, 0.42, 1.0);
 const vec3 RIM_VIOLET = vec3(0.62, 0.30, 1.0);
 const vec3 EMBER = vec3(0.85, 0.22, 0.95);
 
-// mask alpha per texel around the 0.5 contour of fishing_hole_1.png
+// half width of the outline's alpha ramp in mask texels, and its slope at 0.5
+const float RAMP_HALF = 100.0;
 const float MASK_RAMP = 0.0075;
 const float BURN_LAG = 0.8;
 
@@ -30,30 +32,75 @@ float burnField(vec2 p, float t) {
     return (n1 + n2 - 1.0) * 1.6;
 }
 
+// radius of fishing_hole_1.png's alpha 0.5 contour in mask texels, 8 harmonics over the angle
+// the 8-bit mask itself steps the contour by a pixel, so the cut never samples it
+float outline(vec2 dir) {
+    float c1 = dir.x;
+    float c0 = 1.0;
+    float s0 = 0.0;
+    float c = dir.x;
+    float s = dir.y;
+    float r = 328.9 - 2.29 * c + 9.55 * s;
+    float cn = 2.0 * c1 * c - c0;
+    float sn = 2.0 * c1 * s - s0;
+    r += 9.44 * cn + 5.83 * sn;
+    c0 = c; s0 = s; c = cn; s = sn;
+    cn = 2.0 * c1 * c - c0;
+    sn = 2.0 * c1 * s - s0;
+    r += 4.42 * cn + 8.05 * sn;
+    c0 = c; s0 = s; c = cn; s = sn;
+    cn = 2.0 * c1 * c - c0;
+    sn = 2.0 * c1 * s - s0;
+    r += 22.1 * cn + 5.24 * sn;
+    c0 = c; s0 = s; c = cn; s = sn;
+    cn = 2.0 * c1 * c - c0;
+    sn = 2.0 * c1 * s - s0;
+    r += -4.72 * cn - 0.15 * sn;
+    c0 = c; s0 = s; c = cn; s = sn;
+    cn = 2.0 * c1 * c - c0;
+    sn = 2.0 * c1 * s - s0;
+    r += -3.07 * cn - 2.51 * sn;
+    c0 = c; s0 = s; c = cn; s = sn;
+    cn = 2.0 * c1 * c - c0;
+    sn = 2.0 * c1 * s - s0;
+    r += 1.86 * cn - 3.21 * sn;
+    c0 = c; s0 = s; c = cn; s = sn;
+    cn = 2.0 * c1 * c - c0;
+    sn = 2.0 * c1 * s - s0;
+    r += 1.45 * cn + 0.54 * sn;
+    return r;
+}
+
 void main() {
     vec2 uvq = gl_TexCoord[0].xy;
     vec2 d = uvq - vec2(0.5);
     vec2 p = d * maskSize;
     float rq = length(d);
+    float torn = 1.0 - soft;
 
     float a = 0.0;
-    if (uvq.x >= 0.0 && uvq.x <= 1.0 && uvq.y >= 0.0 && uvq.y <= 1.0) {
-        a = texture2D(maskTex, uvq * maskTexScale).a;
+    if (soft > 0.5) {
+        if (uvq.x >= 0.0 && uvq.x <= 1.0 && uvq.y >= 0.0 && uvq.y <= 1.0) {
+            a = texture2D(maskTex, uvq * maskTexScale).a;
+        }
+    } else {
+        a = smoothstep(-RAMP_HALF, RAMP_HALF, outline(d / max(rq, 0.00001)) - rq * 1000.0);
     }
 
-    float torn = 1.0 - soft;
+    // per-pond offset, so two ponds never show the same outline or cloud
+    vec2 q = p + seed;
 
     float fray = 0.0;
     float field = 0.0;
     float rate = 0.0;
     if (torn > 0.0) {
-        float fray1 = texture2D(noiseTex, p / 960.0 + time * vec2(0.0030, -0.0020)).r;
-        float fray2 = texture2D(noiseTex, p / 600.0 + vec2(0.23, 0.07) + time * vec2(-0.0040, 0.0012)).b;
+        float fray1 = texture2D(noiseTex, q / 960.0 + time * vec2(0.0030, -0.0020)).r;
+        float fray2 = texture2D(noiseTex, q / 600.0 + vec2(0.23, 0.07) + time * vec2(-0.0040, 0.0012)).b;
         fray = (fray1 - 0.5) * 0.55 + (fray2 - 0.5) * 0.20;
 
         if (burn > 0.0) {
-            field = burnField(p, time);
-            rate = clamp((field - burnField(p, time - BURN_LAG)) * 9.0, -1.0, 1.0);
+            field = burnField(q, time);
+            rate = clamp((field - burnField(q, time - BURN_LAG)) * 9.0, -1.0, 1.0);
         }
     }
 
@@ -88,11 +135,11 @@ void main() {
     if (hole > 0.0) {
         float rn = clamp(rq * 2.0 / 0.70, 0.0, 1.2);
 
-        vec2 uvFar = (p + parallax) / 4096.0 + vec2(0.5) + time * vec2(0.0004, 0.0002);
+        vec2 uvFar = (q + parallax) / 4096.0 + vec2(0.5) + time * vec2(0.0004, 0.0002);
         vec3 deep = texture2D(farTex, uvFar).rgb;
         deep = deep * 1.5 + deep * deep * 1.8;
 
-        vec2 uvMid = (p + parallax * 0.6) * 2.1 / 1024.0 + vec2(0.29, 0.12) + time * vec2(0.0050, 0.0020);
+        vec2 uvMid = (q + parallax * 0.6) * 2.1 / 1024.0 + vec2(0.29, 0.12) + time * vec2(0.0050, 0.0020);
         vec3 mid = texture2D(cloudTex, uvMid).rgb;
         mid *= (0.2 + 1.2 * smoothstep(0.2, 0.7, mid.b)) * vec3(0.50, 0.42, 0.80);
 
@@ -100,7 +147,7 @@ void main() {
         float ct = cos(twist);
         float st = sin(twist);
         vec2 pn = vec2(p.x * ct - p.y * st, p.x * st + p.y * ct);
-        vec2 uvNear = (pn + parallax * 0.3) / 1024.0 + vec2(0.04, 0.68) + time * vec2(0.0108, -0.0058);
+        vec2 uvNear = (pn + seed + parallax * 0.3) / 1024.0 + vec2(0.04, 0.68) + time * vec2(0.0108, -0.0058);
         vec3 cloud = texture2D(cloudTex, uvNear).rgb;
         cloud *= 0.30 + 1.6 * smoothstep(0.22, 0.72, cloud.b);
 
@@ -124,7 +171,7 @@ void main() {
     float coverage = hole;
     if (torn > 0.0) {
         // the line on the edge: white where the fabric is burning back, thin and violet where it mends
-        float flicker = 0.55 + 0.9 * texture2D(noiseTex, p / 770.0 + vec2(0.035, 0.0) + time * vec2(0.0040, 0.0)).b;
+        float flicker = 0.55 + 0.9 * texture2D(noiseTex, q / 770.0 + vec2(0.035, 0.0) + time * vec2(0.0040, 0.0)).b;
         flicker = mix(flicker, 1.2, max(heat, hot * 0.6));
         float lineW = max(3.5, 1.6 * pxUnit) * g * (1.0 + 0.7 * hot - 0.3 * cold);
         float lineD = (e - 0.5) / lineW;

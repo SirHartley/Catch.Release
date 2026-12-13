@@ -30,6 +30,7 @@ public final class PondTearRenderer {
     private static int uParallax = -1;
     private static int uMaskOnly = -1;
     private static int uSoft = -1;
+    private static int uSeed = -1;
 
     private PondTearRenderer() {
     }
@@ -53,7 +54,9 @@ public final class PondTearRenderer {
                               float pxUnit,
                               float parallaxX,
                               float parallaxY,
-                              float soft) {
+                              float soft,
+                              float seedX,
+                              float seedY) {
         if (maskSize <= 0f || alphaMult <= 0f || !isReady()) return;
 
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_TEXTURE_BIT);
@@ -64,7 +67,7 @@ public final class PondTearRenderer {
         GL20.glUniform2f(uParallax, parallaxX, parallaxY);
         GL20.glUniform1f(uMaskOnly, 0f);
         GL20.glUniform1f(uSoft, soft);
-        setEdgeUniforms(mask, maskSize, time, burn, pxUnit);
+        setEdgeUniforms(mask, maskSize, time, burn, pxUnit, seedX, seedY);
 
         bindTiled(GL13.GL_TEXTURE3, cloud);
         bindTiled(GL13.GL_TEXTURE2, far);
@@ -86,7 +89,9 @@ public final class PondTearRenderer {
                                   float maskSize,
                                   float time,
                                   float burn,
-                                  float pxUnit) {
+                                  float pxUnit,
+                                  float seedX,
+                                  float seedY) {
         if (maskSize <= 0f || !isReady()) return;
 
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_TEXTURE_BIT);
@@ -97,7 +102,7 @@ public final class PondTearRenderer {
         GL20.glUniform2f(uParallax, 0f, 0f);
         GL20.glUniform1f(uMaskOnly, 1f);
         GL20.glUniform1f(uSoft, 0f);
-        setEdgeUniforms(mask, maskSize, time, burn, pxUnit);
+        setEdgeUniforms(mask, maskSize, time, burn, pxUnit, seedX, seedY);
 
         bindEdgeTextures(mask, noise);
 
@@ -107,12 +112,14 @@ public final class PondTearRenderer {
         GL11.glPopAttrib();
     }
 
-    private static void setEdgeUniforms(SpriteAPI mask, float maskSize, float time, float burn, float pxUnit) {
+    private static void setEdgeUniforms(SpriteAPI mask, float maskSize, float time, float burn, float pxUnit,
+                                        float seedX, float seedY) {
         GL20.glUniform1f(uMaskSize, maskSize);
         GL20.glUniform2f(uMaskTexScale, mask.getTextureWidth(), mask.getTextureHeight());
         GL20.glUniform1f(uTime, time);
         GL20.glUniform1f(uBurn, burn);
         GL20.glUniform1f(uPxUnit, pxUnit);
+        GL20.glUniform2f(uSeed, seedX, seedY);
     }
 
     private static void bindEdgeTextures(SpriteAPI mask, SpriteAPI noise) {
@@ -176,6 +183,7 @@ public final class PondTearRenderer {
         uParallax = GL20.glGetUniformLocation(program, "parallax");
         uMaskOnly = GL20.glGetUniformLocation(program, "maskOnly");
         uSoft = GL20.glGetUniformLocation(program, "soft");
+        uSeed = GL20.glGetUniformLocation(program, "seed");
 
         GL20.glUniform1i(GL20.glGetUniformLocation(program, "maskTex"), 0);
         GL20.glUniform1i(GL20.glGetUniformLocation(program, "noiseTex"), 1);
