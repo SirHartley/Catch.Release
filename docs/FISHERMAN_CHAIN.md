@@ -7,9 +7,9 @@ It does not govern lore, prose or rules structure. [LORE.md](LORE.md) remains th
 ## Framing
 
 - Every tutorial lesson after the first rod cast and every chain step with a location (T1 to T3 and the Reliquary trade) is in or near the core worlds, however far out the Fisherman who gives it stands (`CoreWorlds`, see [ARCHITECTURE.md](ARCHITECTURE.md)).
-- A planned change to the tutorial's lessons, T1's rewards and the skip is recorded in [TUTORIAL.md](TUTORIAL.md). Until its stages are merged, this document describes the chain as built.
+- The tutorial reorder in [TUTORIAL.md](TUTORIAL.md) changed T1's rewards and the skip; this document describes the chain as built.
 - The tutorial still ends where it does today. `FishingIntro.isComplete()` keeps its current meaning, and everything gated on it (legendary spawns and the shop) is unchanged.
-- The Fisherman offers T1 straight after the tutorial's last hand-in. After a skipped tutorial, which has no last hand-in, he offers it on the next visit. T1 replaces the free rumour the tutorial gives today on both paths. The chain is not presented as more tutorial: the tutorial should feel short, and this reads as ordinary work.
+- The Fisherman offers T1 straight after the tutorial's last hand-in. The tutorial skip covers T1 as well and pays its rewards ([TUTORIAL.md](TUTORIAL.md#skip)), so after a skip the first offer is T2. T1 replaces the free rumour the tutorial used to give. The chain is not presented as more tutorial: the tutorial should feel short, and this reads as ordinary work.
 - Each step teaches one thing:
   - T1: lamp catches pay better than pond catches.
   - T2: fleets can have work for you, and epics are hunted.
@@ -279,7 +279,7 @@ Each stage is one pull request and depends on the stages before it. Within a sta
 - [x] 1.1 `FishermanChain`: saved chain state, its `CatchReleaseCMD` verbs, and a `tokens` Boolean that gates each offer row. Every later quest builds on it.
 - [x] 1.2 The compass `special_items.csv` row (`BaseSpecialItemPlugin`).
 - [x] 1.3 The quest-owned `LOOT` rumour in a nearby system. It replaces the graduation lead: `FishingIntro.finish` and `skip` stop calling `ensureTutorialLead()`. It starts the shared cooldown as that lead did.
-- [x] 1.4 The offer: "Heard of anywhere worth fishing?" after the last hand-in leads into T1, and after a skipped tutorial the Fisherman offers it on the next visit. Then the lost-compass intel.
+- [x] 1.4 The offer: "Heard of anywhere worth fishing?" after the last hand-in leads into T1; if that conversation broke off, the Fisherman offers it on the next visit. Then the lost-compass intel.
 - [x] 1.5 The golden chest: a flagged `MinigameTreasure` whose "chest due" is decided in `FishingMinigameDialogPlugin.init`, with the pity counter updated in `resolve()` and the compass granted on a win.
 - [x] 1.6 The lost-compass listener (`ColonyInteractionListener`, registered as `RatingBarEvent.VisitCounter` does) and the "I lost it" branches, including the storage search.
 - [x] 1.7 Rewards: the Glitter Lens schematic and range data for its payment at the start, its credit price at the hand-in ([TUTORIAL.md](TUTORIAL.md) stage 2).

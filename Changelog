@@ -68,6 +68,9 @@ Adjusted - Tutorial: the Breach Lights and Harpoon come with the first catch's h
 Adjusted - Tutorial: the second catch pays for your first harpoon recharge upgrade
 Adjusted - Tutorial: the outfitter lesson shows where to click and stays open until you buy it
 Adjusted - Tutorial: the range data lesson wants one of its catches from low-coherence space
+Adjusted - Tutorial skip also covers the treasure rumour and pays its rewards
+Adjusted - Tutorial skip grants the harpoon recharge upgrade the outfitter lesson gives
+Adjusted - The tutorial skip setting turns on when you finish the treasure rumour, not at the last lesson
 Fixed - Asking about the ROD now explains it instead of repeating a scene
 Fixed - Asking about The Imposter no longer says you caught it when it got away
 Removed - Tutorial: the natural rupture lesson (coherence moved to the range data lesson)

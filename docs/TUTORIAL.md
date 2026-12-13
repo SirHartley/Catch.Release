@@ -1,6 +1,6 @@
 # Tutorial flow
 
-**Status: approved design. Stages 0 to 2 of the [plan](#implementation-plan) are done: the game plays steps 1 to 4 in the new order and T1 pays its new rewards. The skip is still the old one.** No open questions remain. This document records the author's decisions for the reordered tutorial, the gates each step opens, the tutorial shop, the changed first chain quest and the skip, plus the open questions and the work each part needs. Read it before revising the tutorial lessons, their gates or the skip.
+**Status: approved design, implemented. All four stages of the [plan](#implementation-plan) are merged; the live test in game is still open.** No open questions remain. This document records the author's decisions for the reordered tutorial, the gates each step opens, the tutorial shop, the changed first chain quest and the skip, plus the open questions and the work each part needs. Read it before revising the tutorial lessons, their gates or the skip.
 
 It does not govern lore, prose, conversation structure or Java UI contracts. [LORE.md](LORE.md) remains the authority on facts, knowledge limits and voice, [DIALOGUE.md](DIALOGUE.md) owns the text workflow, [RULES_WRITING.md](RULES_WRITING.md) owns conversation structure and [UI.md](UI.md) owns panel contracts. Text described here is a brief, not approved dialogue. Until a stage of the [plan](#implementation-plan) is merged, [ARCHITECTURE.md](ARCHITECTURE.md) and [FISHERMAN_CHAIN.md](FISHERMAN_CHAIN.md) describe the game as built; move implemented technical detail there and tick the plan here.
 
@@ -135,7 +135,7 @@ Checked against master `ac28faa`, game sources 0.98.5a-RC9. Game-side behaviour 
 - `ShopFishPayments.pickSpecies` picks one pattern that satisfies a saved payment, one the fleet can catch now where there is one. T1's range data uses it.
 - `FishBuyer` does not sell specimens an active `FishAsker` wants. The tutorial intel is a `FishAsker`, so the step 2 catch cannot be sold while the lesson is open.
 - Tutorial stages are integers in sector memory (`$catchrelease_intro_stage`), compared in Java and on 62 `rules.csv` lines through `$catchreleaseStage`.
-- `FishingIntro.finish` turns the skip setting on (`enableFutureSkip`).
+- `FishingIntro.enableFutureSkip` turns the skip setting on. It runs when T1 ends: `TreasureRumour.complete` and `TreasureRumour.skip`.
 
 ## Open questions
 
@@ -156,8 +156,8 @@ Four stages, done in order. Stage 0 changes no visible behaviour. Player-facing 
 | Tutorial shop | `shop/FishShopDialog`, `ShopLesson`, `ShopRowPlugin`, `ui/UiTour` (done) | Lesson mode through `FishShopDialog(OnClose, ShopLesson)`: one purchasable entry, Leave and Escape locked until it is owned, relocked by undo, the step overlay. Contract in [UI.md](UI.md#tutorial-shop). |
 | Conversation | `data/campaign/rules.csv`, `dialogue/rules/CatchReleaseCMD` (done) | Step 2 hand-in without `takeTarget`, shop opened from the flow, a `CatchReleaseFisherResume` row that continues into step 4, a resume row for a broken-off step 3. Rows in [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishtutorial). |
 | T1 rewards | `fisherman/chain/TreasureRumour`, `FishermanChain` (done) | Schematic, range data and shopping-list mark in `equip`, run by the accepted reply after its text; credits and the rumour extension in `complete`; `skip` pays what is still owed, each part once. The lens purchase no longer gates the chain. See [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishfisherman). |
-| Skip | `FishingIntro.skip`, `testing/DevShortcut` | Grants through step 5 and sets the chain to `T1_DONE`. |
-| Checks | `tools/TutorialFlowChecks` (gates done), `tools/T1RewardChecks` (done) | Gate predicates per stage and the step 3 lock; T1's reward split. The skip's grants come with stage 3. |
+| Skip | `FishingIntro.skip`, `ShopLesson.grantRung`, `TreasureRumour.skip`, `testing/DevShortcut` (done) | Grants through step 5 and sets the chain to `T1_DONE`; `DevShortcut` calls the same skip. See [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishtutorial). |
+| Checks | `tools/TutorialFlowChecks`, `tools/TutorialRewardChecks` (done) | Gate predicates per stage and the step 3 lock; T1's reward split and the skip's grants. |
 
 ### Stages
 
@@ -183,15 +183,16 @@ Each stage is one pull request and depends on the stages before it. Within a sta
 
 **Stage 2: T1 rewards.**
 - [x] 2.1 `TreasureRumour.equip` (the accepted reply) grants the schematic, the range data and the shopping-list mark; `complete` pays the credit price; `skip` (an early legendary report) pays whichever of these is still owed. The lens follow-up goes: `T1_LENS`, `LensIntel` and the release in `checkLensBought`; the extension starts in `complete`.
-  - Check: the reward split at each T1 stage, with the lens bought before the compass, after it and never (`T1RewardChecks`).
+  - Check: the reward split at each T1 stage, with the lens bought before the compass, after it and never (`TutorialRewardChecks`).
 - [x] 2.2 `rules.csv` and intel text for the new hand-over; update [FISHERMAN_CHAIN.md](FISHERMAN_CHAIN.md#t1-the-treasure-rumour) to the new rewards.
 - [x] 2.3 Text review pass, then the dialogue and rules checks.
   - Not tested in game. The Starsector Editor pass on the new lines has not been run.
 
 **Stage 3: skip.**
-- [ ] 3.1 `FishingIntro.skip` grants through step 5 and sets the chain to `T1_DONE`; `DevShortcut` keeps sharing its grants. `enableFutureSkip` moves from `FishingIntro.finish` to the end of T1.
-  - Check: a skipped campaign owns what a played one owns, and T2 is the next offer.
-- [ ] 3.2 Skip dialogue text, then the dialogue and rules checks.
+- [x] 3.1 `FishingIntro.skip` grants through step 5 and sets the chain to `T1_DONE`; `DevShortcut` keeps sharing its grants. `enableFutureSkip` moves from `FishingIntro.finish` to the end of T1.
+  - Check: a skipped campaign owns what a played one owns, and T2 is the next offer (`TutorialRewardChecks`).
+- [x] 3.2 Skip dialogue text and the skip setting's description, then the dialogue and rules checks.
+  - Not tested in game. The Starsector Editor pass on the new lines has not been run.
 
 ### Behaviour to keep in mind
 

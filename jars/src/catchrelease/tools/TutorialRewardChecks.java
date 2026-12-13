@@ -11,27 +11,37 @@ import catchrelease.campaign.fish.jobs.FishReward;
 import catchrelease.campaign.fish.jobs.FishRewardRoller;
 import catchrelease.campaign.fish.jobs.QuestRewards;
 import catchrelease.campaign.fish.shop.FishRequirement;
+import catchrelease.campaign.fish.shop.ShopLesson;
 import catchrelease.campaign.fish.shop.ShopMarks;
 import catchrelease.campaign.fish.shop.ShopPricing;
 import catchrelease.campaign.fish.shop.ShopSchematics;
 import catchrelease.campaign.fish.tackle.Tackle;
 import catchrelease.campaign.fish.tackle.TackleManager;
+import catchrelease.campaign.fish.tutorial.FishingIntro;
+import catchrelease.campaign.fish.tutorial.TutorialConstants;
 import catchrelease.helper.loading.FishSpecLoader;
 import catchrelease.memory.TransientMemory;
 import catchrelease.memory.upgrades.StatIds;
+import catchrelease.memory.upgrades.UpgradeManager;
+import catchrelease.memory.upgrades.UpgradeStat;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.CharacterDataAPI;
 import com.fs.starfarer.api.campaign.GenericPluginManagerAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.campaign.comm.IntelManagerAPI;
 import com.fs.starfarer.api.campaign.econ.EconomyAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.campaign.PersistentUIDataAPI;
 import com.fs.starfarer.api.util.MutableValue;
+import org.apache.log4j.Level;
+import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.lwjgl.util.vector.Vector2f;
@@ -48,9 +58,10 @@ import java.util.Set;
 
 import static catchrelease.tools.FishingParityChecks.proxy;
 
-// T1's reward split (docs/TUTORIAL.md, step 5): start rewards and credits are each paid once, whichever of the
-// accepted reply, the hand-in and an early legendary report comes first, and the lens never gates the chain.
-public final class T1RewardChecks {
+// What steps 1 to 5 pay (docs/TUTORIAL.md): T1's start rewards and credits are each paid once, whichever of the
+// accepted reply, the hand-in and a skip comes first, the lens never gates the chain, and the tutorial skip leaves
+// a campaign owning what a played one owns, with T2 next.
+public final class TutorialRewardChecks {
 
     private static final String SYSTEM_ID = "t1-test-system";
 
@@ -58,6 +69,7 @@ public final class T1RewardChecks {
     private final Map<String, Object> memory = new HashMap<>();
     private final Set<String> abilities = new HashSet<>();
     private final MutableValue credits = new MutableValue(0f);
+    private final UpgradeStat rung = new UpgradeStat();
     private final TransientMemory transientMemory = new TransientMemory();
     private FishRumors.Saved rumour;
     private int checks;
@@ -67,7 +79,9 @@ public final class T1RewardChecks {
             throw new IllegalStateException("Run outside Starsector");
         }
 
-        T1RewardChecks checks = new T1RewardChecks();
+        // enableFutureSkip logs a warning without LunaLib's settings file
+        Logger.getRootLogger().setLevel(Level.OFF);
+        TutorialRewardChecks checks = new TutorialRewardChecks();
         try {
             checks.install();
             checks.checkNeverBought();
@@ -75,12 +89,13 @@ public final class T1RewardChecks {
             checks.checkOwnedBeforeT1();
             checks.checkKnownRange();
             checks.checkSkip();
+            checks.checkTutorialSkip();
         } finally {
             Global.setSector(null);
             Global.setSettings(null);
         }
 
-        System.out.println("T1 reward checks: " + checks.checks + " passed");
+        System.out.println("Tutorial reward checks: " + checks.checks + " passed");
     }
 
     private void checkNeverBought() {
@@ -171,6 +186,37 @@ public final class T1RewardChecks {
         require(chartedCount() == 1 && credits() == price().credits, "skip after the accepted reply paid twice");
     }
 
+    private void checkTutorialSkip() {
+        reset();
+        data.put(FishRumors.ACTIVE_KEY, new ArrayList<>());
+        abilities.clear();
+        FishermanChain.setStage(FishermanChain.Stage.NONE);
+        memory.put(TutorialConstants.STAGE_KEY, FishingIntro.UNSTARTED);
+
+        FishingIntro.skip(null);
+        require(abilities.contains(TutorialConstants.ROD)
+                && abilities.containsAll(List.of(TutorialConstants.DEEP_GEAR)), "skip left out tutorial gear");
+        require(ShopLesson.isRungOwned(), "skip left out the cooldown tier");
+        require(FishingIntro.isComplete(), "skip did not graduate");
+
+        int lessons = TutorialConstants.FREE_COMMONS;
+        for (int count : TutorialConstants.GRADUATION_CHARTS) lessons += count;
+        int t1Credits = credits() - price().credits;
+        require(chartedCount() == lessons + 1 || chartedCount() == lessons && t1Credits > 0,
+                "skip charted " + chartedCount() + " ranges for " + lessons + " lesson charts and T1's");
+        require(ShopSchematics.has(Tackle.GLITTER_LENS) && isMarked() && t1Credits >= 0,
+                "skip left out T1's rewards");
+        require(!TackleManager.isOwned(Tackle.GLITTER_LENS), "skip granted the lens");
+        require(FishermanChain.isAt(FishermanChain.Stage.T1_DONE), "T2 is not the next offer after a skip");
+        require(FishRumors.getActiveRumors().isEmpty(), "skip left a T1 rumour");
+
+        int paid = credits();
+        int charted = chartedCount();
+        FishingIntro.skip(null);
+        require(credits() == paid && rung.level == 1, "a second skip paid T1 or the tier again");
+        require(chartedCount() >= charted, "a second skip lost charts");
+    }
+
     private boolean isPaidAtStart() {
         return ShopSchematics.has(Tackle.GLITTER_LENS) && chartedCount() == 1 && isMarked();
     }
@@ -214,6 +260,10 @@ public final class T1RewardChecks {
         if (payments != null) data.put(ShopPricing.PAYMENTS_KEY, payments);
         data.put(FishRanges.PIN_KEY, pins);
         credits.set(0f);
+        rung.level = 0;
+        abilities.add(StatIds.ROD_ABILITY);
+        abilities.add(StatIds.LAMPS_ABILITY);
+        abilities.add(StatIds.HARPOON_ABILITY);
 
         FishermanChain.Saved saved = FishermanChain.get(true);
         saved.systemId = SYSTEM_ID;
@@ -239,15 +289,30 @@ public final class T1RewardChecks {
             case "getFloat" -> 1f;
             case "getInt" -> 1;
             case "getBoolean", "isDevMode" -> false;
-            default -> throw new AssertionError(method);
+            // enableFutureSkip reads LunaLib's common file and logs a failure; there is none here
+            default -> throw new UnsupportedOperationException(method.getName());
         }));
 
         MemoryAPI sectorMemory = proxy(MemoryAPI.class, (self, method, args) -> switch (method.getName()) {
             case "get" -> memory.get(args[0]);
             case "contains" -> memory.containsKey(args[0]);
             case "getBoolean" -> Boolean.TRUE.equals(memory.get(args[0]));
+            case "getInt" -> memory.get(args[0]) instanceof Integer value ? value : 0;
             case "set" -> { memory.put((String) args[0], args[1]); yield null; }
             case "unset" -> { memory.remove(args[0]); yield null; }
+            default -> throw new AssertionError(method);
+        });
+        CharacterDataAPI character = proxy(CharacterDataAPI.class, (self, method, args) -> switch (method.getName()) {
+            case "addAbility" -> { abilities.add((String) args[0]); yield null; }
+            case "getMemoryWithoutUpdate" -> sectorMemory;
+            default -> throw new AssertionError(method);
+        });
+        PersistentUIDataAPI ui = proxy(PersistentUIDataAPI.class, (self, method, args) -> switch (method.getName()) {
+            case "getAbilitySlotsAPI" -> null;
+            default -> throw new AssertionError(method);
+        });
+        IntelManagerAPI intel = proxy(IntelManagerAPI.class, (self, method, args) -> switch (method.getName()) {
+            case "getIntel", "getCommQueue" -> List.of();
             default -> throw new AssertionError(method);
         });
         CargoAPI cargo = proxy(CargoAPI.class, (self, method, args) -> switch (method.getName()) {
@@ -257,6 +322,7 @@ public final class T1RewardChecks {
         });
         CampaignFleetAPI fleet = proxy(CampaignFleetAPI.class, (self, method, args) -> switch (method.getName()) {
             case "hasAbility" -> abilities.contains(args[0]);
+            case "getAbility" -> null;
             case "getCargo" -> cargo;
             default -> throw new AssertionError(method);
         });
@@ -301,15 +367,21 @@ public final class T1RewardChecks {
             case "getEconomy" -> economy;
             case "getListenerManager" -> listeners;
             case "getClock" -> clock;
+            case "getCharacterData" -> character;
+            case "getUIData" -> ui;
+            case "getIntelManager" -> intel;
             default -> throw new AssertionError(method);
         }));
 
         Map<String, Set<String>> pins = new HashMap<>();
         for (FishSpec spec : FishSpecLoader.getAllFishSpecs()) pins.put(spec.id, Set.of(SYSTEM_ID));
         data.put(FishRanges.PIN_KEY, pins);
-        abilities.add(StatIds.ROD_ABILITY);
-        abilities.add(StatIds.LAMPS_ABILITY);
-        abilities.add(StatIds.HARPOON_ABILITY);
+
+        rung.id = ShopLesson.STAT_ID;
+        rung.maxLevel = 4;
+        UpgradeManager upgrades = new UpgradeManager();
+        upgrades.levelMap.put(rung.id, rung);
+        memory.put(UpgradeManager.MEMORY_ID, upgrades);
     }
 
     private static JSONArray spreadsheet(String file) throws Exception {

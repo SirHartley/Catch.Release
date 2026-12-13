@@ -17,12 +17,14 @@ import catchrelease.campaign.fish.fisherman.FishermanIdentity;
 import catchrelease.campaign.fish.fisherman.FishermanSpawner;
 import catchrelease.campaign.fish.fisherman.OuterReaches;
 import catchrelease.campaign.fish.fisherman.chain.FishermanChain;
+import catchrelease.campaign.fish.fisherman.chain.TreasureRumour;
 import catchrelease.campaign.fish.intel.FishIntelIcon;
 import catchrelease.campaign.fish.intel.FishIntelMapButton;
 import catchrelease.campaign.fish.intel.FishIntelNotifications;
 import catchrelease.campaign.fish.jobs.QuestPond;
 import catchrelease.campaign.fish.shop.FishCurrency;
 import catchrelease.campaign.fish.shop.FishRequirement;
+import catchrelease.campaign.fish.jobs.FishReward;
 import catchrelease.campaign.fish.shop.ShopLesson;
 import catchrelease.campaign.fish.constants.FishConstants;
 import catchrelease.helper.loading.FishSpecLoader;
@@ -550,14 +552,18 @@ public class FishingIntro {
         }
     }
 
+    // Steps 1 to 5 (TUTORIAL.md, Skip): what the lessons and T1 would have given, then the chain waits at T2's offer.
     public static void skip(TextPanelAPI text) {
         grant(TutorialConstants.ROD, text);
         for (String ability : TutorialConstants.DEEP_GEAR) grant(ability, text);
 
+        FishReward.Receipt rung = ShopLesson.grantRung();
+        if (rung != null) FishReward.showReceipts(text, List.of(rung));
+
         giveCharts(TutorialConstants.FREE_COMMONS, null, text);
-        for (int rung = 0; rung < TutorialConstants.GRADUATION_CHARTS.length; rung++) {
-            giveChartsOfRarity(FishRarity.ofRank(rung),
-                    TutorialConstants.GRADUATION_CHARTS[rung], null, text);
+        for (int rank = 0; rank < TutorialConstants.GRADUATION_CHARTS.length; rank++) {
+            giveChartsOfRarity(FishRarity.ofRank(rank),
+                    TutorialConstants.GRADUATION_CHARTS[rank], null, text);
         }
 
         clearTarget();
@@ -565,7 +571,13 @@ public class FishingIntro {
         Global.getSector().getMemoryWithoutUpdate().unset(TutorialConstants.DEEP_HANDOFF_KEY);
 
         dropNote();
-        FishermanChain.offerFirst();
+
+        if (FishermanChain.isBefore(FishermanChain.Stage.T1_DONE)) {
+            List<FishReward.Receipt> receipts = new ArrayList<>();
+            TreasureRumour.skip(receipts);
+            FishermanChain.setStage(FishermanChain.Stage.T1_DONE);
+            FishReward.showReceipts(text, receipts);
+        }
     }
 
     public static void point() {
@@ -689,7 +701,6 @@ public class FishingIntro {
                     TutorialConstants.GRADUATION_CHARTS[rung], null, text);
         }
 
-        enableFutureSkip();
         FishermanChain.offerFirst();
     }
 

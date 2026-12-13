@@ -1,8 +1,10 @@
 package catchrelease.campaign.fish.shop;
 
+import catchrelease.campaign.fish.jobs.FishReward;
 import catchrelease.memory.upgrades.StatIds;
 import catchrelease.memory.upgrades.UpgradeManager;
 import catchrelease.memory.upgrades.UpgradeStat;
+import com.fs.starfarer.api.util.Misc;
 
 public class ShopLesson {
 
@@ -58,6 +60,18 @@ public class ShopLesson {
 
     public boolean isOwned() {
         return isRungOwned();
+    }
+
+    // the tutorial skip hands over the lesson's tier; null when it is owned already
+    public static FishReward.Receipt grantRung() {
+        UpgradeStat stat = UpgradeManager.getInstance().getAll().get(STAT_ID);
+        if (stat == null || stat.level >= 1) return null;
+
+        ShopEntry entry = ShopEntry.of(stat);
+        entry.grant();
+        String name = entry.getName();
+
+        return new FishReward.Receipt(name + " tier 1", name, Misc.getHighlightColor());
     }
 
     // the one thing for sale: the first tier, until it is owned
