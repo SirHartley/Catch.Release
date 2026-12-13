@@ -107,13 +107,17 @@ disabled button with its reason on hover.
 child after `buildFooter`, so it draws over everything and gets input first
 ([Rendering and input](#rendering-and-input)); the body is rebuilt on every change, so
 the overlay goes with it. Each build records its target rect in body coordinates
-(`target`): the Upgrades tab, the Harpoon rig tab, the tier's row, the price table and
-main button, Leave. A dimmed step darkens everything but the lit rect, `FishShopDialog.PAD`
-past the body's edge, and eats mouse down, up and scroll outside the lit rect and the box;
-the Leave step only glows and blocks nothing, so Undo stays live. The overlay keeps
-opacity 1 (a component at opacity 0 takes no input); only the glow pulses, held steady
-under `Setting.REDUCED_EFFECTS`. The box goes right of the lit rect, else left, else
-under, else over. The look follows Industrial Evolution's pet screen tour (`indevo.utils.ui.UiTour`).
+(`target`): the Upgrades tab, the Harpoon rig tab, the tier's row, the price table, main
+button and status line across the detail column's full width, Leave. A dimmed step
+darkens everything but the lit rect, `FishShopDialog.PAD` past the body's edge, and eats
+mouse down, up and scroll outside the lit rect, the box included, since the box can sit
+over rows; the Leave step only glows and blocks nothing, so Undo stays live. The overlay
+keeps opacity 1 (a component at opacity 0 takes no input); only the glow pulses, held
+steady under `Setting.REDUCED_EFFECTS`. A step with a `UiTour.Area` keeps its box inside
+that column, under the lit rect, else over, at most the column's width: the rig tab and
+row steps pass the list column, so the box covers only dimmed rows and never the
+selected entry's details. Without an area the box goes right of the lit rect, else left,
+else under, else over. The look follows Industrial Evolution's pet screen tour (`indevo.utils.ui.UiTour`).
 
 Treasure result rows normally use the chest rarity colour, read from
 `TreasureAward.color`; a quest chest such as T1's golden chest sets its own label and
