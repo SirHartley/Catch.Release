@@ -7,6 +7,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.util.Misc;
 
@@ -62,7 +63,9 @@ public final class ShipReplacement {
         Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(price);
         if (text != null) AddRemoveCommodity.addCreditsLossText(price, text);
 
-        FishReward.showReceipts(text, List.of(FishReward.ship(ship.hullId).grantWithReceipt()));
+        FleetMemberAPI lost = FishingShips.getLostMember(ship);
+        FishReward reward = lost == null ? FishReward.ship(ship.hullId) : FishReward.shipCopy(lost);
+        FishReward.showReceipts(text, List.of(reward.grantWithReceipt()));
 
         return true;
     }

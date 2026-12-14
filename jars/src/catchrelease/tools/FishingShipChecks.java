@@ -173,6 +173,7 @@ public final class FishingShipChecks {
         f.remove(tug);
         FishingShips.reconcile(EnumSet.of(FishingShips.Ship.HARPOON));
         require(!FishingShips.isLost(FishingShips.Ship.HARPOON), "sold or stored is not lost");
+        require(FishingShips.getLostMember(FishingShips.Ship.HARPOON) == null, "a sold ship is not kept");
 
         f.add("catchrelease_harpoon_ship", false);
         FleetMemberAPI spare = f.add("catchrelease_harpoon_ship", false);
@@ -191,10 +192,23 @@ public final class FishingShipChecks {
         require(FishingShips.isLost(FishingShips.Ship.HARPOON), "a ship gone without a sale is lost");
         require(!FishingShips.isLost(FishingShips.Ship.ROD), "only the parted ship is excused");
         require(!FishingShips.isLost(FishingShips.Ship.LAMP), "a ship never owned is not lost");
+        require(FishingShips.getLostMember(FishingShips.Ship.HARPOON) == tug, "the lost ship is kept as it left");
+        require(FishingShips.getLostMember(FishingShips.Ship.ROD) == null, "a parted ship is not kept");
 
         f.add("catchrelease_harpoon_ship_default_D", true);
         FishingShips.reconcile();
         require(!FishingShips.isLost(FishingShips.Ship.HARPOON), "rejoining clears the loss");
+        require(FishingShips.getLostMember(FishingShips.Ship.HARPOON) == null, "no lost ship once one rejoins");
+
+        f.reset();
+        FleetMemberAPI kept = f.add("catchrelease_harpoon_ship", false);
+        FleetMemberAPI other = f.add("catchrelease_harpoon_ship", false);
+        FishingShips.reconcile();
+        f.remove(kept);
+        FishingShips.reconcile();
+        f.remove(other);
+        FishingShips.reconcile();
+        require(FishingShips.getLostMember(FishingShips.Ship.HARPOON) == other, "the last copy aboard is the lost one");
     }
 
     // Every pair of modules on every rig: only the same module or a shared exclusion group is refused.

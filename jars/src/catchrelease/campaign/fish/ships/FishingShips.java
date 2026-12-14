@@ -22,6 +22,7 @@ import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -53,6 +54,8 @@ public final class FishingShips {
     public static final String PRESENT_KEY = "$catchrelease_fishingShipsPresent";
     // ships that left other than through a market or storage transfer, until one rejoins
     public static final String LOST_KEY = "$catchrelease_fishingShipsLost";
+    // the last copy of each ship seen aboard, kept after a loss so a replacement can be that exact ship
+    public static final String MEMBERS_KEY = "$catchrelease_fishingShipMembers";
     public static final String STOCK_VARIANT_SUFFIX = "_Standard";
     // vanilla's floor for fleetwide hullmod effects (RecoveryShuttles, HighResSensors)
     public static final float MIN_CR = 0.1f;
@@ -248,6 +251,7 @@ public final class FishingShips {
         Set<String> present = getPresent();
         Set<String> lost = getSaved(LOST_KEY);
         tidyFighterStores(fleet);
+        keepMembers(fleet, parted);
 
         for (Ship ship : Ship.values()) {
             boolean was = present.contains(ship.name());
@@ -293,6 +297,37 @@ public final class FishingShips {
         FighterStore.tidy(ids);
     }
 
+    // A kept copy still aboard stays kept. One that left is swapped for another copy aboard, dropped when it went to a
+    // market or storage, and otherwise kept as the lost ship.
+    protected static void keepMembers(CampaignFleetAPI fleet, Set<Ship> parted) {
+        Map<String, FleetMemberAPI> kept = getMembers();
+        List<FleetMemberAPI> members = fleet.getFleetData().getMembersListCopy();
+
+        for (Ship ship : Ship.values()) {
+            FleetMemberAPI current = kept.get(ship.name());
+            if (current != null && members.contains(current)) continue;
+
+            FleetMemberAPI aboard = null;
+            for (FleetMemberAPI member : members) {
+                if (forHull(member.getHullSpec()) == ship) {
+                    aboard = member;
+                    break;
+                }
+            }
+
+            if (aboard != null) {
+                kept.put(ship.name(), aboard);
+            } else if (parted.contains(ship)) {
+                kept.remove(ship.name());
+            }
+        }
+    }
+
+    // The fleet member as it was when the ship was lost, or null when it is not lost or was lost before tracking.
+    public static FleetMemberAPI getLostMember(Ship ship) {
+        return isLost(ship) ? getMembers().get(ship.name()) : null;
+    }
+
     protected static Set<Ship> scan(CampaignFleetAPI fleet) {
         Set<Ship> aboard = EnumSet.noneOf(Ship.class);
         for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
@@ -335,6 +370,19 @@ public final class FishingShips {
 
     protected static Set<String> getPresent() {
         return getSaved(PRESENT_KEY);
+    }
+
+    @SuppressWarnings("unchecked")
+    protected static Map<String, FleetMemberAPI> getMembers() {
+        if (Global.getSector() == null) return new HashMap<>();
+
+        Map<String, Object> data = Global.getSector().getPersistentData();
+        if (data.get(MEMBERS_KEY) instanceof Map<?, ?> stored) return (Map<String, FleetMemberAPI>) stored;
+
+        Map<String, FleetMemberAPI> saved = new HashMap<>();
+        data.put(MEMBERS_KEY, saved);
+
+        return saved;
     }
 
     @SuppressWarnings("unchecked")
