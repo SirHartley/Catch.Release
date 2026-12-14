@@ -155,7 +155,7 @@ public class CoreFisherSpawner implements EveryFrameScript {
         CampaignFleetAPI fleet = Global.getFactory().createEmptyFleet(
                 FishermanConstants.FACTION, FishermanConstants.FLEET_NAME, true);
 
-        for (String variant : FishermanConstants.CORE_SHIPS) {
+        for (String variant : FishermanConstants.SHIPS) {
             fleet.getFleetData().addFleetMember(
                     Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant));
         }

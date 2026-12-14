@@ -88,10 +88,6 @@ public final class CaptainsFleet {
     public static final float FLEET_POINTS = 45f;
     public static final FishingShips.Ship[] BOATS = {
             FishingShips.Ship.HARPOON,
-            FishingShips.Ship.HARPOON,
-            FishingShips.Ship.HARPOON,
-            FishingShips.Ship.HARPOON,
-            FishingShips.Ship.LAMP,
             FishingShips.Ship.LAMP,
     };
     public static final float HOLD_DAYS = 100000f;
