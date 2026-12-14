@@ -168,7 +168,7 @@ Decided 2026-12-14: the basic tutorial teaches no coherence (too much to start, 
 **Premise.** The Fisherman points the player at a system near the core with epics, never the captain's system from T2, and at a species other than the captain's. One has been wounded and is recovering, circling a planet at about 1,000 units.
 
 **Steps**
-1. The player uses the Needle Sensor built after T2 to locate it.
+1. The player uses the Needle Sensor built after T2 to locate it. The offer lets the player ask how to use it (`catchrelease_t3AskSensor`): lights off and powered down, rings from buried rare patterns anywhere in the system, and faster rings that trace the wounded one's circle.
 2. Asleep, it behaves like any epic: buried, drifting at the normal buried speed, and visible under the Breach Lights. The difference is that its drift circles the planet at about 1,000 units.
 3. A harpoon hit wakes it as usual: the hit is deflected, the fish surfaces and its shield charge goes up. It stops circling and runs the normal epic hunt, at half the speed of a normal awake epic. While the hunt is on, no wild epic of its species is in the system, so the one the player wakes is always the wounded one.
 4. If the hunt resets (more than 3,000 units from the player) or the player puts the Breach Lights out while it is awake, the chase starts over: it despawns at once and a fresh one, shield up, respawns where the first was placed round the planet, buried and circling again, with a campaign message along the lines of: "The pattern returns to the planet to recuperate once more."
