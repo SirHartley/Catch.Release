@@ -546,7 +546,7 @@ public final class CaptainsFleet {
         saved.t2ShipPrice = 0;
 
         List<FishReward.Receipt> receipts = new ArrayList<>();
-        receipts.add(FishReward.ship(FishingShips.Ship.HARPOON.hullId).grantWithReceipt());
+        receipts.add(FishReward.chainShip(FishingShips.Ship.HARPOON.hullId).grantWithReceipt());
         releaseFleet();
         register();
         FishReward.showReceipts(text, receipts);
@@ -558,7 +558,7 @@ public final class CaptainsFleet {
     protected static List<FishReward.Receipt> grantRewards(boolean caught, boolean ship) {
         Random random = new Random();
         List<FishReward.Receipt> receipts = new ArrayList<>();
-        if (ship) receipts.add(FishReward.ship(FishingShips.Ship.HARPOON.hullId).grantWithReceipt());
+        if (ship) receipts.add(FishReward.chainShip(FishingShips.Ship.HARPOON.hullId).grantWithReceipt());
         if (caught) {
             FishReward schematic = pickSchematic(random);
             if (schematic != null) receipts.add(schematic.grantWithReceipt());

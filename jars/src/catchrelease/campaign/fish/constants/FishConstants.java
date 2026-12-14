@@ -111,6 +111,9 @@ public class FishConstants {
     public static final float TREASURE_HULL_DMOD_VALUE = 50_000f;
     // vanilla's maxDModsAddedByCombat
     public static final int TREASURE_HULL_MAX_DMODS = 5;
+    // survival: d-mods on a fishing ship the chain hands over, inclusive range
+    public static final int CHAIN_SHIP_MIN_DMODS = 3;
+    public static final int CHAIN_SHIP_MAX_DMODS = 5;
     // Industrial Evolution's pet drop groups (its drop_groups.csv), rolled only while it is enabled
     public static final String INDEVO_ID = "IndEvo";
     public static final String TREASURE_GROUP_PETS_LOW = "indEvo_pets_low";

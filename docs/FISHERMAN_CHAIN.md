@@ -243,6 +243,8 @@ A step half done pays only what it still owes: T2 skipped after its debrief give
 
 The names are decided; the quoted notes are the author's meaning for each name, not player-facing text. The Stigmata (`catchrelease_harpoon_ship`), Reliquary (`catchrelease_rod_ship`) and Monstrance (`catchrelease_lamp_ship`) have their real hulls and stats. See [ARCHITECTURE.md](ARCHITECTURE.md) for their data and [COMBAT_SHIPS.md](COMBAT_SHIPS.md) for their combat design. With all three ships allocated, the [Needle quest concept](NEEDLE_QUEST_CONCEPT.md) can be revisited.
 
+**Survival: worn ships.** Every fishing ship the chain hands over, given, traded, sold by the captain or owed on the skip path, comes with 3 to 5 d-mods. The Fisherman's replacements below are bought at market price and come clean.
+
 **Survival: lost ships.** The Fisherman sells a replacement for a fishing ship the player lost (a battle loss, death or any departure other than a sale or storage), and only for those, at the survival market price (Stigmata 190,000, Reliquary 570,000, Monstrance 780,000 credits). A ship sold or stored is not lost, and neither is one of two copies. In normal play he offers nothing.
 
 ## Open questions
