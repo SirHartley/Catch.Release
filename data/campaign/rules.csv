@@ -2877,9 +2877,14 @@ CatchReleaseCMD showChainMap t3 ""Target: $catchreleaseChainT3Planet""","""I did
 
 ""Switch your lights off when you get there and let the Needle Sensor find it. Then light it up and put a harpoon in it. It's slower than it ought to be. Don't let it get far ahead of you, though, or it'll go straight back to $catchreleaseChainT3Planet.""
 
-""Land it and come and tell me. There's range data in it for you, on another one worth the hunt. Take your time.""","catchrelease_t3Accept:""I'll find it.""
+""Land it and come and tell me. There's range data in it for you, on another one worth the hunt. Take your time.""","catchrelease_t3AskSensor:""How do I use the Needle Sensor?""
+catchrelease_t3Accept:""I'll find it.""
 catchrelease_t3Decline:""Not right now.""",
 catchrelease_t3OfferNone,CatchReleaseT3Offer,,,"""Not yet. I'll need to look into it again. Ask me later.""",catchrelease_fisherBack:Continue,
+catchrelease_t3AskSensor,DialogOptionSelected,$option == catchrelease_t3AskSensor,CatchReleaseCMD highlightFishText $catchreleaseChainT3Planet,"""Leave it fitted to your lights and switch them off. Once they've powered down, anything rare lying buried in the system puts a faint ring on your plot now and then. Pull your view well out. They can come up a long way off.""
+
+""This one's going round $catchreleaseChainT3Planet, so its rings come every few seconds and trace the circle it keeps. Find the circle and get in close. Then light it up.""","catchrelease_t3Accept:""I'll find it.""
+catchrelease_t3Decline:""Not right now.""",
 catchrelease_t3Accept,DialogOptionSelected,$option == catchrelease_t3Accept,"CatchReleaseCMD hideMap
 CatchReleaseCMD t3Accept
 CatchReleaseCMD tokens
