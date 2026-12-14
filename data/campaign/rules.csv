@@ -3037,6 +3037,12 @@ catchrelease_ask_searchlightDronesChange,DialogOptionSelected,$option == catchre
 catchrelease_ask_searchlightDronesKeepEye,DialogOptionSelected,$option == catchrelease_ask_searchlightDronesKeepEye,"CatchReleaseCMD tokens
 CatchReleaseCMD fisherQuestions
 FireAll CatchReleaseFisherQuestions","""Do that.""",,
+catchrelease_fisherOptAsk_sustainedBurn,CatchReleaseFisherQuestions,"$catchreleaseStage >= 3
+!$global.catchrelease_fisherAsked_sustainedBurn
+CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_sustainedBurn:""Any advice for fishing with the lights?""",
+catchrelease_ask_sustainedBurn,DialogOptionSelected,$option == catchrelease_ask_sustainedBurn,$global.catchrelease_fisherAsked_sustainedBurn = true,"""Take the fleet out of sustained burn before you light them. The drives handle like a loaded freighter in that mode. When a return comes up, you'll want to turn onto it or stop over it, and you won't manage either in time.""
+
+""Use the burn to reach the spot. Then fish at a speed you can steer.""",0:catchrelease_fisherAskBack:Something else,
 catchrelease_fisherOptAsk_fishBack,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
 !$global.catchrelease_fisherAsked_fishBack
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_fishBack:""Does anything out there fish back?""",
@@ -3093,6 +3099,9 @@ CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_deepWater gray,
 catchrelease_fisherAsked_searchlightDrones,CatchReleaseFisherQuestions,"$catchreleaseStage >= 3
 $global.catchrelease_fisherAsked_searchlightDrones
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_searchlightDrones gray,,"50:catchrelease_ask_searchlightDrones:""Why can't I use the drones with the searchlights?""",
+catchrelease_fisherAsked_sustainedBurn,CatchReleaseFisherQuestions,"$catchreleaseStage >= 3
+$global.catchrelease_fisherAsked_sustainedBurn
+CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_sustainedBurn gray,,"50:catchrelease_ask_sustainedBurn:""Any advice for fishing with the lights?""",
 catchrelease_fisherAsked_fishBack,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
 $global.catchrelease_fisherAsked_fishBack
 CatchReleaseCMD fisherAskOnPage",SetOptionColor catchrelease_ask_fishBack gray,,"50:catchrelease_ask_fishBack:""Does anything out there fish back?""",
