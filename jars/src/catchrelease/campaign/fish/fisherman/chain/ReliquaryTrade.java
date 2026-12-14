@@ -239,7 +239,7 @@ public final class ReliquaryTrade {
         }
 
         List<FishReward.Receipt> gained = new ArrayList<>();
-        gained.add(FishReward.ship(FishingShips.Ship.ROD.hullId).grantWithReceipt());
+        gained.add(FishReward.chainShip(FishingShips.Ship.ROD.hullId).grantWithReceipt());
 
         FishermanChain.setStage(FishermanChain.Stage.T3_TRADED);
         Achievements.complete(Achievements.NOBODY_WANTED);
@@ -255,7 +255,7 @@ public final class ReliquaryTrade {
     // A legendary reported before the trade (LegendaryHunt.skipChain): the Reliquary all the same.
     public static void skip(List<FishReward.Receipt> receipts) {
         if (FishermanChain.isBefore(FishermanChain.Stage.T3_TRADED)) {
-            receipts.add(FishReward.ship(FishingShips.Ship.ROD.hullId).grantWithReceipt());
+            receipts.add(FishReward.chainShip(FishingShips.Ship.ROD.hullId).grantWithReceipt());
         }
     }
 

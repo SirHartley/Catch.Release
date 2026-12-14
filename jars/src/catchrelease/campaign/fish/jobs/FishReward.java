@@ -2,6 +2,7 @@ package catchrelease.campaign.fish.jobs;
 
 import catchrelease.campaign.fish.colony.Backdrop;
 import catchrelease.campaign.fish.colony.Backdrops;
+import catchrelease.campaign.fish.constants.FishConstants;
 import catchrelease.campaign.fish.data.FishCatch;
 import catchrelease.campaign.fish.data.FishLog;
 import catchrelease.campaign.fish.data.FishSpec;
@@ -13,6 +14,7 @@ import catchrelease.campaign.fish.shop.ShopGroup;
 import catchrelease.campaign.fish.shop.ShopMarks;
 import catchrelease.campaign.fish.shop.ShopPricing;
 import catchrelease.campaign.fish.shop.ShopSchematics;
+import catchrelease.config.SurvivalMode;
 import catchrelease.helper.loading.FishSpecLoader;
 import catchrelease.memory.upgrades.UpgradeManager;
 import catchrelease.memory.upgrades.UpgradeStat;
@@ -23,6 +25,8 @@ import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
+import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.impl.campaign.DModManager;
 import com.fs.starfarer.api.impl.campaign.ids.Items;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
@@ -41,6 +45,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import org.lazywizard.lazylib.MathUtils;
 
 public abstract class FishReward {
 
@@ -506,9 +511,15 @@ public abstract class FishReward {
     public static class Ship extends FishReward {
 
         public final String hullId;
+        public final int dMods;
 
         public Ship(String hullId) {
+            this(hullId, 0);
+        }
+
+        public Ship(String hullId, int dMods) {
             this.hullId = hullId;
+            this.dMods = dMods;
         }
 
         @Override
@@ -549,6 +560,7 @@ public abstract class FishReward {
 
             FleetMemberAPI member = Global.getFactory().createFleetMember(FleetMemberType.SHIP,
                     FishingShips.getStockVariant(hullId));
+            if (dMods > 0) addDMods(member);
             member.setShipName(fleet.getFleetData().pickShipName(member, null));
             fleet.getFleetData().addFleetMember(member);
             member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
@@ -556,6 +568,14 @@ public abstract class FishReward {
             FishingShips.reconcile();
 
             return member;
+        }
+
+        // as DefaultFleetInflater: the stock variant is shared, so a clone becomes the d-hull before the d-mods go on
+        protected void addDMods(FleetMemberAPI member) {
+            ShipVariantAPI variant = member.getVariant().clone();
+            DModManager.setDHull(variant);
+            member.setVariant(variant, false, true);
+            DModManager.addDMods(member, true, dMods, MathUtils.getRandom());
         }
 
         // getHullSpec throws for an unknown id instead of returning null
@@ -668,6 +688,14 @@ public abstract class FishReward {
 
     public static FishReward ship(String hullId) {
         return new Ship(hullId);
+    }
+
+    // survival: the chain hands its ships over worn, whether given, traded or sold at the friend's price
+    public static FishReward chainShip(String hullId) {
+        int dMods = SurvivalMode.isOn() ? MathUtils.getRandomNumberInRange(FishConstants.CHAIN_SHIP_MIN_DMODS,
+                FishConstants.CHAIN_SHIP_MAX_DMODS) : 0;
+
+        return new Ship(hullId, dMods);
     }
 
     public static FishReward specialItem(String itemId, String data) {

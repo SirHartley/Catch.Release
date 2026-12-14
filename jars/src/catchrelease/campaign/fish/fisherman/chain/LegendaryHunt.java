@@ -226,7 +226,7 @@ public final class LegendaryHunt {
     // In report order: the lamp ship, then the Stigmata, Reliquary and Monstrance blueprints, then nothing.
     protected static FishReward getReportReward(int index) {
         return switch (index) {
-            case 0 -> FishReward.ship(FishingShips.Ship.LAMP.hullId);
+            case 0 -> FishReward.chainShip(FishingShips.Ship.LAMP.hullId);
             case 1 -> FishReward.shipBlueprint(FishingShips.Ship.HARPOON.hullId);
             case 2 -> FishReward.shipBlueprint(FishingShips.Ship.ROD.hullId);
             case 3 -> FishReward.shipBlueprint(FishingShips.Ship.LAMP.hullId);
