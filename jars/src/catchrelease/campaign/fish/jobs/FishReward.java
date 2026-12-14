@@ -558,14 +558,20 @@ public abstract class FishReward {
             CampaignFleetAPI fleet = Global.getSector().getPlayerFleet();
             if (fleet == null || getSpec() == null) return null;
 
-            FleetMemberAPI member = Global.getFactory().createFleetMember(FleetMemberType.SHIP,
-                    FishingShips.getStockVariant(hullId));
-            if (dMods > 0) addDMods(member);
-            member.setShipName(fleet.getFleetData().pickShipName(member, null));
+            FleetMemberAPI member = createMember(fleet);
             fleet.getFleetData().addFleetMember(member);
             member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
             // adding a member reports nothing; a fishing ship's second slot must open now
             FishingShips.reconcile();
+
+            return member;
+        }
+
+        protected FleetMemberAPI createMember(CampaignFleetAPI fleet) {
+            FleetMemberAPI member = Global.getFactory().createFleetMember(FleetMemberType.SHIP,
+                    FishingShips.getStockVariant(hullId));
+            if (dMods > 0) addDMods(member);
+            member.setShipName(fleet.getFleetData().pickShipName(member, null));
 
             return member;
         }
@@ -587,6 +593,26 @@ public abstract class FishReward {
             } catch (RuntimeException e) {
                 return null;
             }
+        }
+    }
+
+    // The original's fit, d-mods and name on a fresh hull; the original itself stays as it was lost.
+    public static class ShipCopy extends Ship {
+
+        public final FleetMemberAPI original;
+
+        public ShipCopy(FleetMemberAPI original) {
+            super(original.getHullSpec().getHullId());
+            this.original = original;
+        }
+
+        @Override
+        protected FleetMemberAPI createMember(CampaignFleetAPI fleet) {
+            FleetMemberAPI member = Global.getFactory().createFleetMember(FleetMemberType.SHIP,
+                    original.getVariant().clone());
+            member.setShipName(original.getShipName());
+
+            return member;
         }
     }
 
@@ -688,6 +714,10 @@ public abstract class FishReward {
 
     public static FishReward ship(String hullId) {
         return new Ship(hullId);
+    }
+
+    public static FishReward shipCopy(FleetMemberAPI original) {
+        return new ShipCopy(original);
     }
 
     // survival: the chain hands its ships over worn, whether given, traded or sold at the friend's price
