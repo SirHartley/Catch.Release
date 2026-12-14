@@ -18,6 +18,8 @@ import com.fs.starfarer.api.campaign.listeners.ListenerManagerAPI;
 import com.fs.starfarer.api.campaign.listeners.ShipRecoveryListener;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.fleet.FleetMemberType;
+import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -161,6 +163,18 @@ public final class FishingShips {
         String id = hullId + STOCK_VARIANT_SUFFIX;
 
         return Global.getSettings().doesVariantExist(id) ? id : hullId + "_Hull";
+    }
+
+    // npc fleets only: the chain is the player's one source of these hulls, and derelicts drop variant tags
+    public static void addBoats(CampaignFleetAPI fleet, Ship... ships) {
+        for (Ship ship : ships) {
+            FleetMemberAPI member = Global.getFactory().createFleetMember(FleetMemberType.SHIP,
+                    getStockVariant(ship.hullId));
+            member.setShipName(fleet.getFleetData().pickShipName(member, null));
+            fleet.getFleetData().addFleetMember(member);
+            member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
+        }
+        fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_NO_SHIP_RECOVERY, true);
     }
 
     public static boolean hasSecondSlot(Tackle.Fit rig) {
