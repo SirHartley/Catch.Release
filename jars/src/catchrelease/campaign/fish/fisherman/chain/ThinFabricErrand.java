@@ -166,6 +166,9 @@ public final class ThinFabricErrand {
     public static void onCatchStored(FishCatch caught) {
         if (caught == null || !isActive()) return;
 
+        FishRequirement ask = getAsk(get(false));
+        if (!ask.matches(caught) || FishCurrency.count(ask) != ask.count) return;
+
         for (IntelInfoPlugin intel : Global.getSector().getIntelManager().getIntel(ErrandIntel.class)) {
             FishIntelNotifications.update((ErrandIntel) intel, null);
         }
