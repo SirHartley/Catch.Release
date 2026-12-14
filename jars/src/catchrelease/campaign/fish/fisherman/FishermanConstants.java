@@ -15,29 +15,19 @@ public class FishermanConstants {
     public static final String TUTORIAL_TEMPORARY_KEY = "$catchrelease_fisherman_tutorialTemporary";
     public static final String RETIRE_KEY = "$catchrelease_fisherman_retire";
 
-    public static final String[] CORE_SHIPS = {
-            "buffalo_Standard",
-            "shepherd_Frontier",
-    };
     public static final float CORE_CHECK_DAYS = 7f;
 
     public static final String ACTIVE_KEY = "$catchrelease_fisherman_fleet";
     public static final String LAST_SEEN_KEY = "$catchrelease_fisherman_last";
     public static final String[] SHIPS = {
-            "venture_Exploration",
-            "buffalo_Standard",
             "phaeton_Standard",
-            "shepherd_Frontier",
+            "hermes_Standard",
     };
     public static final Ship[] BOATS = {
-            Ship.LAMP,
-            Ship.LAMP,
-            Ship.LAMP,
-            Ship.HARPOON,
-            Ship.HARPOON,
-            Ship.HARPOON,
             Ship.ROD,
             Ship.ROD,
+            Ship.HARPOON,
+            Ship.LAMP,
     };
     public static final Color LIGHT_COLOR = new Color(255, 232, 200);
     public static final Color LIGHT_HEART_COLOR = new Color(245, 200, 255);

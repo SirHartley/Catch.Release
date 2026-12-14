@@ -135,7 +135,7 @@ Decided 2026-12-14: the basic tutorial teaches no coherence (too much to start, 
 
 **The fleet**
 - Spawned in a system near the core with **zero markets and no colonies**, preferably adjacent. The system must have a star; nebulae are never chosen.
-- A fishing fleet: its escorts plus four Stigmatas and two Monstrances (`CaptainsFleet.BOATS`).
+- A generated scavenger fleet plus a Stigmata and a Monstrance (`CaptainsFleet.BOATS`).
 - It is following a rumour of an epic seen in that system. The target is an **existing epic species** whose range includes that system. It is not Lantern Jack or any other legendary, and never the Dopefish, a deliberately poor fish (`CaptainsFleet.EXCLUDED_SPECIES`). T3 uses the same rule.
 - Their Breach Lights have malfunctioned, so they cannot find it.
 
