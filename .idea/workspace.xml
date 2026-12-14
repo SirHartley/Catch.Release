@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="8c14accf-0ea3-4177-9e06-b2086b7f10c0" name="Changes" comment="dialogue">
+    <list default="true" id="8c14accf-0ea3-4177-9e06-b2086b7f10c0" name="Changes" comment="rules edits">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/campaign/rules.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/campaign/rules.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/jars/src/scratchpad" beforeDir="false" afterPath="$PROJECT_DIR$/jars/src/scratchpad" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -143,7 +144,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="item Tooltip" />
     <MESSAGE value="rules rules&#10;dopefish" />
     <MESSAGE value="foghorn ui sfx" />
     <MESSAGE value="fish icons and more tooltip &amp; rule work" />
@@ -168,7 +168,8 @@
     <MESSAGE value="monstrance sprites" />
     <MESSAGE value="monstrance bounds" />
     <MESSAGE value="dialogue" />
-    <option name="LAST_COMMIT_MESSAGE" value="dialogue" />
+    <MESSAGE value="rules edits" />
+    <option name="LAST_COMMIT_MESSAGE" value="rules edits" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -1,15 +1,16 @@
----------------------
-
-scrapped
-    - Fishing logistics ships
-    - Store fish, retrieve fish and sell fish buttons do not work because you can't load a new panel while another one is active without using a delegate //irrelevant because selling fish on open market and storing fish doesnt matter. Trading in fish also doesn't matter...
-    - The Ribcage fishing hub
-    - Main quest tie-in (fish the 4th drone for galatia)
-    - making bait out of fish as progression mechanic? With some fish only spawning if you dump lure into the open pond?
 
 ---------------------
 
 todo / QA
+
+!! High prio
+Ship descriptions
+need to emphasize upgrading your equipment a bit more during epic tale
+ship stats make no sense and need an overhaul
+fisherman dialogue during epic tale isn't very colourful? May need to build it out
+How do I use the Needle Sensor? -> needs editor pass
+
+! low prio
 
 an accomplished fisher having the option of bringing a harpoon to the usurpers meeting, and the church quests would be fun
 you were obviously going fishing after the meeting
@@ -62,6 +63,14 @@ The LYNE drone Auto-Dispatcher
 
 handed off_
 
+---------------------
+
+scrapped
+    - Fishing logistics ships
+    - Store fish, retrieve fish and sell fish buttons do not work because you can't load a new panel while another one is active without using a delegate //irrelevant because selling fish on open market and storing fish doesnt matter. Trading in fish also doesn't matter...
+    - The Ribcage fishing hub
+    - Main quest tie-in (fish the 4th drone for galatia)
+    - making bait out of fish as progression mechanic? With some fish only spawning if you dump lure into the open pond?
 
 ---------------------
 
