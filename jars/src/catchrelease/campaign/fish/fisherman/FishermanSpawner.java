@@ -1,6 +1,7 @@
 package catchrelease.campaign.fish.fisherman;
 
 import catchrelease.campaign.fish.data.SectorRegion;
+import catchrelease.campaign.fish.ships.FishingShips;
 import catchrelease.campaign.fish.shop.FishCurrency;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
@@ -267,6 +268,7 @@ public class FishermanSpawner implements EveryFrameScript {
             fleet.getFleetData().addFleetMember(
                     Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant));
         }
+        FishingShips.addBoats(fleet, FishermanConstants.BOATS);
 
         fleet.getFleetData().sort();
         fleet.forceSync();

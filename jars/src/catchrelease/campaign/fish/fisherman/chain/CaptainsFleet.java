@@ -86,6 +86,14 @@ public final class CaptainsFleet {
     public static final String TRANSPONDER_MOD = "catchrelease_t2Transponder";
 
     public static final float FLEET_POINTS = 45f;
+    public static final FishingShips.Ship[] BOATS = {
+            FishingShips.Ship.HARPOON,
+            FishingShips.Ship.HARPOON,
+            FishingShips.Ship.HARPOON,
+            FishingShips.Ship.HARPOON,
+            FishingShips.Ship.LAMP,
+            FishingShips.Ship.LAMP,
+    };
     public static final float HOLD_DAYS = 100000f;
     // Where the fleet waits, past the star's surface. Clears every vanilla corona (the widest, a red supergiant's,
     // reaches about 2,250 past the surface) and stays inside the lamp range, so the player starts there.
@@ -739,6 +747,9 @@ public final class CaptainsFleet {
                 FleetTypes.SCAVENGER_SMALL, FLEET_POINTS, 0f, FLEET_POINTS * 0.1f, 0f, 0f, 0f, 0f);
         CampaignFleetAPI fleet = FleetFactoryV3.createFleet(params);
         if (fleet == null || fleet.isEmpty()) return null;
+        FishingShips.addBoats(fleet, BOATS);
+        fleet.getFleetData().sort();
+        fleet.forceSync();
 
         fleet.setNoFactionInName(true);
         fleet.setName(FLEET_NAME);

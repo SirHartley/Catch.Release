@@ -1,5 +1,7 @@
 package catchrelease.campaign.fish.fisherman;
 
+import catchrelease.campaign.fish.ships.FishingShips.Ship;
+
 import java.awt.Color;
 
 public class FishermanConstants {
@@ -26,6 +28,16 @@ public class FishermanConstants {
             "buffalo_Standard",
             "phaeton_Standard",
             "shepherd_Frontier",
+    };
+    public static final Ship[] BOATS = {
+            Ship.LAMP,
+            Ship.LAMP,
+            Ship.LAMP,
+            Ship.HARPOON,
+            Ship.HARPOON,
+            Ship.HARPOON,
+            Ship.ROD,
+            Ship.ROD,
     };
     public static final Color LIGHT_COLOR = new Color(255, 232, 200);
     public static final Color LIGHT_HEART_COLOR = new Color(245, 200, 255);
