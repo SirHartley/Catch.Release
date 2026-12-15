@@ -108,6 +108,7 @@ Today's fourth lesson.
 
 - The briefing follows the shop inside the same conversation. Accepting it is the first point at which the player may leave.
 - As today: the Fisherman gives range data for two common patterns near the core, and the player uses the fishing planner on the map to find, catch and return both.
+- The catch protection of step 2 covers both patterns: after two valid catches of the same rarity that are neither, the next one is a pattern not yet aboard. Each pattern gets its own count.
 - No coherence: neither charted catch has to come from low-coherence space, and the briefing does not mention the coherence view.
 - At hand-in, as today: four more range-data entries (two common, one uncommon, one rare), and the basic tutorial is complete (`FishingIntro.isComplete()`).
 - Completion opens range-data purchasing, the Fisherman's work, rumours and everything else listed under graduation in [Gates](#gates).
