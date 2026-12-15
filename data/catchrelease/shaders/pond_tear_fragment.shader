@@ -26,8 +26,8 @@ const float MASK_RAMP = 0.0075;
 const float BURN_LAG = 0.8;
 
 // overall brightness of what shows through the hole, and of the line, glow and spill around it
-const float FILL_GAIN = 0.68;
-const float RIM_GAIN = 0.82;
+const float FILL_GAIN = 0.63;
+const float RIM_GAIN = 0.75;
 
 // two layers sliding against each other, so bays open and close in place instead of drifting
 float burnField(vec2 p, float t) {
@@ -168,7 +168,7 @@ void main() {
         float wall = smoothstep(0.5 + 2.0 * gb, 0.5 + 6.0 * gb, e) * (1.0 - smoothstep(0.5 + 8.0 * gb, 0.5 + 22.0 * gb, e));
         fill *= 1.0 - 0.5 * wall * calm * calm * torn;
         float lipD = (e - 0.5 - 26.0 * gb) / (14.0 * gb);
-        fill += RIM_BLUE * (exp(-lipD * lipD) * (0.16 + 0.25 * hot) * calm * torn * ramp);
+        fill += RIM_BLUE * (exp(-lipD * lipD) * (0.12 + 0.25 * hot) * calm * torn * ramp);
     }
 
     vec3 add = vec3(0.0);
@@ -183,8 +183,8 @@ void main() {
         float glowD = (e - 0.5) / ((14.0 + 8.0 * hot) * gb);
         float glow = exp(-glowD * glowD) * flicker;
 
-        add = RIM_HOT * (line * (0.65 + 0.25 * heat) * (1.0 - 0.45 * cold));
-        add += mix(RIM_VIOLET, EMBER, hot * 0.6) * (glow * (0.45 + 0.3 * hot));
+        add = RIM_HOT * (line * (0.48 + 0.42 * heat) * (1.0 - 0.45 * cold));
+        add += mix(RIM_VIOLET, EMBER, hot * 0.6) * (glow * (0.35 + 0.3 * hot));
 
         float outside = 1.0 - hole;
         float reach = clamp(e / 0.5, 0.0, 1.0);
@@ -195,8 +195,8 @@ void main() {
         float scorch = (1.0 - smoothstep(0.0, 45.0 * gb, 0.5 - e)) * outside * (0.20 + 0.45 * hot) * burn * calm * ramp;
 
         // light spilling onto the fabric around the hole, wider while it opens
-        add += RIM_BLUE * (pow(reach, 2.2) * outside * (0.50 + 0.6 * heat));
-        add += RIM_VIOLET * (pow(reach, 0.9) * outside * (0.12 + 0.1 * heat));
+        add += RIM_BLUE * (pow(reach, 2.2) * outside * (0.34 + 0.76 * heat));
+        add += RIM_VIOLET * (pow(reach, 0.9) * outside * (0.08 + 0.14 * heat));
         if (heat > 0.0) {
             float halo = exp(-max(rq - 0.36, 0.0) / (0.028 + 0.04 * heat));
             add += RIM_BLUE * (halo * outside * 0.5 * heat);
