@@ -790,6 +790,8 @@ Keep these actions incidental; do not stop to describe their horror.
 
 The scientist who helped develop the ROD is aboard, merged into the crew and no longer clearly one person. Do not reveal a particular crewman as secretly being that scientist.
 
+The public record knows him only as "The Scientist", a title credited in the fishing ships' codex entries with rebuilding the Stigmata around a harpoon and designing the Monstrance. Nobody in the fiction connects that title to a person aboard the Fisherman's boats. It does not license a name, a history or a whereabouts for him.
+
 ### Boats
 
 His fleet appears where it should not and need not travel between appearances. Several game instances may exist in inhabited systems and on the frontier. Fictionally they are not franchises, clones, siblings, holograms or a distributed organization. It is the Fisherman in more than one place.
@@ -1633,3 +1635,5 @@ When writing material that touches the broader Sector:
 3. do not import another mod's faction, terminology, interpretation or history because it sounds appropriate.
 
 If a broad-setting detail is not required, do not invent it merely to decorate the sentence. A generic "yard", "patrol", "station" or "trade office" is often better than an unnecessary named institution.
+
+The one exception to keeping real-world text out of the fiction: the three fishing ships' codex entries end on unattributed quotations from Moby-Dick, by the author's choice. Never name the book, its author or Earth in the fiction, and do not quote real-world texts anywhere else without the same explicit decision.
