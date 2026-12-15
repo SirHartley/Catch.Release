@@ -92,7 +92,7 @@ The player stays in the conversation for all of this step.
 - That rung costs 0 credits and one specimen of the step 2 pattern: the catch the player just brought. It is free, and it is paid with the player's own fish.
 - The Leave button and Escape do nothing until the rung is owned.
 - Undo stays available. Undoing the purchase disables Leave and Escape again.
-- It opens on the Outfitter's default tab and shelf (Upgrades, Breach lamps), so the player has to navigate to the Harpoon shelf.
+- It opens on the Outfitter's default tab and shelf (Upgrades, Breach Lights), so the player has to navigate to the Harpoon shelf.
 - An overlay explains the screen and shows where to click, one step at a time: the shelf, then the row, then the purchase, then Leave. It is the same kind of overlay Industrial Evolution uses to explain its pet screen. Each step moves on when the player has done it.
 - Approved look (boards of 2026-12-13): the first three steps dim everything but their target and take no clicks elsewhere; the Leave step only glows, so Undo and the other shelves stay usable. There is no opening "this is the Outfitter" step, since the Fisherman has just introduced it. Unavailable entries are dimmed and selectable, with a grey button and a reason line but no price. No shopping-list stars are shown during the lesson.
 - If no matching specimen is aboard when the tutorial shop opens, the rung costs nothing. This can only happen on the [resume path](#behaviour-to-keep-in-mind).

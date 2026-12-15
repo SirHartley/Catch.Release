@@ -174,9 +174,9 @@ public final class AbilityTooltipCheck {
         f.lamps.on = true;
         TackleManager.fit(Tackle.Fit.DRONE, Tackle.NONE);
         TackleManager.own(Tackle.BREACH_COUPLER);
-        includes(f.rod(), "Turn off the breach lamps", "430 units from the selected spot");
+        includes(f.rod(), "Turn off the Breach Lights", "430 units from the selected spot");
         TackleManager.fit(Tackle.Fit.DRONE, Tackle.BREACH_COUPLER);
-        includes(f.rod(), "Turn off the breach lamps");
+        includes(f.rod(), "Turn off the Breach Lights");
         excludes(f.rod(), "drones follow the fleet", "requires a Breach Coupler");
         f.scripts.add(new FishingDroneSwarmScript(null, null));
         includes(f.rod(), "Waiting for all drones to return.");

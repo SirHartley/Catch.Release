@@ -674,7 +674,7 @@ public abstract class FishReward {
         switch (fit) {
             case DRONE: return "LYNE drone rig";
             case HARPOON: return "harpoon line";
-            case SEARCHLIGHT: return "breach lamp rig";
+            case SEARCHLIGHT: return "Breach Light rig";
             case BOTH: return "LYNE drone rig or harpoon line";
             default: return "fishing rig";
         }

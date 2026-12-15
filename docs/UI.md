@@ -434,7 +434,7 @@ Source: `StandardTooltipV2Expandable.addTooltipTo/addTooltipToPrevious`,
 
 ## Ability tooltips
 
-The ROD, Harpoon and Breach Lamps use ordinary body text at vanilla's 350-unit
+The ROD, Harpoon and Breach Lights use ordinary body text at vanilla's 350-unit
 width. Keep the purpose paragraph short, group live stats with pad 3, and separate
 blocks with pad 10. Highlight values in the normal highlight colour; reserve red
 for current failures or explosive-head danger. Do not append module descriptions

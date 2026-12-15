@@ -1054,7 +1054,7 @@ Cross-version campaign saves are unsupported during development; see [workflow](
 - `difficulty` is also the player-facing rating. `FishCodexEntry` labels it, and `FishermanQuest.isChartRequest()` routes a species rated 65 or more to a chart request. Keep main-sheet Commons below 65 and every other row at or above it.
 - Species that share a rarity and `motion` differ in at least one of `motionSpeed`, `restlessness`, or `jitter`, so players can learn them apart.
 - Weaver is not assigned above Uncommon, and Lunger is not assigned to Common. `MIXED` and a species' random moves may still roll either for one move.
-- `reachedBy` uses `POND`, `BREACH_LAMP`, or blank for either. Every EPIC row is `BREACH_LAMP`, so epics are lamp hunts only. Check both the catch method and its origin; drones can also catch at Breach Lamps with the Breach Coupler. See the combinations below when rolling equipment requirements.
+- `reachedBy` uses `POND`, `BREACH_LAMP`, or blank for either. Every EPIC row is `BREACH_LAMP`, so epics are lamp hunts only. Check both the catch method and its origin; drones can also catch at Breach Lights with the Breach Coupler. See the combinations below when rolling equipment requirements.
 - The Breach Coupler is disabled for now: `Tackle.BREACH_COUPLER` has its `breachCoupling = true` line commented out and is unstocked, so it is not sold, rolled as a reward or unlocked by dev grants. Its dependents (`ShopFishPayments`' coupled payments, the ROD tooltip hint, the roaming swarm) read `breachCoupling` and stay off. The constant remains because saves store fitted tackle by value; restoring that line and its stocking re-enables everything.
 - A legendary has one host, one permanent catch, and no range data or job asks. All six legendaries are lamp-only. Lantern Jack, Slipstream Moray, Quorum, False Dawn and the Imposter are non-Abyssal; the manta is Abyssal.
 - Legendary hosts and motes remain disabled until tutorial graduation. A sighting starts the 90-day relocation timer; the fish never relocates while the player is in-system and never returns after landing.
@@ -1065,8 +1065,8 @@ Cross-version campaign saves are unsupported during development; see [workflow](
 |---|---|---|
 | Drones at a natural rupture | `DRONE` | `POND` |
 | Harpoon catch of a fish from a pond | `HARPOON` | `POND` |
-| Harpoon catch at a Breach Lamp | `HARPOON` | `BREACH_LAMP` |
-| Drones at a Breach Lamp with the Breach Coupler (disabled for now) | `DRONE` | `BREACH_LAMP` |
+| Harpoon catch at a Breach Light | `HARPOON` | `BREACH_LAMP` |
+| Drones at a Breach Light with the Breach Coupler (disabled for now) | `DRONE` | `BREACH_LAMP` |
 
 ### Coherence model
 
