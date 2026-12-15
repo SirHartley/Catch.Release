@@ -932,7 +932,7 @@ Teach the open-space Breach Light + Harpoon loop in a near-Core system. A specia
 
 ### Second return
 
-The Fisherman leaves the catch aboard: it pays for the first upgrade. Introduce the Outfitter in the same conversation, which goes on only once the player has bought the harpoon recharge upgrade. Hide categories for unowned hardware.
+The Fisherman leaves the catch aboard: it pays for the first upgrade. Introduce the Outfitter in the same conversation, which goes on only once the player has bought the harpoon charge upgrade. Hide categories for unowned hardware.
 
 ### Third assignment
 

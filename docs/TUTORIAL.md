@@ -83,12 +83,12 @@ The player stays in the conversation for all of this step.
 **Flow**
 1. The Fisherman introduces the Outfitter. The existing optional questions (modules, upgrades, where schematics come from) may stay as questions before the shop opens.
 2. The conversation opens the tutorial shop itself. The opening is a step of the conversation, not an option on the Fisherman's menu.
-3. The player buys the harpoon cooldown upgrade (first rung of `harpoon_recharge_time`).
+3. The player buys a harpoon charge (first rung of `harpoon_charges`).
 4. Closing the shop continues the conversation with step 4's briefing. The player is never returned to the Fisherman's menu in between.
 
 **Tutorial shop**
 - It is the normal Outfitter (`FishShopDialog`) in a lesson mode.
-- Every entry is shown but unavailable, except the harpoon cooldown upgrade's first rung.
+- Every entry is shown but unavailable, except the harpoon charge upgrade's first rung.
 - That rung costs 0 credits and one specimen of the step 2 pattern: the catch the player just brought. It is free, and it is paid with the player's own fish.
 - The Leave button and Escape do nothing until the rung is owned.
 - Undo stays available. Undoing the purchase disables Leave and Escape again.
@@ -132,7 +132,7 @@ Steps 6 to 8 (T2, T3 with the Reliquary trade, T4) run as they do today.
 ## Skip
 
 - The skip covers steps 1 to 5. The first new content after a skip is T2 (the captain's fleet).
-- It grants every item, upgrade and reward the player would have received on the way: the ROD, the Breach Lights, the Harpoon, the harpoon cooldown upgrade's first rung, step 4's range data and graduation's range data, and T1's rewards: the Glitter Lens schematic, the range data for its payment and its credit price. It does not grant the lens itself, because a player who played step 5 need not own it either.
+- It grants every item, upgrade and reward the player would have received on the way: the ROD, the Breach Lights, the Harpoon, the harpoon charge upgrade's first rung, step 4's range data and graduation's range data, and T1's rewards: the Glitter Lens schematic, the range data for its payment and its credit price. It does not grant the lens itself, because a player who played step 5 need not own it either.
 - It leaves no T1 behind: no rumour, no compass, no errand intel.
 - It is offered where it is today: before the ROD lesson starts, to a player whose skip setting is on.
 - The skip setting turns on when step 5 ends, not at graduation, so the skip never passes over content the player has not played.
@@ -165,7 +165,7 @@ Four stages, done in order. Stage 0 changes no visible behaviour. Player-facing 
 | Stages and gates | `campaign/fish/tutorial/FishingIntro` (done) | New stage order; one named predicate per gate. See [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishtutorial). |
 | Job gates | `FishJob`, `FleetQuestSpawner`, `FleetQuest`, `CatchReleaseDistressProvider` (done) | All read `FishingIntro.isOpenForWork()`, true once step 3 is complete. |
 | Shelves | `shop/ShopGroup` (done) | The per-shelf tutorial gate is gone; the ability check stays. |
-| Lesson price | `shop/ShopLesson` (done) | Its own entry for the first `harpoon_recharge_time` rung prices it at 0 credits and one specimen of the requirement it is given, without `ShopPricing`, so nothing is generated or cached. `FishingIntro.createShopLesson` passes the step 2 pattern. |
+| Lesson price | `shop/ShopLesson` (done) | Its own entry for the first `harpoon_charges` rung prices it at 0 credits and one specimen of the requirement it is given, without `ShopPricing`, so nothing is generated or cached. `FishingIntro.createShopLesson` passes the step 2 pattern. |
 | Tutorial shop | `shop/FishShopDialog`, `ShopLesson`, `ShopRowPlugin`, `ui/UiTour` (done) | Lesson mode through `FishShopDialog(OnClose, ShopLesson)`: one purchasable entry, Leave and Escape locked until it is owned, relocked by undo, the step overlay. Contract in [UI.md](UI.md#tutorial-shop). |
 | Conversation | `data/campaign/rules.csv`, `dialogue/rules/CatchReleaseCMD` (done) | Step 2 hand-in without `takeTarget`, shop opened from the flow, a `CatchReleaseFisherResume` row that continues into step 4, a resume row for a broken-off step 3. Rows in [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishtutorial). |
 | T1 rewards | `fisherman/chain/TreasureRumour`, `FishermanChain` (done) | Schematic, range data and shopping-list mark in `equip`, run by the accepted reply after its text; credits and the rumour extension in `complete`; `skip` pays what is still owed, each part once. The lens purchase no longer gates the chain. See [ARCHITECTURE.md](ARCHITECTURE.md#campaignfishfisherman). |

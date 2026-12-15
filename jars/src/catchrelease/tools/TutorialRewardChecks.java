@@ -199,7 +199,7 @@ public final class TutorialRewardChecks {
         FishingIntro.skip(null);
         require(abilities.contains(TutorialConstants.ROD)
                 && abilities.containsAll(List.of(TutorialConstants.DEEP_GEAR)), "skip left out tutorial gear");
-        require(ShopLesson.isRungOwned(), "skip left out the cooldown tier");
+        require(ShopLesson.isRungOwned(), "skip left out the harpoon charge tier");
         require(FishingIntro.isComplete(), "skip did not graduate");
 
         int lessons = TutorialConstants.FREE_COMMONS;

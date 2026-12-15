@@ -23,7 +23,7 @@ public class ShopLesson {
         }
     }
 
-    public static final String STAT_ID = StatIds.HARPOON_RECHARGE_TIME;
+    public static final String STAT_ID = StatIds.HARPOON_CHARGES;
     public static final ShopGroup SHELF = ShopGroup.HARPOON;
     public static final int STEPS = 4;
 

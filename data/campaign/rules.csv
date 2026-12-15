@@ -3697,7 +3697,7 @@ Another wave to someone off-screen gets him handed a beaten dataslate.
 
 ""Chances are, you missed a few times on that run. Hope it wasn't too frustrating, helming the harpoon is a skill learned across cycles. There's ways to make it easier, though."" he tips the dataslate towards you, then taps a few buttons.
 
-""I've had your transponder registered with the outfitter. Have them shorten the harpoon's recharge first.""","0:catchrelease_introShopLook:""What's an outfitter?""
+""I've had your transponder registered with the outfitter. Have them add a harpoon charge first.""","0:catchrelease_introShopLook:""What's an outfitter?""
 100:catchrelease_introShopOpen:""Let's have a look.""","edited ingame - for review - changes: text"
 catchrelease_introDeepResume,DialogOptionSelected,"$option == catchrelease_fisherIntro score:66
 CatchReleaseCMD tokens
@@ -3728,7 +3728,7 @@ $catchreleaseStage == 4
 catchrelease_introLessonDone,DialogOptionSelected,"$option == catchrelease_introLessonDone
 CatchReleaseCMD tokens
 $catchreleaseStage == 4
-$catchreleaseLessonRungOwned","AddTextSmall ""Outfitter unlocked"" highlight","""That'll shorten the wait between shots."" The Fisherman closes the outfitter's books. ""The rest of the stock's open to you now. Have a look whenever you hail me. I've something else for you first, though.""",0:catchrelease_introTurnIn4_continue:Continue,
+$catchreleaseLessonRungOwned","AddTextSmall ""Outfitter unlocked"" highlight","""That's one more shot before you're waiting on a recharge."" The Fisherman closes the outfitter's books. ""The rest of the stock's open to you now. Have a look whenever you hail me. I've something else for you first, though.""",0:catchrelease_introTurnIn4_continue:Continue,
 catchrelease_introDeepGear,DialogOptionSelected,$option == catchrelease_introDeepGear,CatchReleaseCMD giveDeepGear,"The next equipment transfer brings a bank of articulated projectors on a reinforced frame, followed by a massive harpoon launcher, heavy enough to require both cargo booms. Your deck officer calls for another crew to help with the mounting.
 
 ""Breach Lights,"" the Fisherman says, indicating the projectors. ""They work the fabric until we can reach a pattern without opening a full rupture. That's what the harpoon is for.""",0:catchrelease_introDeepResume_continue:Continue,
