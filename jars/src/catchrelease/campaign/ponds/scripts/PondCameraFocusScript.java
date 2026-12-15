@@ -162,7 +162,7 @@ public class PondCameraFocusScript implements EveryFrameScript {
     protected boolean isViewportSnapEnabled() {
         Boolean enabled = LunaSettings.getBoolean("catchrelease", PondConstants.VIEWPORT_SNAP_SETTING);
 
-        return !Setting.REDUCED_EFFECTS.enabled() && (enabled == null || enabled);
+        return !Setting.REDUCED_EFFECTS.enabled() && Boolean.TRUE.equals(enabled);
     }
 
     protected boolean isOutOfSight() {

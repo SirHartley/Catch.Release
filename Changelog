@@ -21,6 +21,7 @@ Adjusted - Open ruptures show layers of drifting cloud inside
 Adjusted - Rupture shaders compile while the game loads, not when the first rupture opens
 Adjusted - Off-screen ripples and Fisherman lamps are no longer drawn
 Adjusted - Lower frame cost for epic and legendary trails out of lamplight
+Adjusted - Setting "Snap viewport to open ponds" is now off by default
 Fixed - Ripple and rupture shaders no longer cause stutter and VRAM growth
 Fixed - Closed ruptures no longer keep their ripples in memory and the save
 Fixed - The aquarium no longer slows every frame looking for the colony screen
