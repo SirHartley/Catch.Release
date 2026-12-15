@@ -241,7 +241,7 @@ An escort cruiser for the battle line. Two Breach Lights are built into the hull
 - [x] 5.1 Data. Implemented; see [ARCHITECTURE.md](ARCHITECTURE.md#combatsalvage). The sprite is `graphics/catchrelease/ships/lyne_drone.png` (32×30), a copy of the drone art.
   - LYNE drone fighter hull: unarmed, fast, nimble, low hull, `munitions_drone.png`.
   - Its variant and a `wing_data.csv` row: 5 drones, very short refit.
-  - Two `builtInWings` on the Reliquary.
+  - One `builtInWings` entry on the Reliquary.
 - [ ] 5.2 **Spike**, all three in the simulator:
   - `ShipAPI.setHulkChanceOverride` on enemy fighters;
   - topping up `timeBeforeFade` by reflection (`ReflectionUtils`) once a second;
