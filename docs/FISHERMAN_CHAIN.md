@@ -1,6 +1,6 @@
 # Fisherman follow-up chain
 
-**Status: approved design, implemented in Stages 0–5.** The player-facing text of Stages 1–5 still awaits the Editor pass (subtasks 1.9, 3.10, 4.7, 5.7), and two open questions remain. This document records the author's decisions for the quest chain that follows the tutorial, plus the open questions and the work each step needed. Read it before revising any of these quests.
+**Status: approved design, implemented in Stages 0–5.** The player-facing text of Stages 1–5 still awaits the Editor pass (subtasks 1.9, 3.10, 4.7, 5.7), and no open questions remain. This document records the author's decisions for the quest chain that follows the tutorial, plus the open questions and the work each step needed. Read it before revising any of these quests.
 
 It does not govern lore, prose or rules structure. [LORE.md](LORE.md) remains the authority on facts, knowledge limits and voice. [DIALOGUE.md](DIALOGUE.md) owns the text workflow, and [RULES_WRITING.md](RULES_WRITING.md) owns conversation structure. Text described here is a brief, not approved dialogue. The deferred [Needle quest concept](NEEDLE_QUEST_CONCEPT.md) follows after this chain; see [Ships](#ships).
 
@@ -210,7 +210,7 @@ Decided 2026-12-14: the basic tutorial teaches no coherence (too much to start, 
 - Names are recorded from the first rumour heard, before the list appears, at the single path every rumour is published through.
 - Catching a legendary changes its entry to the species' real name.
 - The existing legendary rumour intel shows the told name too, not the species' real name (`FishRumors.getStrangerDisplayName` today).
-- The intel concludes once every legendary has been caught (six today). What happens then is decided later.
+- The intel concludes once every legendary has been caught (six today). Nothing else happens then; the catch itself unlocks the "Legendary Fishing Skills" achievement (`Achievements.EVERY_TALE`, decided 2026-12-16).
 
 **Work.** Implemented in Stage 5 (`LegendaryHunt`, `FishRumors.Saved.toldName`, Reployment Bays); see [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -223,8 +223,10 @@ Each caught legendary is reported to the Fisherman during a later visit, one con
 2. The Stigmata blueprint.
 3. The Reliquary blueprint.
 4. The Monstrance blueprint.
-5. Nothing yet.
-6. Nothing yet.
+5. Nothing.
+6. Nothing.
+
+The fifth and sixth reports stay unpaid (decided 2026-12-16).
 
 **Skipping the chain.** A legendary reported before T4 skips every chain step still open and pays what those steps would have paid, plus the first report's Monstrance hull. The skipped steps are marked complete and never come up again. For example:
 - After T1: T2's Stigmata and Needle Sensor schematic, T3's range data and the Reliquary hull, then the Monstrance hull.
@@ -249,8 +251,7 @@ The names are decided; the quoted notes are the author's meaning for each name, 
 
 ## Open questions
 
-1. **What concluding "Hunting the legendary fish" brings.** It ends once every legendary is caught; the payoff is decided later.
-2. **The fifth and sixth legendary report rewards.** Both are empty for now.
+None. The last two were decided on 2026-12-16: concluding "Hunting the legendary fish" brings nothing beyond the [achievement](#t4-listen-for-rumours), and the fifth and sixth [legendary reports](#legendary-reports) stay unpaid.
 
 ## Implementation plan
 
@@ -338,7 +339,7 @@ Each stage is one pull request and depends on the stages before it. Within a sta
 - [x] 5.3 The existing legendary rumour intel shows the told name.
 - [x] 5.4 The "Listen for rumours" intel, completed by the first legendary report.
 - [x] 5.5 Legendary reports: one per caught legendary in turns, the ordered rewards, and skipping the open chain steps.
-- [x] 5.6 "Hunting the legendary fish": the question-mark list, told and real names, and concluding once every legendary is caught. The payoff is still open.
+- [x] 5.6 "Hunting the legendary fish": the question-mark list, told and real names, and concluding once every legendary is caught.
 - [ ] 5.7 Text through the Editor process, then the dialogue and rules checks. The checks pass; the Editor pass is pending.
 
 **Side errand: thin fabric.**
