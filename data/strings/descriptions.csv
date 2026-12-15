@@ -1,11 +1,23 @@
 id,type,text1,text2,text3,text4,text5,notes
-catchrelease_harpoon_ship,SHIP,"A heavy tug refitted around a fishing harpoon launcher and the deck crews who keep it working. Its recovery gear turns a spent harpoon round in the time it takes to bring the catch aboard, so a crew that finds its mark rarely waits on the launcher.",,,,,
+catchrelease_harpoon_ship,SHIP,"The Stigmata-class harpoon tug is a fast destroyer built around a heavy fishing harpoon. Under Breach Lights, the ROD in its head takes hold of a pattern and brings it across. Fired into a hull, the same head anchors a line, and a light enough ship goes wherever the tug goes. Crews haul stern-first with the line running past the hull, so the shield is built to swing right round. After a hit, the recovery gear has the harpoon back in the launcher before the catch is aboard.
+
+Like the Ox, it carries a drive field that lets a fleet hold a higher burn, though not on sustained burn. In battle it drags exposed enemies into friendly guns or hauls damaged friends clear. Outside the Fisherman's fleet, the class is mostly flown by skippers who once crewed for him.
+
+Aboard a harpooned ship, the crew rarely see more of the tug than its harpoon head, buried in a bulkhead. Each head is stamped with the tug's service number, and claims offices have learned to start there.",,,,,
 catchrelease_harpoon,WEAPON,"The Stigmata's fishing harpoon is quite capable of punching through a ship's armour. Once embedded, its ROD head anchors a tether between the two ships. The line pays out no further than the distance at impact; which ship ends up towing the other depends on their mass and thrust.
 
 Shields deflect the head. Firing again releases the tether.",,,,,
 catchrelease_tug_drive,SHIP_SYSTEM,"Briefly increases the tug's mass, acceleration and turning ability, helping it pull a tethered ship off course. The extra power comes with a conspicuous engine flare.",Movement,Increases mass and manoeuvrability for towing.,,,
 catchrelease_breach_lights,SHIP_SYSTEM,"Spools the reactor to drive the ship's Breach Lights. Each light turns toward the point the ship is aiming at, and a light held on one spot for a moment opens a breach there. Patterns surface in the breach and drift for a few seconds. An enemy ship that touches one loses its shield or phase cloak and cannot raise it again for a second. Enemy fighters and missiles that touch one are destroyed. The lights build hard flux while they are on.",Special,A light held on one spot opens a breach. Its patterns drop enemy shields and phase cloaks.,,,
-catchrelease_lamp_ship,SHIP,"A trawler rebuilt to carry Breach Lights well beyond what an ordinary rig can power. Its lens arrays spread each beam into a wide fan, opening a broad stretch of open space for every crew in the fleet to work.",,,,,
-catchrelease_rod_ship,SHIP,"A tender with deep bays, handling frames and launch racks for a full swarm of LYNE drones. Its deck crews service every drone that comes home and send the whole swarm straight back out.",,,,,
+catchrelease_lamp_ship,SHIP,"A slow, heavily built cruiser carrying two Breach Lights in round housings either side of its reactor bulb, one for each flank. Lens arrays spread each beam into a wide fan. The fan sweeps more slowly than a spot, but the breach it tears in open space is wide enough for every crew in the fleet to work.
+
+In a fleet action it escorts the battle line. A light held on one spot opens a breach there, and the patterns that surface in it knock out the shield or phase cloak of any enemy ship they touch. Enemy fighters and missiles that touch them are destroyed. The lights build hard flux for as long as they burn.
+
+Breach Lights are prohibited equipment, and few ships draw a patrol faster than one built around two of them. Luddic Path broadcasts call it Moloch's lantern. Safety rules for lamp work require a head count before the lights go on and another after they go off. The second count has never come up short.",,,,,
+catchrelease_rod_ship,SHIP,"The Reliquary is a slow, roomy carrier cruiser that gives its only flight deck to a swarm of LYNE drones. A large crew keeps them serviced. Its heavy lifting gear brings up more bycatch than an ordinary rig, and the rarer finds can be whole hulls.
+
+In battle each drone clamps onto a wrecked fighter and tows it back to the bays for repair. The tender then launches whatever it has restored as wings of its own. A fighter lost on one of those sorties is not replaced.
+
+Yards build new ones from plans annotated throughout in at least a dozen hands. Every note carries the same initials. Most Reliquaries in service are old, and second-hand ones sell slowly. Few carrier captains want a wing without guns.",,,,,
 catchrelease_lyne_drone,SHIP,"This fighter-sized LYNE drone retrieves wrecked enemy fighters for its tender. Salvage clamps hold the wreck during the tow; repairs are left to the crew aboard ship.",,,,,
 catchrelease_salvage_launch,SHIP_SYSTEM,"Launches all repaired fighters from the salvage bays. They form wings of the usual size, or smaller wings if too few are available. They return for rearming or when recalled, and can be launched again. Destroyed fighters are not replaced.",Fighters,Launches all repaired salvage fighters.,,,
