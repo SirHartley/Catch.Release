@@ -76,6 +76,7 @@ Adjusted - Tutorial: the second catch pays for your first harpoon charge upgrade
 Adjusted - Tutorial: the outfitter lesson shows where to click and stays open until you buy it
 Adjusted - Tutorial: no lesson asks for a catch from low-coherence space anymore
 Adjusted - Tutorial: the lights lesson's fish is certain on the 3rd valid catch (was 5th)
+Fixed - Tutorial: range data fish are now also certain on the 3rd valid catch
 Adjusted - Tutorial skip also covers the treasure rumour and pays its rewards
 Adjusted - Tutorial skip grants the harpoon charge upgrade the outfitter lesson gives
 Adjusted - The tutorial skip setting turns on when you finish the treasure rumour, not at the last lesson

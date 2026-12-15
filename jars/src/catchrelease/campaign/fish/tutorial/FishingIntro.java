@@ -805,6 +805,8 @@ public class FishingIntro {
             if (!ask.matches(caught)) continue;
 
             relevant = true;
+            // each lesson species gets its own third-catch guarantee
+            if (FishCurrency.count(ask) <= ask.count) target.qualifyingCatches = 0;
             break;
         }
         if (!relevant) return;
@@ -821,47 +823,58 @@ public class FishingIntro {
                                                        CatchImplement implement,
                                                        LocationAPI where,
                                                        String planterId) {
-        Target target = getTarget();
-        FishSpec wanted = getProtectedTarget(target);
-        if (rolled == null || wanted == null || rolled.rarity != wanted.rarity) return rolled;
-        if (!isTargetAvailable(target, wanted, method, implement, where)) return rolled;
+        if (rolled == null) return rolled;
         if (planterId != null && !TutorialConstants.TARGET_KEY.equals(planterId)) return rolled;
+
+        Target target = getTarget();
+        List<FishSpec> wanted = getProtectedTargets(target, rolled.rarity, method, implement, where);
+        if (wanted.isEmpty()) return rolled;
         if (target.qualifyingCatches < TutorialConstants.TARGET_PROTECTION_CATCHES - 1) {
             return rolled;
         }
+        for (FishSpec spec : wanted) {
+            if (spec.id.equals(rolled.id)) return rolled;
+        }
 
-        return wanted;
+        return wanted.get(0);
     }
 
     public static void recordCatchForTargetProtection(FishCatch caught, LocationAPI where) {
         Target target = getTarget();
-        if (caught == null) return;
-
-        FishSpec wanted = getProtectedTarget(target);
-        FishSpec landed = caught.getSpec();
-        if (wanted == null || landed == null || landed.rarity != wanted.rarity) return;
-        if (wanted.id.equals(landed.id)) return;
-        if (!isTargetAvailable(target, wanted, caught.method, caught.implement, where)) return;
+        FishSpec landed = caught == null ? null : caught.getSpec();
+        if (landed == null) return;
+        if (target != null && target.speciesIds != null && target.speciesIds.contains(landed.id)) return;
+        if (getProtectedTargets(target, landed.rarity, caught.method, caught.implement, where).isEmpty()) {
+            return;
+        }
 
         target.qualifyingCatches = Math.min(
                 TutorialConstants.TARGET_PROTECTION_CATCHES - 1,
                 target.qualifyingCatches + 1);
     }
 
-    protected static FishSpec getProtectedTarget(Target target) {
-        if (target == null || target.landed || target.anySpecies) return null;
-        if (target.stage != LIGHTS) return null;
-        if (target.speciesIds == null || target.speciesIds.size() != 1) return null;
+    // still missing lesson species of this rarity that could spawn here with this implement
+    protected static List<FishSpec> getProtectedTargets(Target target, FishRarity rarity,
+                                                        FishLogEntry.Method method,
+                                                        CatchImplement implement,
+                                                        LocationAPI where) {
+        List<FishSpec> wanted = new ArrayList<>();
+        if (target == null || target.landed || target.anySpecies || target.speciesIds == null) return wanted;
+        if (target.stage != LIGHTS && target.stage != CHARTS) return wanted;
+        if (!matchesTargetMethod(target, method, implement)) return wanted;
 
-        return FishSpecLoader.getFishSpec(target.speciesIds.get(0));
-    }
+        List<FishRequirement> asks = getAsks(target);
+        for (int i = 0; i < target.speciesIds.size() && i < asks.size(); i++) {
+            FishRequirement ask = asks.get(i);
+            if (FishCurrency.count(ask) >= ask.count) continue;
 
-    protected static boolean isTargetAvailable(Target target, FishSpec wanted,
-                                               FishLogEntry.Method method,
-                                               CatchImplement implement,
-                                               LocationAPI where) {
-        return matchesTargetMethod(target, method, implement)
-                && FishRanges.matches(wanted, where, implement);
+            FishSpec spec = FishSpecLoader.getFishSpec(target.speciesIds.get(i));
+            if (spec == null || spec.rarity != rarity || !FishRanges.matches(spec, where, implement)) continue;
+
+            wanted.add(spec);
+        }
+
+        return wanted;
     }
 
     protected static boolean matchesTargetMethod(Target target,
