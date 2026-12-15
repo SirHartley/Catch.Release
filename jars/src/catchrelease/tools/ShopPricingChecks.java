@@ -404,10 +404,10 @@ public final class ShopPricingChecks {
 
     private static void lessonPrice(Fixture fixture) {
         UpgradeStat stat = new UpgradeStat();
-        stat.id = StatIds.HARPOON_RECHARGE_TIME;
+        stat.id = ShopLesson.STAT_ID;
         stat.maxLevel = 4;
         UpgradeStat other = new UpgradeStat();
-        other.id = StatIds.HARPOON_CHARGES;
+        other.id = StatIds.HARPOON_RECHARGE_TIME;
         other.maxLevel = 4;
         FishRequirement brought = new FishRequirement();
         brought.speciesId = FishSpecLoader.getAllFishSpecs().get(0).id;
