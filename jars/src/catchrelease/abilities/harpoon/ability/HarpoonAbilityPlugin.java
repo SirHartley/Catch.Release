@@ -162,7 +162,7 @@ public class HarpoonAbilityPlugin extends BaseChargedSkillshotAbility {
         if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle(spec.getName());
         else tooltip.addSpacer(-10f);
 
-        tooltip.addPara("Hooks fish exposed by ruptures or breach lamps, pushing them back on impact.", pad);
+        tooltip.addPara("Hooks fish exposed by ruptures or Breach Lights, pushing them back on impact.", pad);
 
         tooltip.addPara("Charges: %s    Recharge: %s per charge", pad, highlight,
                 getCharges() + "/" + getMaxCharges(),

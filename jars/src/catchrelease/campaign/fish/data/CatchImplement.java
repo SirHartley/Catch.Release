@@ -7,7 +7,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 public enum CatchImplement {
 
     POND("a pond"),
-    BREACH_LAMP("a breach lamp"),
+    BREACH_LAMP("a Breach Light"),
     UNKNOWN("nothing anyone wrote down");
 
     public final String name;

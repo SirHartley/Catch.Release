@@ -623,7 +623,7 @@ The projectile is large enough to damage a ship conventionally. The Fisherman ma
 
 **Existing dialogue — `catchrelease_introDeepResume_continue`, after the equipment transfer:**
 
-> "There's a ROD in the head. Once you've got a return under the lights, put the harpoon into it and the ROD takes hold. The return trace brings your catch across."
+> "There's a ROD in the head of that harpoon. Once you've got a return under the lights, put the harpoon into it and the machine takes hold. The return trace brings your catch across."
 >
 > Your deck officer asks about the launcher controls. "Have your gunnery officer show them, Captain. Same precautions you'd take with anything that heavy."
 
@@ -738,7 +738,7 @@ Show that through his priorities and omissions, not a confession, villainous smi
 
 **Existing dialogue — `catchrelease_introTurnIn2`, the first catch hand-in:**
 
-> The Fisherman stops a crewman from taking the catch below. "Leave it here a moment. Captain ought to have a proper look at the first one."
+> He stops a crewman from taking the catch to the freezers. "Leave it here a moment. Captain ought to have a proper look at the first one."
 >
 > He turns back to you. "Well done. How did you find it?"
 
@@ -866,7 +866,7 @@ Neither characters nor narration comment on the coat's spatial inconsistency.
 >
 > Crablobab reaches into his coat, past a rack of boxed merchandise, and produces a little display tile. A chicken marches across the screen, vanishes around one edge, and promptly returns from the other.
 >
-> "No Sonar Head? Follow him instead. Goes where the catch goes. If you've got a head that shows the fish, he'll leave that to the fish."
+> "No Sonar Head? Follow him instead. Goes where the catch goes. If you've got equipment that shows the fish, he'll leave the show to the fish."
 >
 > He turns the tile toward you. "Very important: not a fish. If he were a fish, I'd have to charge you for the fish."
 >
@@ -1332,11 +1332,11 @@ They are not universally stupid or fascist parody officers. Write a Hegemony off
 >
 > $HeOrShe looks up.
 >
-> "That isn't an invitation to come and collect it."
+> "This isn't an invitation to come and collect it."
 
 (`catchrelease_harpoonedCommsHeg`)
 
-> “The first incident may have been an accident. The second is deliberate.” … “Weapons are authorized.”
+> “The first incident may have been an accident. This one is deliberate.” … “Weapons are authorized.”
 
 (`catchrelease_fineDemandRepeatHeg`)
 
@@ -1369,7 +1369,7 @@ Keep the menace professional. The funniest Tri-Tachyon line is often an invoice.
 
 (`catchrelease_harpoonedCommsTT`)
 
-> “You've done it twice. That does simplify things. Your fleet is now recorded as deliberately hostile to Tri-Tachyon assets. I expect the consequences will be considerably less routine.”
+> “You've done it twice. That does simplify things. Your fleet is now recorded as deliberately hostile to Tri-Tachyon assets. I expect the consequences will be considerably less... routine.”
 
 (`catchrelease_fineDemandRepeatTT`)
 
@@ -1413,7 +1413,7 @@ The current Church lines are the reference standard for this faction. A rewrite 
 
 (`catchrelease_lampGunsLC`)
 
-> “We took payment for the hull and said nothing about the gear that made the hole. That was a courtesy, and you have shown us what it bought.”
+> “We took payment for the hull and said nothing about the machine that made the hole. That was a courtesy, and you have shown us what it bought.”
 
 (`catchrelease_fineDemandRepeatLC`)
 
@@ -1474,7 +1474,7 @@ Bureaucratic complexity can be comic without making League officers buffoons.
 
 (`catchrelease_fineDemandLeague`)
 
-> "We're proceeding to inspection, Captain. Power down. The team will need your records, and they'll seize all catch aboard, including packed crates. I'll send the authorization so you know what to expect."
+> "We're proceeding to inspection, Captain. Power down. The team will need your records, and they'll seize all catch aboard. I'll send the authorization so you know what to expect."
 
 (`catchrelease_lampScanLeague`)
 
@@ -1503,7 +1503,7 @@ Avoid cartoon fascist speeches.
 
 (`catchrelease_harpoonedCommsDiktat`)
 
-> "Your equipment will be inspected and all catch aboard seized, including packed crates. Shut it down now. I will not repeat the order while our people are crossing."
+> "Your equipment will be inspected and all catch aboard seized. Shut it down now. I will not repeat the order while our people are crossing."
 
 (`catchrelease_lampScanDiktat`)
 

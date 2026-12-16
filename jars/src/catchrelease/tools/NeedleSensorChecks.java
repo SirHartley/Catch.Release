@@ -33,6 +33,8 @@ import static catchrelease.tools.FishingParityChecks.proxy;
 
 public final class NeedleSensorChecks {
 
+    private static final float PULSE = NeedleSensor.INTERVAL_MIN + 1f;
+
     private static int checks;
 
     private static class Lamps extends SearchlightAbilityPlugin {
@@ -176,7 +178,7 @@ public final class NeedleSensorChecks {
             var escort = f.fish("escort", FishRarity.RARE, false);
             escort.orbit = jack.getMote();
             new LegendaryEscapeChecks.Fish(f.env, "phantom", true, null);
-            f.run(7f);
+            f.run(PULSE);
             check(f.sensor.emitted.size() == 3, "only rare, epic and dormant legendary produce rings");
             check(!f.sensor.isEligible(imposter.getMote()) && !f.sensor.isEligible(awake.getMote()),
                     "Longliner and provoked legendaries excluded");
@@ -210,7 +212,7 @@ public final class NeedleSensorChecks {
             f.run(20f);
             check(f.sensor.emitted.isEmpty(), "pause does not advance cadence");
             f.paused = false;
-            f.run(2f);
+            f.run(PULSE - 5f);
             check(f.sensor.emitted.size() == 1, "inactive ability advances passive sensor");
             var ring = f.sensor.emitted.get(0);
             f.paused = true;
@@ -223,32 +225,32 @@ public final class NeedleSensorChecks {
             check(!f.sensor.isEnabled(), "spool-down still suppresses passive sensor");
             f.lamps.state(false, 0f);
             f.paused = false;
-            f.run(7f);
+            f.run(PULSE);
             check(f.sensor.emitted.size() == 2, "fresh delay after lights turn off");
             ring = f.sensor.emitted.get(1);
             TackleManager.fit(Tackle.Fit.SEARCHLIGHT, Tackle.NONE);
             check(ring.isExpired(), "unfit kills existing rings without waiting for scan");
             f.sensor.advance(0f);
             f.fit();
-            f.run(7f);
+            f.run(PULSE);
             ring = f.sensor.emitted.get(2);
             f.location = proxy(LocationAPI.class, (p, m, a) -> { throw new AssertionError(m); });
             check(ring.isExpired(), "location change kills old ring");
             f.sensor.advance(0f);
             f.location = f.env.system;
-            f.run(7f);
+            f.run(PULSE);
             ring = f.sensor.emitted.get(3);
             f.hyperspace = true;
             check(ring.isExpired() && !f.sensor.isEnabled(), "disabled in hyperspace");
             f.hyperspace = false;
             f.sensor.clear();
-            f.run(7f);
+            f.run(PULSE);
             ring = f.sensor.emitted.get(4);
             f.installed = null;
             check(ring.isExpired(), "removed/replaced ability retires its effects");
             f.installed = f.lamps;
             f.sensor.clear();
-            f.run(7f);
+            f.run(PULSE);
             ring = f.sensor.emitted.get(5);
             fish.expired = true;
             check(ring.isExpired(), "removed fish retires its effects");

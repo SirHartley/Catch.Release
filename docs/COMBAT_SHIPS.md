@@ -16,7 +16,7 @@ All three are midline, with their stats in `ship_data.csv`. The Stigmata has its
 
 ## Stigmata: harpoon tug
 
-A fast destroyer with classic midline stats, a 180° omni shield (it hauls with its stern to the catch, so the shield must swing round), one modular launch bay, three small ballistic turrets and a built-in medium mount for the harpoon (`WS0001`: angle −59.5, arc 190). The mount's default angle lets the rope run past the hull while the tug burns straight away from its target.
+A fast destroyer with classic midline stats, a 180° omni shield (it hauls with its stern to the catch, so the shield must swing round), one modular launch bay, three small ballistic turrets and a built-in medium mount for the harpoon (`WS0001`: angle −59.5, arc 190). The mount's default angle lets the rope run past the hull while the tug burns straight away from its target. No `CIVILIAN` hint (removed 2026-12-16), for the reason given under the [Monstrance](#monstrance-breach-trawler).
 
 ### Tug hullmod
 
@@ -241,7 +241,7 @@ An escort cruiser for the battle line. Two Breach Lights are built into the hull
 - [x] 5.1 Data. Implemented; see [ARCHITECTURE.md](ARCHITECTURE.md#combatsalvage). The sprite is `graphics/catchrelease/ships/lyne_drone.png` (32×30), a copy of the drone art.
   - LYNE drone fighter hull: unarmed, fast, nimble, low hull, `munitions_drone.png`.
   - Its variant and a `wing_data.csv` row: 5 drones, very short refit.
-  - Two `builtInWings` on the Reliquary.
+  - One `builtInWings` entry on the Reliquary.
 - [ ] 5.2 **Spike**, all three in the simulator:
   - `ShipAPI.setHulkChanceOverride` on enemy fighters;
   - topping up `timeBeforeFade` by reflection (`ReflectionUtils`) once a second;

@@ -37,7 +37,7 @@ catchrelease_legendary_quorum,The Quorum,Landed the Quorum.,,catchrelease.achiev
 catchrelease_legendary_false_dawn,False Dawn,Landed False Dawn.,,catchrelease.achievements.EventAchievement,,SPOILER,LEGENDARY
 catchrelease_legendary_longliner,The Imposter,Landed the Imposter.,,catchrelease.achievements.EventAchievement,,SPOILER,LEGENDARY
 catchrelease_legendary_abyssal_ghost_manta,Abyssal Ghost Manta,Landed the Abyssal Ghost Manta.,,catchrelease.achievements.EventAchievement,,SPOILER,LEGENDARY
-catchrelease_everyTale,Every Tale Told,Landed every legendary fish.,,catchrelease.achievements.EventAchievement,,VISIBLE,LEGENDARY
+catchrelease_everyTale,Legendary Fishing Skills,Landed every legendary fish.,,catchrelease.achievements.EventAchievement,,VISIBLE,LEGENDARY
 catchrelease_notAScratch,Not a Scratch,Landed an Exceptional legendary fish.,,catchrelease.achievements.EventAchievement,,VISIBLE,EPIC
 catchrelease_wrongBoat,Wrong Boat,Unmasked the Imposter.,,catchrelease.achievements.EventAchievement,,SPOILER,RARE
 catchrelease_incidentReport,Incident Report,Put a harpoon into another ship.,,catchrelease.achievements.EventAchievement,,VISIBLE,COMMON
