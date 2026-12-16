@@ -109,6 +109,14 @@ public class ShopFishPayments {
         return false;
     }
 
+    public static boolean canPayFromCore(FishRequirement req) {
+        for (FishSpec spec : FishSpecLoader.getAllFishSpecs()) {
+            if (ordinary(spec) && req.couldBeSatisfiedBy(spec) && livesInCore(spec)) return true;
+        }
+
+        return false;
+    }
+
     protected static boolean ordinary(FishSpec spec) {
         return spec != null && spec.id != null && spec.spawnWeight > 0f
                 && spec.rarity != null && spec.rarity != FishRarity.LEGENDARY

@@ -63,9 +63,19 @@ public class ShopPricing {
     public static Price getPrice(Tackle tackle) {
         if (tackle == null || tackle == Tackle.NONE) return null;
 
-        int credits = getCredits(tackle);
-        return new Price(Math.round(credits * Setting.EQUIPMENT_COST.mult()),
-                getPayment("tackle:" + tackle.name(), (credits - 20000) / 5000, tackle.corePayment));
+        return new Price(Math.round(getCredits(tackle) * Setting.EQUIPMENT_COST.mult()),
+                getPayment(getKey(tackle), getBand(tackle), tackle.corePayment));
+    }
+
+    // a quest's schematic needs a payment the core can fill: an unrolled one will be, a saved one is checked
+    public static boolean isCorePayable(Tackle tackle) {
+        FishRequirement saved = getPayments().get(getKey(tackle));
+
+        return saved == null || ShopFishPayments.canPayFromCore(saved);
+    }
+
+    public static void rollCorePayment(Tackle tackle) {
+        getPayment(getKey(tackle), getBand(tackle), true);
     }
 
     public static int getCredits(UpgradeStat stat, int targetLevel) {
@@ -90,15 +100,26 @@ public class ShopPricing {
         };
     }
 
+    protected static String getKey(Tackle tackle) {
+        return "tackle:" + tackle.name();
+    }
+
+    protected static int getBand(Tackle tackle) {
+        return (getCredits(tackle) - 20000) / 5000;
+    }
+
     public static boolean isMaxed(UpgradeStat stat) {
         return stat != null && stat.maxLevel > 0 && stat.level >= stat.maxLevel;
     }
 
     @SuppressWarnings("unchecked")
+    protected static Map<String, FishRequirement> getPayments() {
+        return (Map<String, FishRequirement>) Global.getSector().getPersistentData()
+                .computeIfAbsent(PAYMENTS_KEY, ignored -> new LinkedHashMap<>());
+    }
+
     protected static FishRequirement getPayment(String key, int band, boolean coreOnly) {
-        Map<String, Object> data = Global.getSector().getPersistentData();
-        Map<String, FishRequirement> payments = (Map<String, FishRequirement>)
-                data.computeIfAbsent(PAYMENTS_KEY, ignored -> new LinkedHashMap<>());
+        Map<String, FishRequirement> payments = getPayments();
         FishRequirement saved = payments.get(key);
         if (saved != null) return saved;
 

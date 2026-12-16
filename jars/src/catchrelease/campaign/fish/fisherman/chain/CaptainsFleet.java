@@ -26,6 +26,7 @@ import catchrelease.campaign.fish.legendary.EpicHunt;
 import catchrelease.campaign.fish.legendary.LegendaryStarAvoidance;
 import catchrelease.campaign.fish.legendary.QuestEpicListener;
 import catchrelease.campaign.fish.ships.FishingShips;
+import catchrelease.campaign.fish.shop.ShopPricing;
 import catchrelease.campaign.fish.shop.ShopSchematics;
 import catchrelease.campaign.fish.tackle.Tackle;
 import catchrelease.campaign.fish.tackle.TackleManager;
@@ -573,7 +574,8 @@ public final class CaptainsFleet {
     }
 
     // A harpoon module the player has no schematic for; failing that, any module. Ship modules are never stocked,
-    // quest-only modules have their own source, and the Needle Sensor is left for the Fisherman to give.
+    // quest-only modules have their own source, and the Needle Sensor is left for the Fisherman to give. Only modules
+    // whose fish payment the core can fill qualify, and an unrolled payment is rolled from core catches.
     protected static FishReward pickSchematic(Random random) {
         Set<String> reserved = FishRewardRoller.getReservedSchematicKeys();
         List<Tackle> harpoon = new ArrayList<>();
@@ -584,14 +586,19 @@ public final class CaptainsFleet {
             if (!tackle.stocked || tackle.questOnly) continue;
             if (!TackleManager.isUnlocked(tackle) || ShopSchematics.has(tackle)) continue;
             if (reserved.contains(ShopSchematics.getKey(tackle))) continue;
+            if (!ShopPricing.isCorePayable(tackle)) continue;
 
             any.add(tackle);
             if (tackle.fits(Tackle.Fit.HARPOON)) harpoon.add(tackle);
         }
 
         List<Tackle> pool = harpoon.isEmpty() ? any : harpoon;
+        if (pool.isEmpty()) return null;
 
-        return pool.isEmpty() ? null : FishReward.tackleSchematic(pool.get(random.nextInt(pool.size())));
+        Tackle pick = pool.get(random.nextInt(pool.size()));
+        ShopPricing.rollCorePayment(pick);
+
+        return FishReward.tackleSchematic(pick);
     }
 
     // The epic was lost before anyone woke it: it goes, and the lamp count starts again.
