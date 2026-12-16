@@ -17,135 +17,71 @@ Added - Achievements: 64 MagicLib achievements, some of them hidden
 Added - Open ruptures have a bright torn edge that burns back and mends
 Added - Setting "Open pond look": Burning edge, Torn edge, Classic or Low animation (the old look)
 Adjusted - Updated to Starsector 0.98.5a
+Adjusted - Now requires PatchLib
 Adjusted - Open ruptures show layers of drifting cloud inside
-Adjusted - Rupture shaders compile while the game loads, not when the first rupture opens
-Adjusted - Off-screen ripples and Fisherman lamps are no longer drawn
-Adjusted - Lower frame cost for epic and legendary trails out of lamplight
+Adjusted - Better performance for ripples, Fisherman lamps and epic and legendary trails
 Adjusted - Setting "Snap viewport to open ponds" is now off by default
-Fixed - Ripple and rupture shaders no longer cause stutter and VRAM growth
+Adjusted - AddFish console command takes an ID or name, then quantity, quality and coherence
+Fixed - Ruptures and ripples no longer cause stutter and VRAM growth
 Fixed - Closed ruptures no longer keep their ripples in memory and the save
-Fixed - The aquarium no longer slows every frame looking for the colony screen
+Fixed - The aquarium no longer slows the game looking for the colony screen
 Fixed - Fish motes no longer pile up in systems you have left (legendaries stay)
-Fixed - Treasure no longer contains system weapons like the Minelayer
 Fixed - Clicking a fish, drone or harpoon no longer reads "defaultName not set"
 Fixed - A portrait's rank no longer goes blank after a quest map closes
 
 Fisherman
 Added - Treasure rumour: after the tutorial, find the Fisherman's lost chest near the core
-Added - Treasure rumour: the chest comes up on lamp catches there (30% each, certain on the 3rd, then every 2nd)
-Added - Treasure rumour: pays the Glitter Lens schematic and core fish range data up front
-Added - Treasure rumour: the compass inside pays the lens's credits (buying it is optional)
-Added - Treasure rumour: more bycatch until the compass is back, then for two more months
-Added - Lose the compass and the Fisherman tracks it down or pays you anyway
-Added - Thin fabric errand: next to the treasure rumour, bring the Fisherman any low-coherence catch for job rewards
+Added - Thin fabric errand: bring the Fisherman any low-coherence catch for job rewards
 Added - Captain's epic: a captain near the core whose Breach Lights failed needs yours
-Added - Captain's epic: lights within 6,000 units of the star show it after 15s, and again if lost
-Added - Captain's epic: pays a Stigmata, plus a harpoon schematic and 3 range data if landed
 Note - In survival the captain sells the Stigmata for 38,000 credits and waits until you can pay
-Added - Report back to the Fisherman for the Needle Sensor schematic
 Added - Wounded epic: hunt one circling a planet in an empty system near the core
-Added - Wounded epic: it swims at half speed once woken
-Added - Wounded epic: losing it or your lights restarts the hunt
-Added - Wounded epic: pays epic range data and a lead on a Reliquary for sale
 Added - A bar drunk trades his Reliquary for 3 epic fish, 2 with a story point
 Note - In survival he also wants the Reliquary's 95,000 credit berth fee
-Added - Listen for rumours: report your first legendary for a Monstrance
-Added - The next three legendary reports pay the three fishing ship blueprints
-Added - An early legendary report ends the earlier jobs and pays their rewards
+Added - Listen for rumours: legendary reports pay a Monstrance and the three fishing ship blueprints
 Added - "Hunting the legendary fish" intel lists the legendaries you know
 Added - Survival: fishing ships from the Fisherman's jobs come with 3 to 5 d-mods
 Added - Survival: the Fisherman sells back the exact fishing ship you lost, at the market price
 Added - Tutorial: the first catch walks you through the catch minigame step by step and cannot get away
-Added - Ask the Fisherman about fishing with Breach Lights (drop sustained burn first)
-Adjusted - Tutorial: the lights lesson is one system over, range data stays near the core
-Adjusted - Tidied Fisherman tutorial lines and the old captain's farewell
-Adjusted - The bar spacer asks to crew for you before sending you to the Fisherman
-Adjusted - Fisherman calls no longer describe what he did before answering
-Adjusted - "What is an upgrade?" now reads "How are upgrades different from equipment?"
-Adjusted - The tutorial makes clear the outfitter is the Fisherman's workshop
-Adjusted - New look for the Fisherman's lamps: soft warm beams with a pale purple heart, shadowed by planets
-Adjusted - The Fisherman and the captain now fly fishing ships
-Adjusted - Range data: picture tiles and a card for the selected chart
-Adjusted - Range data: a click selects a chart, the Buy button buys it
-Adjusted - Range data: closes with the game's Return button
-Adjusted - Survival: the tutorial wreck can no longer be recovered
+Added - Ask the Fisherman about fishing with Breach Lights
 Adjusted - New tutorial order: drones, then Breach Lights and Harpoon, the outfitter, range data
 Note - Finish the tutorial before updating a save that is partway through it
-Adjusted - Tutorial: the Breach Lights and Harpoon come with the first catch's hand-in
 Adjusted - Tutorial: the second catch pays for your first harpoon charge upgrade
 Adjusted - Tutorial: the outfitter lesson shows where to click and stays open until you buy it
-Adjusted - Tutorial: no lesson asks for a catch from low-coherence space anymore
-Adjusted - Tutorial: the lights lesson's fish is certain on the 3rd valid catch (was 5th)
-Fixed - Tutorial: range data fish are now also certain on the 3rd valid catch
+Adjusted - Tutorial: lesson fish are certain on the 3rd valid catch (was 5th)
 Adjusted - Tutorial skip also covers the treasure rumour and pays its rewards
-Adjusted - Tutorial skip grants the harpoon charge upgrade the outfitter lesson gives
-Adjusted - The tutorial skip setting turns on when you finish the treasure rumour, not at the last lesson
+Adjusted - The tutorial skip setting turns on when you finish the treasure rumour
+Adjusted - Reworked Fisherman and tutorial dialogue
+Adjusted - New look for the Fisherman's lamps
+Adjusted - The Fisherman and the captain now fly fishing ships
+Adjusted - Range data: new look with picture tiles and a Buy button
+Adjusted - Survival: the tutorial wreck can no longer be recovered
 Fixed - Asking about the ROD now explains it instead of repeating a scene
 Fixed - Asking about The Imposter no longer says you caught it when it got away
-Fixed - The Fisherman's portrait no longer shifts after the outfitter or range data closes
-Fixed - "You decide to..." no longer goes missing after the outfitter or range data closes
-Fixed - Tutorial: extra catches of a fish already aboard no longer show a quest update
+Fixed - The Fisherman's portrait and "You decide to..." no longer break after the outfitter or range data closes
 Fixed - Fisherman fleets no longer spawn with ships at low CR
 Removed - Tutorial: the natural rupture lesson (coherence moved to the thin fabric errand)
 Removed - Tutorial: the free Spool Governor schematic
 
 Fishing ships
-Added - Stigmata-class Harpoon Tug: fast, heavy destroyer, 180° omni shield, fighter bay
-Added - Reliquary-class LYNE Tender: slow carrier cruiser, LYNE salvage drones
-Added - Monstrance-class Breach Trawler: escort cruiser, two built-in Breach Lights, fighter bay
-Added - Standard machine gun loadouts, used by custom production and autofit
-Added - Fishing ships add a second Harpoon, Drone Core or Lens Array slot
+Added - Stigmata-class Harpoon Tug: fast destroyer that harpoons ships and wrecks and drags them around
+Added - Reliquary-class LYNE Tender: carrier cruiser, its drones recover enemy fighter wrecks for you to launch
+Added - Monstrance-class Breach Trawler: escort cruiser whose Breach Lights open breaches against shields, fighters and missiles
+Added - Fishing ships add a second Harpoon, Drone Core or Lens Array slot and come with its module
 Note - Mothballed, uncrewed or under 10% CR, the ship's slot and module stay fitted but inactive
-Added - They come with the Retrieval Head, Lifting Rig and Fanned Array
-Note - The Lifting Rig and the Salvage Trawl cannot share the rig
-Added - Tug Drive Field: +1 maximum burn per active Stigmata in your fleet
-Added - Tug Drive Field: +20% acceleration for the first Stigmata, half that for each next one
-Note - No effect during Sustained Burn
-Added - Tug Harpoon: 2 charges (12s each), 400 kinetic damage, 900 range, no friendly damage
-Added - Tug Harpoon: a hull hit tethers any ship or wreck for 20s, dragging the lighter one more
-Added - Tug Harpoon: glances off shields, at most twice
-Added - Tug Harpoon: firing again lets go without spending a charge
-Added - Haul Drive (Stigmata system): up to 2.5x mass for 5s, +150% acceleration, +50% turn rate and speed
-Added - Haul Drive: 3 charges, one back every 20s
-Added - AI Stigmatas harpoon exposed or fleeing enemies into friendly guns
-Added - AI Stigmatas never fire into facing shields or past friends
-Added - AI Stigmatas use the Haul Drive on heavy catches and to escape
-Added - AI Stigmatas drag swarmed or overloaded friends back to safety
-Added - With a Reliquary in battle, enemy fighters leave wrecks 75% of the time for 30s
-Added - LYNE drones tow fighter wrecks within 8,000 units to the Reliquary's store (max 10)
-Added - Stored fighters restore in combat and stay aboard between battles
-Note - The store empties if the Reliquary leaves your fleet
-Note - Fighters recovered in a simulator battle never reach the store
-Added - Salvage Launch (Reliquary system): launches every restored fighter
-Added - Launched fighters return to rearm and are lost if destroyed
-Added - AI Reliquaries launch with two fighters ready and an enemy in reach
-Added - Flying a Reliquary lists its recovered fighters above the ship display
-Added - Refit shows recovered fighters as up to 4 locked bays
-Added - Reliquary refit option "Recovered fighters" lists and discards them
-Note - Discarded fighters are gone for good and give no LPC
-Added - Setting for Reliquary recovered fighter capacity (10 by default)
-Added - Setting for Reliquary fighter wreck chance (75% by default)
-Added - Breach Lights (Monstrance system): toggle, 1.5s charge-up, 4s cooldown, 5% hard flux/s
-Added - Breach Lights: two lights follow the cursor, 15° to 143° off the bow on each side
-Added - Breach Lights: a light held on one spot for 1.5s opens a breach there, out to 800 units
-Added - Breach Lights: a breach raises a mote about twice a second (max 10, 6s each)
-Added - Breach Lights: enemy ships touching a mote lose shield or phase for 1s
-Added - Breach Lights: motes destroy enemy fighters and missiles
-Added - AI Monstrances use the lights below 60% flux with an enemy in reach, stop above 85%
+Added - Tug Drive Field: +1 maximum burn per active Stigmata in your fleet (not during Sustained Burn)
+Added - Settings for Reliquary recovered fighter capacity and fighter wreck chance
+Note - Recovered fighters are lost if the Reliquary leaves your fleet
 
 Epic and legendary fish
 Adjusted - Epic fish come up only under Breach Lights, no longer in ROD ruptures
-Adjusted - Epic fish drift slowly until a harpoon hit in a lit beam wakes them
-Adjusted - Awake epics raise a one-charge shield and swim more erratically
-Adjusted - Epics stay in reach only while lit and drift off past 3,000 units
-Adjusted - An awake epic is gone once you leave the system
-Adjusted - Only the harpoon lands epics, ROD drones leave them alone
+Adjusted - Only the harpoon lands epics: a hit in a lit beam wakes them and they raise a shield
+Adjusted - Epics stay in reach only while lit and are gone once you leave the system
 Adjusted - Legendary rumour intel shows the told name until you catch the fish
 Fixed - Epic and legendary shields now fade out with the fish when it dives
 
 Breach Lights
-Added - Setting for surfaced lamp-fish speed (100% by default)
-Added - Setting to turn off fish surfacing
+Added - Settings for surfaced fish speed and to turn fish surfacing off
+Adjusted - Breach Lamps renamed to Breach Lights
 Adjusted - Ordinary fish surface in Breach Lights and keep drifting until caught
 Adjusted - The Tracking Gimbal and its upgrade follow surfaced fish
 Adjusted - Breach Lights show more of the hyperspace below
@@ -159,33 +95,24 @@ Adjusted - Equipment modules can no longer be paid for with common fish alone
 Adjusted - The Retrieval Head, Fanned Array and Lifting Rig are no longer sold
 Note - They come with the fishing ships now, copies you own are kept
 Adjusted - Neutrino Lens spikes also need the Breach Lights on
-Adjusted - Baited Resonator and Fathom Head descriptions say where they work
 Adjusted - The Needle Sensor's fish price only asks for fish found in the core
 Removed - Breach Coupler (withdrawn for now, a fitted one does nothing)
 
 Harpoon and ROD
 Added - The Harpoon breaks Industrial Evolution meteors and returns to the fleet
 Note - Needs Industrial Evolution 4.2.a or newer
-Adjusted - Harpoon and ROD aiming is blocked while an IE missile is aimed
-Note - Needs Industrial Evolution 4.2.a or newer
-Adjusted - Contract hunters are sized to your fleet as a hard fight, bribes follow their size
+Adjusted - Harpoon and ROD aiming is blocked while an Industrial Evolution missile is aimed
 Adjusted - An idle LYNE drone catches a chased fish that swims into it
-Fixed - Aiming the Harpoon or ROD from its button no longer leaves save data
 Fixed - Held Harpoon and ROD hotkeys fire on release, even if the bar changed
-Removed - Harpoon and ROD aiming debug lines in starsector.log
 
 Fishing jobs
 Added - When no fleet in the system can offer a job, a scavenger comes in with one
+Adjusted - More fleet job offers, scavengers of any size and independent convoys can offer most of them
 Adjusted - Accepted job markers are steady gold (offers still pulse)
-Adjusted - Fight Night: fee option reads "Take the rewards." and lists them
-Adjusted - Fight Night: the pair goes into the tank before the divider lifts
+Adjusted - Contract hunters and camped spots are sized to your fleet, bribes follow their size
+Adjusted - Camped spot jobs no longer have a deadline
 Adjusted - Survival: job pay grows with distance from the core, as vanilla bounties do (up to +65%)
 Adjusted - Survival: blueprint job rewards are valued at their market price
-Adjusted - Camped spots are sized to your fleet as a normal fight, bribes follow their size
-Adjusted - Camped spot jobs no longer have a deadline
-Adjusted - Pirates on the Rupture: the fisher's anger shows before the pitch
-Adjusted - More fleet job offers: rolls skip jobs no fleet in the system can offer
-Adjusted - Scavengers of any size and independent convoys can offer most fleet jobs
 Adjusted - Bar, camp and fleet jobs and distress calls start after the tutorial's outfitter lesson
 Fixed - Fleets with a quest or marked important no longer take fishing jobs too
 Fixed - Attacking a mercenary camp now costs reputation with the independents
@@ -196,8 +123,8 @@ Treasure
 Added - With Industrial Evolution, treasure can hold a pet in a cryochamber
 Adjusted - Survival: treasure weapons and LPCs drop at vanilla's salvage rates, commodities otherwise
 Adjusted - Survival: empty caches and relics give commodities
-Adjusted - Survival: Lifting Rig hulls are destroyers at most from wreckage, cruisers from caches
-Adjusted - Survival: pricier Lifting Rig hulls are rarer and can come with d-mods
+Adjusted - Survival: pricier Lifting Rig hulls are rarer, smaller from wreckage and can have d-mods
+Fixed - Treasure no longer contains system weapons like the Minelayer
 
 Distress calls
 Adjusted - Distress calls wait while another mod's distress call is live
@@ -209,42 +136,27 @@ Fixed - Codex list icons no longer stay blank until shown elsewhere
 
 Aquarium
 Adjusted - Manage the aquarium is one panel: tank, counts, display switch, backdrops
-Adjusted - Backdrops are picked from picture tiles, the paged menu is gone
 
 Outfitter
-Adjusted - Equipment tabs follow the same rig order as the Upgrades tabs
-Adjusted - Shopping list mark is a small star, centred between the row's edge and its name
-Adjusted - Wanted fish and marked schematic offers show a small star, not a yellow dot
-Adjusted - Outfitter look: the game's tabs, buttons and filled bars, same layout
-Adjusted - Outfitter: fish and credits sit at the right of the tab line
-Adjusted - Outfitter: price, fish required and matching fish line up in a table
-Adjusted - Outfitter: one line under the buttons says why one is grey
+Adjusted - New Outfitter look: the game's tabs, buttons and bars, prices and fish in a table
 Adjusted - Outfitter: modules without a schematic show as Undiscovered, not hidden
 Adjusted - Outfitter: a module once offered by a job shows its name and price, Locked
 Note - It can go on the shopping list until you learn its schematic
+Adjusted - Shopping list and wanted fish marks are a small star
 Adjusted - Every shelf opens after the tutorial's outfitter lesson, not in two steps
 Fixed - The Outfitter no longer opens on a locked shelf with an empty list
 Fixed - Undoing a purchase from another tab now shows that item's shelf
 Fixed - Buying a module for both rigs now clears its mark on the other shelf
 Fixed - The route planner no longer lists the same module twice
 Fixed - Equipment with no fish price now says why it cannot be bought
-Fixed - Equipment help no longer mentions an undrawn single-use marker
 
 Text and UI
 Added - Hover the fish on the catch result to see its item tooltip
 Added - Crate tooltips show the heaviest fish
-Adjusted - Clearer fishing settings and AddFish help
-Adjusted - Fisherman sale screen: "Pack into crates" moved to the Sell row
-Note - Catch.Release now requires PatchLib
-Adjusted - Options that start or hand in a quest step are yellow, the spacer's story is not
+Adjusted - Clearer fishing settings
+Adjusted - Options that start or hand in a quest step are yellow
 Adjusted - Planet intel: Patterns is two fish wide instead of stretching on wide screens
-Adjusted - Breach Lamps ability and Outfitter shelf renamed to Breach Lights
-Adjusted - The Imposter's two settings no longer say Longliner
 Fixed - Chart requests now describe the marked specimen's mote as gold, not cyan
-
-Development
-Added - AchievementChecks: checks the achievement table against the code
-Adjusted - AddFish takes an ID or name, then quantity, quality and coherence
 
 1.0.c
 
