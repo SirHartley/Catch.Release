@@ -189,11 +189,12 @@ public class LegendaryChases {
         if (speciesId == null || Global.getSector() == null) return;
 
         Chase chase = getLedger().computeIfAbsent(speciesId, k -> new Chase());
+        boolean first = !chase.caught;
         chase.caught = true;
         chase.encountered = true;
         chase.systemId = null;
 
-        LegendaryHunt.noteCaught(speciesId);
+        if (first) LegendaryHunt.noteCaught(speciesId);
     }
 
     protected static Chase getChase(FishSpec spec) {
