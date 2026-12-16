@@ -2386,10 +2386,14 @@ $menuState = catchreleaseFisher 0
 $catchrelease_fisherInterceptOpened = true 0
 SetShortcut catchrelease_fisherLeave ""ESCAPE""","The trawler comes across your course and hails you before you can close on the unstable fabric.
 
-""Hold where you are, Captain."" The man on the feed checks your fleet against his plot. ""If you're here to fish, you'll need the equipment before you go any closer.""
+""Hold where you are, Captain."" The man on the feed checks your fleet against his plot. ""If you're here to fish, you'll need the equipment before you go any closer."" 
+
+He looks straight at you.
+
+""And if you're not, you would be well advised not to travel across thin fabric unprepared.""
 
 The trawler banks clear, leaving room off its port side.","0:catchrelease_fisherIntro:Move alongside.
-100:catchrelease_fisherLeave:Leave",
+100:catchrelease_fisherLeave:Leave","edited ingame - for review - changes: text"
 catchrelease_fisherOptIntro,CatchReleaseFisherOptions,"$menuState == catchreleaseFisher
 $catchreleaseStage >= 2
 $catchreleaseStage < 6
@@ -2778,7 +2782,7 @@ CatchReleaseCMD showChainMap t2 ""Target: $catchreleaseChainT2System""","""As it
 
 ""Said he's trawling the $catchreleaseChainT2System, chasing after a $catchreleaseChainT2Species. He's been hunting that one for years.""
 
-""Go and hear him out. It'll be worthwhile, we take care of our own.""","catchrelease_t2Accept:""I'll go and see him.""
+""Upgrade your lights a bit, then go and hear him out. It'll be worthwhile.""","catchrelease_t2Accept:""I'll go and see him.""
 catchrelease_t2Decline:""Not right now.""","edited ingame - for review - changes: text"
 catchrelease_t2OfferNone,CatchReleaseT2Offer,,,"""Nobody's asking for anything just now. Try me another time.""",catchrelease_fisherBack:Continue,
 catchrelease_t2Accept,DialogOptionSelected,$option == catchrelease_t2Accept,"CatchReleaseCMD hideMap
@@ -2889,10 +2893,10 @@ CatchReleaseCMD showChainMap t3 ""Target: $catchreleaseChainT3Planet""","""I did
 catchrelease_t3Accept:""I'll find it.""
 catchrelease_t3Decline:""Not right now.""","edited ingame - for review - changes: text"
 catchrelease_t3OfferNone,CatchReleaseT3Offer,,,"""Not yet. I'll need to look into it again. Ask me later.""",catchrelease_fisherBack:Continue,
-catchrelease_t3AskSensor,DialogOptionSelected,$option == catchrelease_t3AskSensor,CatchReleaseCMD highlightFishText $catchreleaseChainT3Planet,"""Leave it fitted to your lights and switch them off. Once they've powered down, anything rare lying buried in the system puts a faint ring on your plot now and then. Pull your view well out. They can come up a long way off.""
+catchrelease_t3AskSensor,DialogOptionSelected,$option == catchrelease_t3AskSensor,CatchReleaseCMD highlightFishText $catchreleaseChainT3Planet,"""Leave it fitted to your lights. The sensor works while the lights are off, anything rare lying buried in the system puts a faint ring on your plot now and then. Pull your view well out. They can come up a long way off.""
 
-""This one's going round $catchreleaseChainT3Planet, so its rings come every few seconds and trace the circle it keeps. Find the circle and get in close. Then light it up.""","catchrelease_t3Accept:""I'll find it.""
-catchrelease_t3Decline:""Not right now.""",
+""This one's going round $catchreleaseChainT3Planet, so its trace comes every few seconds in the circle it keeps. Find it and get close. Then light it up.""","catchrelease_t3Accept:""I'll find it.""
+catchrelease_t3Decline:""Not right now.""","edited ingame - for review - changes: text"
 catchrelease_t3Accept,DialogOptionSelected,$option == catchrelease_t3Accept,"CatchReleaseCMD hideMap
 CatchReleaseCMD t3Accept
 CatchReleaseCMD tokens
@@ -3055,7 +3059,7 @@ catchrelease_fisherOptAsk_sustainedBurn,CatchReleaseFisherQuestions,"$catchrelea
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_sustainedBurn:""Any advice for fishing with the lights?""",
 catchrelease_ask_sustainedBurn,DialogOptionSelected,$option == catchrelease_ask_sustainedBurn,$global.catchrelease_fisherAsked_sustainedBurn = true,"""Take the fleet out of sustained burn before you light them. The drives handle like a loaded freighter in that mode. When a return comes up, you'll want to turn onto it or stop over it, and you won't manage either in time.""
 
-""Use the burn to reach the spot. Then fish at a speed you can steer.""",0:catchrelease_fisherAskBack:Something else,
+""Tugs help with the speed, if you're not used to going slow.""",0:catchrelease_fisherAskBack:Something else,"edited ingame - for review - changes: text"
 catchrelease_fisherOptAsk_fishBack,CatchReleaseFisherQuestions,"$catchreleaseStage >= 5
 !$global.catchrelease_fisherAsked_fishBack
 CatchReleaseCMD fisherAskOnPage",,,"catchrelease_ask_fishBack:""Does anything out there fish back?""",
