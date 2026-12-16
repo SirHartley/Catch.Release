@@ -7,6 +7,7 @@ import catchrelease.campaign.fish.data.FishLogEntry;
 import catchrelease.campaign.fish.data.FishRanges;
 import catchrelease.campaign.fish.data.FishRarity;
 import catchrelease.campaign.fish.data.FishSpec;
+import catchrelease.campaign.fish.data.SectorRegion;
 import catchrelease.campaign.fish.map.FishPresence;
 import catchrelease.campaign.fish.map.FishType;
 import catchrelease.campaign.fish.tackle.Tackle;
@@ -45,6 +46,10 @@ public class ShopFishPayments {
     }
 
     protected static List<Opportunity> availableCatches() {
+        return availableCatches(false);
+    }
+
+    protected static List<Opportunity> availableCatches(boolean coreOnly) {
         CampaignFleetAPI fleet = Global.getSector().getPlayerFleet();
         if (fleet == null) return Collections.emptyList();
         boolean drone = fleet.hasAbility(StatIds.ROD_ABILITY);
@@ -57,7 +62,7 @@ public class ShopFishPayments {
         List<FishSpec> specs = FishSpecLoader.getAllFishSpecs();
 
         for (StarSystemAPI system : Global.getSector().getStarSystems()) {
-            if (!FishPresence.isChartable(system)) continue;
+            if (!FishPresence.isChartable(system) || coreOnly && !isCore(system)) continue;
             boolean unstable = !Aberration.isColonySystem(system)
                     && Math.min(Aberration.naturalAt(system.getLocation(), system),
                     Aberration.baseAt(system.getLocation(), system)) >= FishRequirement.LOW_COHERENCE;
@@ -87,28 +92,51 @@ public class ShopFishPayments {
         }
     }
 
+    // the core band of SectorRegion; abyssal systems such as Limbo are chartable but never core
+    protected static boolean isCore(StarSystemAPI system) {
+        SectorRegion region = SectorRegion.of(system);
+
+        return region != null && region.isCore();
+    }
+
+    protected static boolean livesInCore(FishSpec spec) {
+        for (StarSystemAPI system : Global.getSector().getStarSystems()) {
+            if (FishPresence.isChartable(system) && isCore(system) && FishRanges.matches(spec, system, null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected static boolean ordinary(FishSpec spec) {
         return spec != null && spec.id != null && spec.spawnWeight > 0f
                 && spec.rarity != null && spec.rarity != FishRarity.LEGENDARY
                 && !spec.tags.contains("special");
     }
 
-    // One pattern that can pay a saved payment, weighted by spawn weight: one the fleet can catch now where there is
-    // one, else any ordinary pattern that fits.
     public static FishSpec pickSpecies(FishRequirement req) {
+        return pickSpecies(req, false);
+    }
+
+    // One pattern that can pay a saved payment, weighted by spawn weight: one the fleet can catch now where there is
+    // one, else any ordinary pattern that fits. coreOnly limits both to patterns living in the core band.
+    public static FishSpec pickSpecies(FishRequirement req, boolean coreOnly) {
         if (req == null) return null;
         if (req.speciesId != null) return FishSpecLoader.getFishSpec(req.speciesId);
 
         WeightedRandomPicker<FishSpec> catchable = new WeightedRandomPicker<>();
         Set<String> added = new HashSet<>();
-        for (Opportunity option : availableCatches()) {
+        for (Opportunity option : availableCatches(coreOnly)) {
             if (fits(req, option) && added.add(option.spec.id)) catchable.add(option.spec, option.spec.spawnWeight);
         }
         if (!catchable.isEmpty()) return catchable.pick();
 
         WeightedRandomPicker<FishSpec> any = new WeightedRandomPicker<>();
         for (FishSpec spec : FishSpecLoader.getAllFishSpecs()) {
-            if (ordinary(spec) && req.couldBeSatisfiedBy(spec)) any.add(spec, spec.spawnWeight);
+            if (ordinary(spec) && req.couldBeSatisfiedBy(spec) && (!coreOnly || livesInCore(spec))) {
+                any.add(spec, spec.spawnWeight);
+            }
         }
 
         return any.pick();
