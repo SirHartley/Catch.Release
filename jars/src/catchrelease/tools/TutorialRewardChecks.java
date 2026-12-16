@@ -357,6 +357,7 @@ public final class TutorialRewardChecks {
         StarSystemAPI system = proxy(StarSystemAPI.class, (self, method, args) -> switch (method.getName()) {
             case "getId", "getBaseName" -> SYSTEM_ID;
             case "hasTag" -> false;
+            case "getLocation" -> new Vector2f();
             default -> throw new AssertionError(method);
         });
         MarketAPI colony = proxy(MarketAPI.class, (self, method, args) -> switch (method.getName()) {
