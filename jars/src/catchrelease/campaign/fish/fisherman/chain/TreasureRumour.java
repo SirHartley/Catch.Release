@@ -439,7 +439,8 @@ public final class TreasureRumour {
     // already known.
     protected static FishReward pickRangeData() {
         ShopPricing.Price price = ShopPricing.getPrice(Tackle.GLITTER_LENS);
-        FishSpec spec = price == null || price.fish == null ? null : ShopFishPayments.pickSpecies(price.fish);
+        FishSpec spec = price == null || price.fish == null ? null
+                : ShopFishPayments.pickSpecies(price.fish, Tackle.GLITTER_LENS.corePayment);
         if (spec == null) return null;
 
         return FishReward.locationData(spec.id,

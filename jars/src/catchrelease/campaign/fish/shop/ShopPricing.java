@@ -52,7 +52,7 @@ public class ShopPricing {
         int credits = getCredits(stat, targetLevel);
         int band = credits / 5000 - 1 + (PREMIUM_STATS.contains(stat.id) ? 1 : 0);
 
-        FishRequirement fish = getPayment("stat:" + stat.id + ":" + targetLevel, band);
+        FishRequirement fish = getPayment("stat:" + stat.id + ":" + targetLevel, band, false);
         if (fish != null && Setting.UPGRADE_FISH.mult() != 1f) {
             fish = new FishRequirement(fish);
             fish.count = Math.max(1, (int) Math.ceil(fish.count * Setting.UPGRADE_FISH.mult()));
@@ -65,7 +65,7 @@ public class ShopPricing {
 
         int credits = getCredits(tackle);
         return new Price(Math.round(credits * Setting.EQUIPMENT_COST.mult()),
-                getPayment("tackle:" + tackle.name(), (credits - 20000) / 5000));
+                getPayment("tackle:" + tackle.name(), (credits - 20000) / 5000, tackle.corePayment));
     }
 
     public static int getCredits(UpgradeStat stat, int targetLevel) {
@@ -95,7 +95,7 @@ public class ShopPricing {
     }
 
     @SuppressWarnings("unchecked")
-    protected static FishRequirement getPayment(String key, int band) {
+    protected static FishRequirement getPayment(String key, int band, boolean coreOnly) {
         Map<String, Object> data = Global.getSector().getPersistentData();
         Map<String, FishRequirement> payments = (Map<String, FishRequirement>)
                 data.computeIfAbsent(PAYMENTS_KEY, ignored -> new LinkedHashMap<>());
@@ -104,7 +104,7 @@ public class ShopPricing {
 
         Random random = new Random(getSeed() ^ key.hashCode() * 1000003L);
         FishRequirement payment = ShopFishPayments.generate(random, band,
-                ShopFishPayments.availableCatches(), payments.values());
+                ShopFishPayments.availableCatches(coreOnly), payments.values());
         // No obtainable catch means no sale, not a credit-only purchase. Retry when gear is available.
         if (payment != null) payments.put(key, payment);
         return payment;
