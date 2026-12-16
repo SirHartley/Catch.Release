@@ -122,7 +122,11 @@ public enum Tackle {
     },
     NEEDLE_SENSOR("Needle Sensor", Fit.SEARCHLIGHT,
             "While Breach Lights are off, hidden rare and epic patterns and dormant legendaries"
-                    + " occasionally produce faint ripple rings."),
+                    + " occasionally produce faint ripple rings.") {
+        {
+            corePayment = true;
+        }
+    },
     // Its schematic comes only from the Fisherman's treasure rumour (TreasureRumour).
     GLITTER_LENS("Glitter Lens", Fit.SEARCHLIGHT,
             "Doubles the chance that a catch includes bycatch when the fish was caught under Breach"
