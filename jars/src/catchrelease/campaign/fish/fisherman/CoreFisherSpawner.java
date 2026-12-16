@@ -1,12 +1,10 @@
 package catchrelease.campaign.fish.fisherman;
 
-import catchrelease.campaign.fish.ships.FishingShips;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.util.IntervalUtil;
 import org.lazywizard.lazylib.MathUtils;
@@ -152,18 +150,7 @@ public class CoreFisherSpawner implements EveryFrameScript {
         CampaignFleetAPI existing = getAnyBoat(system);
         if (existing != null) return existing;
 
-        CampaignFleetAPI fleet = Global.getFactory().createEmptyFleet(
-                FishermanConstants.FACTION, FishermanConstants.FLEET_NAME, true);
-
-        for (String variant : FishermanConstants.SHIPS) {
-            fleet.getFleetData().addFleetMember(
-                    Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant));
-        }
-        FishingShips.addBoats(fleet, FishermanConstants.BOATS);
-
-        fleet.getFleetData().sort();
-        fleet.forceSync();
-        fleet.setTransponderOn(true);
+        CampaignFleetAPI fleet = FishermanSpawner.createFleet();
 
         fleet.getMemoryWithoutUpdate().set(FishermanConstants.FLEET_FLAG, true);
         fleet.getMemoryWithoutUpdate().set(FishermanConstants.SHARED_SHELF_FLAG, true);

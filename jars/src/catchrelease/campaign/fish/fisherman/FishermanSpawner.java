@@ -8,6 +8,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.util.Misc;
@@ -256,23 +257,30 @@ public class FishermanSpawner implements EveryFrameScript {
         return spawner.spawn(system, near);
     }
 
-    protected CampaignFleetAPI spawn(StarSystemAPI system, Vector2f near) {
-        reconcileSystem(system);
-        CampaignFleetAPI local = CoreFisherSpawner.getAnyBoat(system);
-        if (local != null) return local;
-
+    public static CampaignFleetAPI createFleet() {
         CampaignFleetAPI fleet = Global.getFactory().createEmptyFleet(
                 FishermanConstants.FACTION, FishermanConstants.FLEET_NAME, true);
 
         for (String variant : FishermanConstants.SHIPS) {
-            fleet.getFleetData().addFleetMember(
-                    Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant));
+            FleetMemberAPI member = Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant);
+            fleet.getFleetData().addFleetMember(member);
+            member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
         }
         FishingShips.addBoats(fleet, FishermanConstants.BOATS);
 
         fleet.getFleetData().sort();
         fleet.forceSync();
         fleet.setTransponderOn(true);
+
+        return fleet;
+    }
+
+    protected CampaignFleetAPI spawn(StarSystemAPI system, Vector2f near) {
+        reconcileSystem(system);
+        CampaignFleetAPI local = CoreFisherSpawner.getAnyBoat(system);
+        if (local != null) return local;
+
+        CampaignFleetAPI fleet = createFleet();
         fleet.getMemoryWithoutUpdate().set(FishermanConstants.FLEET_FLAG, true);
         fleet.getMemoryWithoutUpdate().set(FishermanConstants.VISITING_FLAG, true);
 

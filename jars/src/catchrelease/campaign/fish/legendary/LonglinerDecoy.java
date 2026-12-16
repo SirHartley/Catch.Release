@@ -6,7 +6,6 @@ import catchrelease.abilities.searchlight.ability.SearchlightAbilityPlugin;
 import catchrelease.campaign.fish.data.FishSpec;
 import catchrelease.campaign.fish.entities.FishEntityPlugin;
 import catchrelease.campaign.fish.fisherman.*;
-import catchrelease.campaign.fish.ships.FishingShips;
 import catchrelease.helper.loading.FishSpecLoader;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
@@ -15,7 +14,6 @@ import com.fs.starfarer.api.campaign.LocationAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.ai.FleetAssignmentDataAPI;
-import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.util.Misc;
 import org.lazywizard.lazylib.MathUtils;
 import org.lwjgl.util.vector.Vector2f;
@@ -198,18 +196,7 @@ public class LonglinerDecoy implements EveryFrameScript {
     }
 
     protected void spawnBoat(StarSystemAPI system) {
-        CampaignFleetAPI fleet = Global.getFactory().createEmptyFleet(
-                FishermanConstants.FACTION, FishermanConstants.FLEET_NAME, true);
-
-        for (String variant : FishermanConstants.SHIPS) {
-            fleet.getFleetData().addFleetMember(
-                    Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant));
-        }
-        FishingShips.addBoats(fleet, FishermanConstants.BOATS);
-
-        fleet.getFleetData().sort();
-        fleet.forceSync();
-        fleet.setTransponderOn(true);
+        CampaignFleetAPI fleet = FishermanSpawner.createFleet();
         // the fisherman flag buys every interaction; the decoy flag keeps the real
         // spawner's reconciliation and retirement from ever counting this boat
         fleet.getMemoryWithoutUpdate().set(FishermanConstants.FLEET_FLAG, true);
