@@ -87,6 +87,8 @@ public final class CaptainsFleet {
     public static final String TRANSPONDER_MOD = "catchrelease_t2Transponder";
 
     public static final float FLEET_POINTS = 45f;
+    // the inflater adds round((1 - quality) / qualityPerDMod + 0..3 - 2) d-mods, none once quality passes 1.1
+    public static final float QUALITY_MOD = 2f;
     public static final FishingShips.Ship[] BOATS = {
             FishingShips.Ship.HARPOON,
             FishingShips.Ship.LAMP,
@@ -747,7 +749,7 @@ public final class CaptainsFleet {
         if (star == null) return null;
 
         FleetParamsV3 params = new FleetParamsV3(null, system.getLocation(), Factions.INDEPENDENT, null,
-                FleetTypes.SCAVENGER_SMALL, FLEET_POINTS, 0f, FLEET_POINTS * 0.1f, 0f, 0f, 0f, 0f);
+                FleetTypes.SCAVENGER_SMALL, FLEET_POINTS, 0f, FLEET_POINTS * 0.1f, 0f, 0f, 0f, QUALITY_MOD);
         CampaignFleetAPI fleet = FleetFactoryV3.createFleet(params);
         if (fleet == null || fleet.isEmpty()) return null;
         FishingShips.addBoats(fleet, BOATS);
