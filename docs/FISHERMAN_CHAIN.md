@@ -210,7 +210,7 @@ Decided 2026-12-14: the basic tutorial teaches no coherence (too much to start, 
 - Names are recorded from the first rumour heard, before the list appears, at the single path every rumour is published through.
 - Catching a legendary changes its entry to the species' real name.
 - The existing legendary rumour intel shows the told name too, not the species' real name (`FishRumors.getStrangerDisplayName` today).
-- The intel concludes once every legendary has been caught (six today). Nothing else happens then; the catch itself unlocks the "Legendary Fishing Skills" achievement (`Achievements.EVERY_TALE`, decided 2026-12-16).
+- The intel concludes once every legendary has been caught (six today). Nothing else happens then; the catch itself unlocks the "Every Tale Told" achievement (`Achievements.EVERY_TALE`, decided 2026-12-16).
 
 **Work.** Implemented in Stage 5 (`LegendaryHunt`, `FishRumors.Saved.toldName`, Reployment Bays); see [ARCHITECTURE.md](ARCHITECTURE.md).
 
