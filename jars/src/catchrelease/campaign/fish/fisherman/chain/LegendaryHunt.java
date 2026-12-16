@@ -278,7 +278,7 @@ public final class LegendaryHunt {
         return stage == FishermanChain.Stage.T4_LISTEN || stage == FishermanChain.Stage.HUNTING;
     }
 
-    // Called by LegendaryChases.noteCaught for every legendary catch.
+    // Called by LegendaryChases.noteCaught for the first catch of each legendary.
     public static void noteCaught(String legendaryId) {
         if (isActive()) updateIntel();
         checkAllCaught();
