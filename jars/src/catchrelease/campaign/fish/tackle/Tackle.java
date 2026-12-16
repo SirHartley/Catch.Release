@@ -130,6 +130,7 @@ public enum Tackle {
         {
             lampTreasureChanceMult = 2f;
             questOnly = true;
+            corePayment = true;
         }
     },
     NEUTRINO_LENS("Neutrino Lens", Fit.SEARCHLIGHT,
@@ -211,6 +212,7 @@ public enum Tackle {
     public boolean stocked = true;
     // sold once its schematic is known, but never a random reward's schematic
     public boolean questOnly = false;
+    public boolean corePayment = false;
     public float lockTime = 0f;
     public boolean fanBeam = false;
     // public boolean redeploys = false;
