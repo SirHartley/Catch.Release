@@ -134,6 +134,7 @@ public class FishingIntro {
         public boolean anySpecies;
         public boolean landed;
         public int qualifyingCatches;
+        public transient List<Integer> shownProgress;
     }
 
     public static class Keeper implements com.fs.starfarer.api.EveryFrameScript {
@@ -166,7 +167,7 @@ public class FishingIntro {
 
             if (target.stage == LIGHTS) ensureTargetBoat(target);
 
-            setLanded(target, isTargetMet());
+            checkProgress(target);
             if (target.landed || target.stage == OUTFITTER) return;
 
             ensureTargetPondClaim(target);
@@ -811,9 +812,25 @@ public class FishingIntro {
         }
         if (!relevant) return;
 
-        if (isTargetMet()) {
-            setLanded(target, true);
-        } else if (asks.size() > 1) {
+        checkProgress(target);
+    }
+
+    protected static void checkProgress(Target target) {
+        List<FishRequirement> asks = getAsks(target);
+        List<Integer> shown = new ArrayList<>();
+        boolean met = !asks.isEmpty();
+        for (FishRequirement ask : asks) {
+            int aboard = Math.min(ask.count, FishCurrency.count(ask));
+            shown.add(aboard);
+            if (aboard < ask.count) met = false;
+        }
+
+        boolean changed = target.shownProgress != null && !target.shownProgress.equals(shown);
+        target.shownProgress = shown;
+
+        if (target.landed != met) {
+            setLanded(target, met);
+        } else if (changed) {
             updateIntel();
         }
     }
