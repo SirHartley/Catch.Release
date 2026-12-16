@@ -218,9 +218,9 @@ public class PondInteractionAbilityPlugin extends BaseSkillshotAbility {
         if (!fitted.isEmpty()) tooltip.addPara("Fitted: %s", pad, highlight, fitted.getNames());
         FishingRigs.addInactiveModules(tooltip, Tackle.Fit.DRONE, 3f);
         if (hasBreachCoupler()) {
-            tooltip.addPara("With breach lamps on, drones follow the fleet and catch illuminated fish.", 3f);
+            tooltip.addPara("With Breach Lights on, drones follow the fleet and catch illuminated fish.", 3f);
         } else if (Tackle.BREACH_COUPLER.breachCoupling) {
-            tooltip.addPara("Using drones with breach lamps requires a %s.", pad, highlight,
+            tooltip.addPara("Using drones with Breach Lights requires a %s.", pad, highlight,
                     Tackle.BREACH_COUPLER.name);
         }
 
@@ -240,7 +240,7 @@ public class PondInteractionAbilityPlugin extends BaseSkillshotAbility {
             } else if (!isPondActive(pond) && RodMoteEntityPlugin.isOpening(pond)) {
                 tooltip.addPara("Opening the rupture.", gray, pad);
             } else if (SearchlightAbilityPlugin.isBreaching() && !hasBreachCoupler()) {
-                tooltip.addPara("Turn off the breach lamps to use this rig.", Misc.getNegativeHighlightColor(), pad);
+                tooltip.addPara("Turn off the Breach Lights to use this rig.", Misc.getNegativeHighlightColor(), pad);
             } else if (!roaming && pond == null) {
                 tooltip.addPara("No rupture in range.", Misc.getNegativeHighlightColor(), pad);
             }

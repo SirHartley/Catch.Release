@@ -70,7 +70,7 @@ public class SpawnFish implements BaseCommandWithSuggestion {
         } else if (litPoint != null && match.spec.canBeReachedBy(CatchImplement.BREACH_LAMP)) {
             prepareLegendary(match.spec, system);
             spawned = spawnUnderLamps(match.spec, system, litPoint);
-            source = "the breach lamps";
+            source = "the Breach Lights";
         } else {
             showInvalidSource(match.spec, pond, lampsOn, litPoint);
             return CommandResult.ERROR;
@@ -244,24 +244,24 @@ public class SpawnFish implements BaseCommandWithSuggestion {
     private static void showInvalidSource(FishSpec spec, SectorEntityToken pond,
                                           boolean lampsOn, Vector2f litPoint) {
         if (pond == null && !lampsOn) {
-            Console.showMessage("Open a nearby rupture or turn on the breach lamps first.");
+            Console.showMessage("Open a nearby rupture or turn on the Breach Lights first.");
             return;
         }
 
         if (lampsOn && litPoint == null) {
-            Console.showMessage("The breach lamps are on, but no live beam is available yet.");
+            Console.showMessage("The Breach Lights are on, but no live beam is available yet.");
             return;
         }
 
         if (pond != null && !spec.canBeReachedBy(CatchImplement.POND)) {
             Console.showMessage(spec.getDisplayName()
-                    + " cannot be reached through this rupture. Use the breach lamps.");
+                    + " cannot be reached through this rupture. Use the Breach Lights.");
             return;
         }
 
         if (litPoint != null && !spec.canBeReachedBy(CatchImplement.BREACH_LAMP)) {
             Console.showMessage(spec.getDisplayName()
-                    + " cannot be reached through the breach lamps. Open a nearby rupture.");
+                    + " cannot be reached through the Breach Lights. Open a nearby rupture.");
             return;
         }
 

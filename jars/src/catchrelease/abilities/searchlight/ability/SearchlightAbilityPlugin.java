@@ -280,7 +280,7 @@ public class SearchlightAbilityPlugin extends BaseToggleAbility {
 
         applyBeamSlow(fleet);
 
-        fleet.getStats().getDetectedRangeMod().modifyPercent(getModId(), DETECTABILITY_PERCENT * level, "Breach lamps");
+        fleet.getStats().getDetectedRangeMod().modifyPercent(getModId(), DETECTABILITY_PERCENT * level, "Breach Lights");
     }
 
     protected void ensureImpressionRenderer() {
@@ -502,7 +502,7 @@ public class SearchlightAbilityPlugin extends BaseToggleAbility {
         }
 
         if (!Global.CODEX_TOOLTIP_MODE) {
-            LabelAPI title = tooltip.addTitle("Breach Lamps" + status);
+            LabelAPI title = tooltip.addTitle("Breach Lights" + status);
             title.highlightLast(status);
             title.setHighlightColor(gray);
         } else {

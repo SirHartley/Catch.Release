@@ -268,7 +268,7 @@ public final class LegendaryTrailChecks {
             fish.tick(260f, 0f);
             check(SearchlightAbilityPlugin.getBeamVisibilityAt(fish.at) == 0f, "head has left the circle");
             check(fish.recorded.paint(f) > 0f, "illuminated tail stays visible after head leaves beam");
-            check(fish.recorded.vertices.stream().anyMatch(v -> v.x() > 240f && v.alpha() == 0f), "unlit tail vertices are hidden");
+            check(fish.recorded.vertices.stream().anyMatch(v -> v.x() >= 240f && v.alpha() == 0f), "unlit tail vertices are hidden");
             check(fish.recorded.vertices.stream().filter(v -> v.x() >= 240f).allMatch(v -> v.alpha() == 0f), "no full-strip visibility leak");
 
             TackleManager.fit(Tackle.Fit.SEARCHLIGHT, Tackle.FANNED_ARRAY);

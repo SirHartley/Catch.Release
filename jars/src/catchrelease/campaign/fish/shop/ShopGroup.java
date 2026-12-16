@@ -7,7 +7,7 @@ import com.fs.starfarer.api.Global;
 
 public enum ShopGroup {
 
-    SEARCHLIGHTS("Breach lamps", "Lamps", "shop_lights", "catchrelease_searchlights"),
+    SEARCHLIGHTS("Breach Lights", "Lights", "shop_lights", "catchrelease_searchlights"),
     DRONES("Drones", "Drones", "shop_rod", "catchrelease_rod"),
     HARPOON("Harpoon", "Harpoon", "shop_harpoon", "catchrelease_harpoon"),
     THE_CATCH("The catch", "Catch", "pane_fish"),

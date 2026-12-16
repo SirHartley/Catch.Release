@@ -323,7 +323,12 @@ final class FishBalancePanel extends JPanel {
     void cancel() {
         pendingEdits.clear();
         editDelay.stop();
-        if (worker != null) worker.cancel(true);
+        if (worker == null) return;
+        worker.cancel(true);
+        // jdk 18+ never calls done() on a worker cancelled before it starts
+        worker = null;
+        progress.setText("Cancelled. Completed fish kept.");
+        refresh();
     }
 
     void close() {

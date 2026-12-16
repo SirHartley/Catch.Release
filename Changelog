@@ -9,7 +9,7 @@ None
 
 --------------------------- Changelog -----------------------------
 
-1.0.d - UNRELEASED
+1.1.a - UNRELEASED
 
 General
 Added - Version Checker support (changelog and download in LunaLib and triOS)
@@ -85,7 +85,7 @@ Fixed - Asking about The Imposter no longer says you caught it when it got away
 Fixed - The Fisherman's portrait no longer shifts after the outfitter or range data closes
 Fixed - "You decide to..." no longer goes missing after the outfitter or range data closes
 Fixed - Tutorial: extra catches of a fish already aboard no longer show a quest update
-Removed - Tutorial: the natural rupture lesson (coherence moved to the range data lesson)
+Removed - Tutorial: the natural rupture lesson (coherence moved to the thin fabric errand)
 Removed - Tutorial: the free Spool Governor schematic
 
 Fishing ships
@@ -236,6 +236,8 @@ Adjusted - Fisherman sale screen: "Pack into crates" moved to the Sell row
 Note - Catch.Release now requires PatchLib
 Adjusted - Options that start or hand in a quest step are yellow, the spacer's story is not
 Adjusted - Planet intel: Patterns is two fish wide instead of stretching on wide screens
+Adjusted - Breach Lamps ability and Outfitter shelf renamed to Breach Lights
+Adjusted - The Imposter's two settings no longer say Longliner
 Fixed - Chart requests now describe the marked specimen's mote as gold, not cyan
 
 Development
