@@ -2804,7 +2804,9 @@ SetShortcut catchrelease_fleetResolutionLeave ""ESCAPE""","""There's a $catchrel
 ""My lamps are finished. Burnt out the lot of them last week, and we can't raise a thing without them. Run yours close in round the star and keep them lit till she shows. When she does, put a harpoon in her. Ludd knows she deserves it.""","catchrelease_t2Search:""I'll find her.""
 100:catchrelease_fleetResolutionLeave:Leave",
 catchrelease_t2Search,DialogOptionSelected,$option == catchrelease_t2Search,"CatchReleaseCMD t2Search
-SetShortcut catchrelease_fleetResolutionLeave ""ESCAPE""","""Grand. We'll be right here. Sharpen that harpoon, then come and tell us how it went.""",100:catchrelease_fleetResolutionLeave:Leave,
+SetShortcut catchrelease_fleetResolutionLeave ""ESCAPE""","""Grand. A wee tip from an old hand afore you go. Drop out of sustained burn first, then light the lamps. You cannae turn worth a damn in that mode. When she shows, you'll want to come round on her quick. I've had her slip past me more than once that way.""
+
+""We'll be right here. Sharpen that harpoon, then come and tell us how it went.""",100:catchrelease_fleetResolutionLeave:Leave,
 catchrelease_t2CaptainSearching,CatchReleaseT2Captain,$catchreleaseChainT2Searching,"SetShortcut catchrelease_fleetResolutionLeave ""ESCAPE""","The captain is at the plot table again. He doesn't wait for a greeting.
 
 ""No sign of her yet? Keep close in to the star with the lamps lit. She'll show. Never one to pass up a meal, greedy bugger.""",100:catchrelease_fleetResolutionLeave:Leave,
