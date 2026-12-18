@@ -3,6 +3,7 @@
     # so it always names the newest release and its download.
     "masterVersionFile":"https://raw.githubusercontent.com/SirHartley/Catch.Release/master/catchrelease.version",
     "modName":"Catch.Release",
+    "modThreadId":"36961",
     "modVersion":
     {
         "major":1,

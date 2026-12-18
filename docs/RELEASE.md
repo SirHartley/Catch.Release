@@ -44,7 +44,7 @@ its download exists. Do not bump this file by hand for unreleased work. If the c
 step fails, for example because branch protection blocks the action, commit the stamped
 file to master manually; until then, installed copies are not told about the release.
 
-There is no forum thread yet; add `modThreadId` when one exists.
+`modThreadId` is the forum thread id, `36961` (`fractalsoftworks.com/forum/index.php?topic=36961`).
 
 ## Build
 
