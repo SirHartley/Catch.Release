@@ -80,11 +80,14 @@ public class TreasureRoller {
                 awardRangeData(award, MathUtils.getRandom());
                 break;
             case RARE:
-                if (hasShipTackle) awardHull(award, survival ? HullSize.CRUISER : HullSize.CAPITAL_SHIP);
-                else awardFromDropGroup(award, cargo, FishConstants.TREASURE_GROUP_BLUEPRINTS);
+                awardRare(award, cargo, hasShipTackle, survival);
                 break;
             case EPIC:
-                awardFromDropGroup(award, cargo, FishConstants.TREASURE_GROUP_RARE_TECH);
+                if (MathUtils.getRandomNumberInRange(0f, 1f) < FishConstants.TREASURE_RARE_TECH_CHANCE) {
+                    awardFromDropGroup(award, cargo, FishConstants.TREASURE_GROUP_RARE_TECH);
+                } else {
+                    awardRare(award, cargo, hasShipTackle, survival);
+                }
                 break;
             default:
                 awardCommon(award, cargo);
@@ -92,6 +95,11 @@ public class TreasureRoller {
         awardPet(award, cargo, rarity);
 
         return award;
+    }
+
+    protected static void awardRare(TreasureAward award, CargoAPI cargo, boolean hasShipTackle, boolean survival) {
+        if (hasShipTackle) awardHull(award, survival ? HullSize.CRUISER : HullSize.CAPITAL_SHIP);
+        else awardFromDropGroup(award, cargo, FishConstants.TREASURE_GROUP_BLUEPRINTS);
     }
 
     protected static void awardCommon(TreasureAward award, CargoAPI cargo) {
