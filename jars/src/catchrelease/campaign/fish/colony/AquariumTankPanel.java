@@ -9,7 +9,6 @@ import catchrelease.ui.PaneWidgets;
 import catchrelease.ui.ShopUi;
 import catchrelease.helper.loading.FishSpecLoader;
 import catchrelease.helper.loading.SpriteLoader;
-import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.graphics.SpriteAPI;
@@ -532,10 +531,7 @@ public class AquariumTankPanel extends BaseCustomUIPanelPlugin {
 
         furnish(w, h);
 
-        float scale = Global.getSettings().getScreenScaleMult();
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor((int) (x * scale), (int) (y * scale),
-                (int) (w * scale), (int) (h * scale));
+        ShopUi.startClip(x, y, w, h);
 
         drawBackdrop(x, y, w, h, alphaMult);
         drawWater(x, y, w, h, alphaMult);
@@ -547,7 +543,7 @@ public class AquariumTankPanel extends BaseCustomUIPanelPlugin {
 
         drawLight(x, y, w, h, alphaMult);
 
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        ShopUi.endClip();
 
         drawGlass(x, y, w, h, alphaMult);
 

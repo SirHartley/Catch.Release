@@ -588,6 +588,10 @@ Source: the `CustomPanelAPI` implementation's `createUIElement/addUIElement` in
 - Positions use logical screen units with a bottom-left origin, not normalized
   0-to-1 coordinates. Use the panel's position when drawing; a custom plugin does
   not get an automatic translation to its panel's origin.
+- `glScissor` takes physical pixels. Clip through `ShopUi.startClip` and `endClip`,
+  which scale the rectangle by `getScreenScaleMult()` and `Display.getPixelScaleFactor()`,
+  the factors vanilla's viewport uses. Without the UI scale, a clipped list draws
+  nothing at any UI scaling above 100% while its rows still take clicks.
 - A scrollable `createUIElement(width, height, true)` reserves five units of the
   requested width for its scrollbar. The supplied height is the viewport height.
   For a non-scrolling element it is a minimum content height.
@@ -602,8 +606,10 @@ Source: the `CustomPanelAPI` implementation's `createUIElement/addUIElement` in
 
 Sources: `PositionAPI`, `CustomPanelAPI` and `TooltipMakerAPI` in
 `sources-api/ui.java`; position recomputation in `sources-obf/ui.java`;
-`createUIElement/addUIElement` in `sources-obf/ui.newui.java`; and
-`StandardTooltipV2Expandable.addCustom/addTitle` in `sources-obf/ui.impl.java`.
+`createUIElement/addUIElement` in `sources-obf/ui.newui.java`;
+`StandardTooltipV2Expandable.addCustom/addTitle` in `sources-obf/ui.impl.java`;
+viewport scaling in `com.fs.graphics.util` (`glViewport` in the ortho setup) and
+`DuelPanel.render` in the API source, both 0.98.5a.
 
 ## Rendering and input
 

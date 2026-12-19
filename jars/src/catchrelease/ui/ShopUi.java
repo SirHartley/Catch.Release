@@ -151,7 +151,7 @@ public class ShopUi {
     }
 
     public static void startClip(float x, float y, float width, float height) {
-        float scale = Display.getPixelScaleFactor();
+        float scale = Global.getSettings().getScreenScaleMult() * Display.getPixelScaleFactor();
 
         GL11.glPushAttrib(GL11.GL_SCISSOR_BIT);
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
