@@ -13,6 +13,8 @@ None
 Adjusted - Rare tech from bycatch is much rarer, about 1 in 5.000 catches (was 1 in 1.300)
 Fixed - Fish map filter button no longer covers the Map layers button (KMU)
 Fixed - Outfitter and route planner lists no longer invisible with UI scaling
+Fixed - Fisherman and captain fleets no longer spawn with ships at low CR (again)
+Fixed - Ships from quest rewards no longer arrive at low CR
 
 1.1.b - CURRENT PUBLIC VERSION
 Fixed - Aquarium tank now shows under colony illustrations (Illustrated Entities)

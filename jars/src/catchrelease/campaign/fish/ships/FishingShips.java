@@ -4,6 +4,7 @@ import catchrelease.achievements.Achievements;
 import catchrelease.campaign.fish.tackle.Tackle;
 import catchrelease.campaign.fish.tackle.TackleManager;
 import catchrelease.combat.salvage.FighterStore;
+import catchrelease.helper.CampaignHelper;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BattleAPI;
@@ -21,6 +22,7 @@ import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -170,12 +172,16 @@ public final class FishingShips {
 
     // npc fleets only: the chain is the player's one source of these hulls, and derelicts drop variant tags
     public static void addBoats(CampaignFleetAPI fleet, Ship... ships) {
+        List<FleetMemberAPI> added = new ArrayList<>();
         for (Ship ship : ships) {
             FleetMemberAPI member = Global.getFactory().createFleetMember(FleetMemberType.SHIP,
                     getStockVariant(ship.hullId));
             member.setShipName(fleet.getFleetData().pickShipName(member, null));
             fleet.getFleetData().addFleetMember(member);
-            member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
+            added.add(member);
+        }
+        for (FleetMemberAPI member : added) {
+            CampaignHelper.setMaxCR(member);
         }
         fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_NO_SHIP_RECOVERY, true);
     }
