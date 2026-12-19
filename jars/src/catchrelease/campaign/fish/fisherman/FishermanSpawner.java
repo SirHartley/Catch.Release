@@ -3,6 +3,7 @@ package catchrelease.campaign.fish.fisherman;
 import catchrelease.campaign.fish.data.SectorRegion;
 import catchrelease.campaign.fish.ships.FishingShips;
 import catchrelease.campaign.fish.shop.FishCurrency;
+import catchrelease.helper.CampaignHelper;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
@@ -262,14 +263,16 @@ public class FishermanSpawner implements EveryFrameScript {
                 FishermanConstants.FACTION, FishermanConstants.FLEET_NAME, true);
 
         for (String variant : FishermanConstants.SHIPS) {
-            FleetMemberAPI member = Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant);
-            fleet.getFleetData().addFleetMember(member);
-            member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
+            fleet.getFleetData().addFleetMember(
+                    Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant));
         }
         FishingShips.addBoats(fleet, FishermanConstants.BOATS);
 
         fleet.getFleetData().sort();
         fleet.forceSync();
+        for (FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
+            CampaignHelper.setMaxCR(member);
+        }
         fleet.setTransponderOn(true);
 
         return fleet;

@@ -15,6 +15,7 @@ import catchrelease.campaign.fish.shop.ShopMarks;
 import catchrelease.campaign.fish.shop.ShopPricing;
 import catchrelease.campaign.fish.shop.ShopSchematics;
 import catchrelease.config.SurvivalMode;
+import catchrelease.helper.CampaignHelper;
 import catchrelease.helper.loading.FishSpecLoader;
 import catchrelease.memory.upgrades.UpgradeManager;
 import catchrelease.memory.upgrades.UpgradeStat;
@@ -560,7 +561,7 @@ public abstract class FishReward {
 
             FleetMemberAPI member = createMember(fleet);
             fleet.getFleetData().addFleetMember(member);
-            member.getRepairTracker().setCR(member.getRepairTracker().getMaxCR());
+            CampaignHelper.setMaxCR(member);
             // adding a member reports nothing; a fishing ship's second slot must open now
             FishingShips.reconcile();
 
