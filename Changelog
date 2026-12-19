@@ -9,6 +9,9 @@ None
 
 --------------------------- Changelog -----------------------------
 
+1.1.c - UNRELEASED
+Fixed - Fish map filter button no longer covers the Map layers button (KMU)
+
 1.1.b - CURRENT PUBLIC VERSION
 Fixed - Aquarium tank now shows under colony illustrations (Illustrated Entities)
 

@@ -191,6 +191,29 @@ Sources: planet detail card rendering in `sources-obf/campaign.ui.java`, heading
 rendering in `sources-obf/ui.java`, and `StandardTooltipV2Expandable.addCustom`
 in `sources-obf/ui.impl.java` (0.98a-RC8).
 
+### Map filter row
+
+`FishMapFilterScript.insertButton` adds the Fish toggle to the map screen's filter
+row (Starscape, Fuel range, ..., Constellations). Vanilla lays that row out through a
+private method taking the button, width and height: it anchors each button right of
+the last one it placed and keeps a pointer to it. A button added with `addComponent`
+leaves that pointer on Constellations, so a mod appending through the row later
+(KMU's Map layers, through KMLib's `MapFilterToggle`) lands on top of it.
+
+- Add the Fish toggle through that method (`findRowAppender`, matched by shape:
+  one void method taking the button class and two floats), then re-anchor it to the
+  rightmost button already in the row (`findRowAnchor`), which covers a mod that
+  added its own with `addComponent` first.
+- If the shape matches no method or several, fall back to `addComponent` beside
+  the rightmost button.
+- The number key continues the row's count: `[7]` alone, `[8]` when another mod's
+  button got there first, whatever key that button uses.
+
+Sources: the filter row class holding the `constellations` field in
+`com.fs.starfarer.coreui` (obfuscated; Starsector knowledge skill, 0.98.5a-RC9);
+KMLib `kmlib.starsector.ui.map.controls.VanillaToggleFactory` and `MapFilterToggle`
+(Klark-Morrigan/Starsector-Mod-KMLib at 5ee366a).
+
 ### Fleet map markers
 
 Fleet jobs use `fleet_quest_map_icon` beside the fleet and for the accepted map
