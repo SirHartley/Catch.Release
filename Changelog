@@ -9,14 +9,14 @@ None
 
 --------------------------- Changelog -----------------------------
 
-1.1.c - UNRELEASED
+1.1.c - CURRENT PUBLIC VERSION
 Adjusted - Rare tech from bycatch about 1 in 1,300 -> 1 in 5,000 catches
 Fixed - Fish map button no longer covers the Map layers button (KMU)
 Fixed - Outfitter and route planner rows now show with UI scaling above 100%
 Fixed - Fisherman and captain fleets no longer spawn at low CR (again)
 Fixed - Ships from quest rewards no longer arrive at low CR
 
-1.1.b - CURRENT PUBLIC VERSION
+1.1.b
 Fixed - Aquarium tank now shows under colony illustrations (Illustrated Entities)
 
 1.1.a
