@@ -713,9 +713,29 @@ public class FishMapFilterScript implements EveryFrameScript, FishMapPane.Host,
         // LWJGL's digit keycodes run contiguously KEY_1..KEY_9 then KEY_0
         if (digit != null) fishButton.setShortcut(Keyboard.KEY_1 + (slot - 1), true);
 
-        ((UIPanelAPI) filterRow).addComponent((UIComponentAPI) fishButton)
-                .setSize(BUTTON_WIDTH, BUTTON_HEIGHT)
-                .rightOfMid(findRowAnchor(filterRow, (UIComponentAPI) template), BUTTON_PAD);
+        UIComponentAPI anchor = findRowAnchor(filterRow, (UIComponentAPI) template);
+        ReflectionUtils.ReflectedMethod appender = findRowAppender(filterRow);
+
+        if (appender == null) {
+            ((UIPanelAPI) filterRow).addComponent(fishButton)
+                    .setSize(BUTTON_WIDTH, BUTTON_HEIGHT)
+                    .rightOfMid(anchor, BUTTON_PAD);
+            return;
+        }
+
+        // the row's appender moves its last-button pointer to ours, so a mod appending
+        // through it later (KMU's map layers) lands after us instead of on top
+        appender.invoke(filterRow, fishButton, BUTTON_WIDTH, BUTTON_HEIGHT);
+        fishButton.getPosition().rightOfMid(anchor, BUTTON_PAD);
+    }
+
+    // vanilla's private (button, width, height) layout call, matched by shape since its name is obfuscated
+    protected ReflectionUtils.ReflectedMethod findRowAppender(Object filterRow) {
+        List<ReflectionUtils.ReflectedMethod> matches = ReflectionUtils.getMethodsMatching(
+                filterRow.getClass(), null, void.class, 3,
+                new Class<?>[]{fishButton.getClass(), float.class, float.class});
+
+        return matches.size() == 1 ? matches.get(0) : null;
     }
 
     // another mod may have put its own button after vanilla's last one, so the anchor
