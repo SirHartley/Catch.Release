@@ -58,15 +58,11 @@ public abstract class ListRow extends BaseCustomUIPanelPlugin {
 
         if (y + height < view.getY() || y > view.getY() + view.getHeight()) return;
 
-        ShopUi.startClip(view.getX(), view.getY(), view.getWidth(), view.getHeight());
-
         boolean selected = isSelected();
         boolean hovered = !selected && isMouseOver();
 
         renderBackground(x, y, width, height, selected, hovered, alphaMult);
         renderContent(x, y, width, height, selected, hovered, alphaMult);
-
-        ShopUi.endClip();
     }
 
     protected void renderBackground(float x, float y, float width, float height,
