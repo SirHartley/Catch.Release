@@ -588,10 +588,15 @@ Source: the `CustomPanelAPI` implementation's `createUIElement/addUIElement` in
 - Positions use logical screen units with a bottom-left origin, not normalized
   0-to-1 coordinates. Use the panel's position when drawing; a custom plugin does
   not get an automatic translation to its panel's origin.
-- `glScissor` takes physical pixels. Clip through `ShopUi.startClip` and `endClip`,
-  which scale the rectangle by `getScreenScaleMult()` and `Display.getPixelScaleFactor()`,
-  the factors vanilla's viewport uses. Without the UI scale, a clipped list draws
-  nothing at any UI scaling above 100% while its rows still take clicks.
+- A vanilla scroller clips everything inside it, a custom panel plugin's drawing
+  included: it sets its own UI-scaled scissor around the render of all its children.
+  `ListRow` therefore sets no clip; it only skips rows wholly outside the viewport.
+  Never set a second scissor inside a scroller, it replaces the game's.
+- Hand-made scroll areas outside a scroller (`LootResultPanel`, `AquariumTankPanel`)
+  clip through `ShopUi.startClip` and `endClip`. `glScissor` takes physical pixels,
+  so they scale the rectangle by `getScreenScaleMult()` and
+  `Display.getPixelScaleFactor()`, the factors vanilla's viewport uses. Without the
+  UI scale the clipped area draws nothing at any UI scaling above 100%.
 - A scrollable `createUIElement(width, height, true)` reserves five units of the
   requested width for its scrollbar. The supplied height is the viewport height.
   For a non-scrolling element it is a minimum content height.
@@ -608,8 +613,10 @@ Sources: `PositionAPI`, `CustomPanelAPI` and `TooltipMakerAPI` in
 `sources-api/ui.java`; position recomputation in `sources-obf/ui.java`;
 `createUIElement/addUIElement` in `sources-obf/ui.newui.java`;
 `StandardTooltipV2Expandable.addCustom/addTitle` in `sources-obf/ui.impl.java`;
-viewport scaling in `com.fs.graphics.util` (`glViewport` in the ortho setup) and
-`DuelPanel.render` in the API source, both 0.98.5a.
+the scroller's scissor in the `ScrollPanelAPI` implementation's `renderImpl` and the
+plugin calls in the `CustomPanelAPI` implementation's `renderImpl`; viewport scaling in
+`com.fs.graphics.util` (`glViewport` in the ortho setup) and `DuelPanel.render` in the
+API source, all 0.98.5a.
 
 ## Rendering and input
 
