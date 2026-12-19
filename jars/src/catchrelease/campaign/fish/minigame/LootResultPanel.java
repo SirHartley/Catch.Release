@@ -13,7 +13,6 @@ import com.fs.starfarer.api.util.Misc;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.ui.LazyFont;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.Display;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -149,15 +148,11 @@ public class LootResultPanel {
         lastLayout = layout;
 
         if (rowsTop > rowsBottom) {
-            float scale = Global.getSettings().getScreenScaleMult() * Display.getPixelScaleFactor();
-            GL11.glPushAttrib(GL11.GL_SCISSOR_BIT);
-            GL11.glEnable(GL11.GL_SCISSOR_TEST);
-            GL11.glScissor((int) (layout.lootX * scale), (int) (rowsBottom * scale),
-                    (int) (layout.lootWidth * scale), (int) ((rowsTop - rowsBottom) * scale));
+            ShopUi.startClip(layout.lootX, rowsBottom, layout.lootWidth, rowsTop - rowsBottom);
             try {
                 renderRows(layout, y + scrollOffset, alphaMult);
             } finally {
-                GL11.glPopAttrib();
+                ShopUi.endClip();
             }
             renderScrollbar(layout, alphaMult);
         }
