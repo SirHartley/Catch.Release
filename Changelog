@@ -12,6 +12,7 @@ None
 1.1.c - UNRELEASED
 Adjusted - Rare tech from bycatch is much rarer, about 1 in 10.000 catches (was 1 in 1.300)
 Fixed - Fish map filter button no longer covers the Map layers button (KMU)
+Fixed - Outfitter and route planner lists no longer invisible with UI scaling
 
 1.1.b - CURRENT PUBLIC VERSION
 Fixed - Aquarium tank now shows under colony illustrations (Illustrated Entities)
