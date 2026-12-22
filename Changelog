@@ -9,6 +9,9 @@ None
 
 --------------------------- Changelog -----------------------------
 
+1.1.d - UNRELEASED
+Fixed - Crash when opening the Radial.Menu wheel while aiming the harpoon
+
 1.1.c - CURRENT PUBLIC VERSION
 Adjusted - Rare tech from bycatch about 1 in 1,300 -> 1 in 5,000 catches
 Fixed - Fish map button no longer covers the Map layers button (KMU)

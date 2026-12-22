@@ -46,6 +46,8 @@ public class OnClickSkillshotListener implements SkillshotInputListener, Campaig
         }
 
         for (InputEventAPI input : events) {
+            if (input.isConsumed()) continue;
+
             if (input.getEventType().equals(InputEventType.KEY_DOWN)
                     && input.getEventValue() != Keyboard.KEY_SPACE && input.getEventValue() != Keyboard.KEY_LSHIFT) {
                 reset();
