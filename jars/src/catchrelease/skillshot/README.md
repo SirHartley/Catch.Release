@@ -228,7 +228,8 @@ exactly one live session, clears it when it goes inactive and holds the cross-mo
 `isTargetingBlocked()` and the "Conflicting ability in use!" tooltip line across abilities and mods.
 
 Either path cancels cleanly on an opened dialog, on ctrl (the vanilla slot-reassign modifier), or on
-any stray keypress. Firing at a position the reticule rejects plays `skillshot_denied` instead.
+any stray keypress. Input another listener already consumed is skipped and does not cancel.
+Firing at a position the reticule rejects plays `skillshot_denied` instead.
 
 ## Cross-mod lock
 
