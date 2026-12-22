@@ -31,6 +31,7 @@ import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SpecialItemPlugin;
 import com.fs.starfarer.api.graphics.SpriteAPI;
+import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.ShipRecoverySpecial.PerShipData;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
@@ -261,6 +262,15 @@ public class FishingMinigamePanel implements CustomUIPanelPlugin {
             lootAwards.add(treasure.golden ? TreasureRumour.awardCompass()
                     : TreasureRoller.award(treasure.rarity, minigame.getTackle().shipTackle));
         }
+    }
+
+    public List<PerShipData> getWrecks() {
+        List<PerShipData> wrecks = new ArrayList<>();
+        for (TreasureAward award : lootAwards) {
+            wrecks.addAll(award.wrecks);
+        }
+
+        return wrecks;
     }
 
     protected void end(boolean caught) {

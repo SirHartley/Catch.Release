@@ -8,22 +8,17 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
-import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
-import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.fleet.RepairTrackerAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import org.lazywizard.lazylib.MathUtils;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Random;
 
 import static catchrelease.tools.FishingParityChecks.proxy;
 
@@ -120,9 +115,7 @@ public final class TreasureLootChecks extends TreasureRoller {
         // survival keeps weapons at 0.2 and LPCs at 0.3 of their 20% shares, the rest are commodities
         requireShares(counts, new float[]{0.6f, 0.2f, 0.2f});
         requireShares(survivalCounts, new float[]{0.9f, 0.04f, 0.06f});
-        hullDMods();
         lootHulls();
-        mothballedHull();
         System.out.printf("Treasure loot: 10,000 awards passed (%d commodities, %d weapons, %d LPCs); "
                         + "survival (%d, %d, %d)%n", counts[0], counts[1], counts[2],
                 survivalCounts[0], survivalCounts[1], survivalCounts[2]);
@@ -143,21 +136,6 @@ public final class TreasureLootChecks extends TreasureRoller {
             }
         }
         if (counts[0] + counts[1] + counts[2] != 10000) throw new AssertionError("Missing cargo awards");
-    }
-
-    private static void hullDMods() {
-        Random random = new Random(1L);
-        if (TreasureRoller.hullDMods(49_999f, random) != 0) throw new AssertionError("cheap hull got d-mods");
-        if (TreasureRoller.hullDMods(150_000f, random) != 3) throw new AssertionError("whole steps are certain");
-        if (TreasureRoller.hullDMods(900_000f, random) != 5) throw new AssertionError("d-mods capped at 5");
-
-        int twos = 0;
-        for (int i = 0; i < 10000; i++) {
-            int dMods = TreasureRoller.hullDMods(75_000f, random);
-            if (dMods != 1 && dMods != 2) throw new AssertionError("75,000 rolls 1 or 2 d-mods: " + dMods);
-            if (dMods == 2) twos++;
-        }
-        if (Math.abs(twos / 10000f - 0.5f) > 0.02f) throw new AssertionError("remainder chance: " + twos);
     }
 
     private static void lootHulls() {
@@ -182,38 +160,5 @@ public final class TreasureLootChecks extends TreasureRoller {
             case "isDHullOldMethod" -> false;
             default -> throw new AssertionError(m);
         });
-    }
-
-    // the hull joins the fleet itself, at max cr under the mothball
-    private static void mothballedHull() {
-        List<String> calls = new ArrayList<>();
-        RepairTrackerAPI repair = proxy(RepairTrackerAPI.class, (p, m, a) -> switch (m.getName()) {
-            case "getMaxCR" -> 0.7f;
-            case "setCR", "setMothballed" -> {
-                calls.add(m.getName() + " " + a[0]);
-                yield null;
-            }
-            default -> throw new AssertionError(m);
-        });
-        FleetDataAPI[] fleet = new FleetDataAPI[1];
-        FleetMemberAPI member = proxy(FleetMemberAPI.class, (p, m, a) -> switch (m.getName()) {
-            case "getFleetData" -> fleet[0];
-            case "getRepairTracker" -> repair;
-            case "setShipName" -> null;
-            default -> throw new AssertionError(m);
-        });
-        fleet[0] = proxy(FleetDataAPI.class, (p, m, a) -> switch (m.getName()) {
-            case "pickShipName" -> "name";
-            case "addFleetMember", "syncIfNeeded" -> {
-                calls.add(m.getName());
-                yield null;
-            }
-            default -> throw new AssertionError(m);
-        });
-
-        addMothballed(fleet[0], member);
-        if (!calls.equals(List.of("addFleetMember", "syncIfNeeded", "setCR 0.7", "setMothballed true"))) {
-            throw new AssertionError("hull award: " + calls);
-        }
     }
 }

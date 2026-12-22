@@ -10,8 +10,8 @@ None
 --------------------------- Changelog -----------------------------
 
 1.1.d - UNRELEASED
+Adjusted - Lifting Rig ships are recovered like derelicts, with damage and D-mods
 Fixed - Crash when bycatch contains a ship (Lifting Rig)
-Note - The ship joins your fleet mothballed
 Fixed - Lifting Rig no longer picks stations, station parts or automated ships
 Fixed - Crash when opening the Radial.Menu wheel while aiming the harpoon
 

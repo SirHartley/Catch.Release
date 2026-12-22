@@ -1,5 +1,7 @@
 package catchrelease.campaign.fish.treasure;
 
+import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.ShipRecoverySpecial.PerShipData;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.awt.Color;
@@ -10,6 +12,8 @@ public class TreasureAward {
     public final String label;
     public final Color color;
     public final List<Item> items = new ArrayList<>();
+    // listed in items too, but only handed over by BycatchRecovery
+    public final List<PerShipData> wrecks = new ArrayList<>();
 
     public static class Item {
 
