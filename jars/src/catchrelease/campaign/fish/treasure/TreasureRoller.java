@@ -11,12 +11,10 @@ import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
-import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin.DerelictShipData;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
-import com.fs.starfarer.api.impl.campaign.ids.Items;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageEntity;
@@ -230,7 +228,7 @@ public class TreasureRoller {
                 new WeightedRandomPicker<>();
 
         for (ShipHullSpecAPI spec : Global.getSettings().getAllShipHullSpecs()) {
-            if (!isLootHull(spec)) continue;
+            if (!BycatchHulls.isInPool(spec)) continue;
             if (spec.isCivilianNonCarrier() && MathUtils.getRandomNumberInRange(0f, 1f) < 0.5f) continue;
             if (spec.getHullSize() == null) continue;
             if (spec.getHullSize().ordinal() > maxSize.ordinal()) continue;
@@ -249,17 +247,6 @@ public class TreasureRoller {
         award.wrecks.add(rollWreck(spec.getHullId(), MathUtils.getRandom()));
         award.items.add(new TreasureAward.Item(spec.getHullName() + "-class hull",
                 spec.getSpriteName(), 1));
-    }
-
-    // as vanilla's CustomProductionContract: no stations, modules, automated hulls, story ships or stock d-hulls
-    protected static boolean isLootHull(ShipHullSpecAPI spec) {
-        if (spec.getHullId() == null || "shuttlepod".equals(spec.getHullId())) return false;
-        if (spec.hasTag(Tags.RESTRICTED) || spec.hasTag(Tags.NO_DROP)) return false;
-        if (spec.hasTag(Tags.NO_SELL) || spec.hasTag(Items.TAG_NO_DEALER)) return false;
-        if (spec.getHints().contains(ShipTypeHints.HIDE_IN_CODEX)) return false;
-        if (spec.getHints().contains(ShipTypeHints.UNBOARDABLE)) return false;
-
-        return !spec.isDefaultDHull() && !spec.isDHullOldMethod();
     }
 
     // as vanilla's wrecks: a random stock variant and condition; survival's worse derelicts are in the condition roll

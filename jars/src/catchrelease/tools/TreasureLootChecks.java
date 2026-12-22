@@ -1,5 +1,6 @@
 package catchrelease.tools;
 
+import catchrelease.campaign.fish.treasure.BycatchHulls;
 import catchrelease.campaign.fish.treasure.TreasureAward;
 import catchrelease.campaign.fish.treasure.TreasureRarity;
 import catchrelease.campaign.fish.treasure.TreasureRoller;
@@ -19,6 +20,7 @@ import org.lazywizard.lazylib.MathUtils;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import static catchrelease.tools.FishingParityChecks.proxy;
 
@@ -115,7 +117,7 @@ public final class TreasureLootChecks extends TreasureRoller {
         // survival keeps weapons at 0.2 and LPCs at 0.3 of their 20% shares, the rest are commodities
         requireShares(counts, new float[]{0.6f, 0.2f, 0.2f});
         requireShares(survivalCounts, new float[]{0.9f, 0.04f, 0.06f});
-        lootHulls();
+        bycatchHulls();
         System.out.printf("Treasure loot: 10,000 awards passed (%d commodities, %d weapons, %d LPCs); "
                         + "survival (%d, %d, %d)%n", counts[0], counts[1], counts[2],
                 survivalCounts[0], survivalCounts[1], survivalCounts[2]);
@@ -138,26 +140,35 @@ public final class TreasureLootChecks extends TreasureRoller {
         if (counts[0] + counts[1] + counts[2] != 10000) throw new AssertionError("Missing cargo awards");
     }
 
-    private static void lootHulls() {
-        if (!isLootHull(hull("wolf", null, null))) throw new AssertionError("plain hull skipped");
-        if (isLootHull(hull("shuttlepod", null, null))) throw new AssertionError("shuttle awarded");
-        if (isLootHull(hull("wolf_default_D", null, null))) throw new AssertionError("stock d-hull awarded");
+    private static void bycatchHulls() {
+        Set<String> allowed = Set.of("wolf", "warden", "boss");
+        Set<String> restricted = Set.of("boss");
+        requirePool(true, hull("wolf", "wolf", null, false), allowed, restricted);
+        requirePool(true, hull("wolf_hegemony", "wolf", null, false), allowed, restricted);
+        requirePool(false, hull("wolf_default_D", "wolf", null, true), allowed, restricted);
+        requirePool(false, hull("radiant", "radiant", null, false), allowed, restricted);
+        requirePool(false, hull("boss", "boss", null, false), allowed, restricted);
+        requirePool(false, hull("wolf", "wolf", "restricted", false), allowed, restricted);
+        requirePool(false, hull("wolf", "wolf", "no_drop", false), allowed, restricted);
 
-        for (String tag : List.of("restricted", "no_drop", "no_sell", "no_dealer")) {
-            if (isLootHull(hull("wolf", tag, null))) throw new AssertionError("awarded a hull tagged " + tag);
-        }
-        for (ShipTypeHints hint : List.of(ShipTypeHints.HIDE_IN_CODEX, ShipTypeHints.UNBOARDABLE)) {
-            if (isLootHull(hull("wolf", null, hint))) throw new AssertionError("awarded a hull hinted " + hint);
+        if (!BycatchHulls.hasBlueprintTag(Set.of("codex_unlockable", "rare_bp"))) throw new AssertionError("blueprint tag missed");
+        if (BycatchHulls.hasBlueprintTag(Set.of("codex_unlockable", "no_dealer"))) throw new AssertionError("blueprint tag invented");
+    }
+
+    private static void requirePool(boolean expected, ShipHullSpecAPI hull, Set<String> allowed, Set<String> restricted) {
+        if (BycatchHulls.isInPool(hull, allowed, restricted) != expected) {
+            throw new AssertionError("bycatch pool: " + hull.getHullId());
         }
     }
 
-    private static ShipHullSpecAPI hull(String id, String tag, ShipTypeHints hint) {
+    private static ShipHullSpecAPI hull(String id, String baseId, String tag, boolean defaultDHull) {
         return proxy(ShipHullSpecAPI.class, (p, m, a) -> switch (m.getName()) {
             case "getHullId" -> id;
+            case "getBaseHullId" -> baseId;
             case "hasTag" -> a[0].equals(tag);
-            case "getHints" -> hint == null ? EnumSet.noneOf(ShipTypeHints.class) : EnumSet.of(hint);
-            case "isDefaultDHull" -> id.endsWith("_default_D");
-            case "isDHullOldMethod" -> false;
+            case "getHints" -> EnumSet.noneOf(ShipTypeHints.class);
+            case "isDefaultDHull" -> defaultDHull;
+            case "isRestoreToBase" -> false;
             default -> throw new AssertionError(m);
         });
     }
