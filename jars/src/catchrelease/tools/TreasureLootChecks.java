@@ -8,13 +8,19 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.fleet.RepairTrackerAPI;
 import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import org.lazywizard.lazylib.MathUtils;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
@@ -115,6 +121,8 @@ public final class TreasureLootChecks extends TreasureRoller {
         requireShares(counts, new float[]{0.6f, 0.2f, 0.2f});
         requireShares(survivalCounts, new float[]{0.9f, 0.04f, 0.06f});
         hullDMods();
+        lootHulls();
+        mothballedHull();
         System.out.printf("Treasure loot: 10,000 awards passed (%d commodities, %d weapons, %d LPCs); "
                         + "survival (%d, %d, %d)%n", counts[0], counts[1], counts[2],
                 survivalCounts[0], survivalCounts[1], survivalCounts[2]);
@@ -150,5 +158,62 @@ public final class TreasureLootChecks extends TreasureRoller {
             if (dMods == 2) twos++;
         }
         if (Math.abs(twos / 10000f - 0.5f) > 0.02f) throw new AssertionError("remainder chance: " + twos);
+    }
+
+    private static void lootHulls() {
+        if (!isLootHull(hull("wolf", null, null))) throw new AssertionError("plain hull skipped");
+        if (isLootHull(hull("shuttlepod", null, null))) throw new AssertionError("shuttle awarded");
+        if (isLootHull(hull("wolf_default_D", null, null))) throw new AssertionError("stock d-hull awarded");
+
+        for (String tag : List.of("restricted", "no_drop", "no_sell", "no_dealer")) {
+            if (isLootHull(hull("wolf", tag, null))) throw new AssertionError("awarded a hull tagged " + tag);
+        }
+        for (ShipTypeHints hint : List.of(ShipTypeHints.HIDE_IN_CODEX, ShipTypeHints.UNBOARDABLE)) {
+            if (isLootHull(hull("wolf", null, hint))) throw new AssertionError("awarded a hull hinted " + hint);
+        }
+    }
+
+    private static ShipHullSpecAPI hull(String id, String tag, ShipTypeHints hint) {
+        return proxy(ShipHullSpecAPI.class, (p, m, a) -> switch (m.getName()) {
+            case "getHullId" -> id;
+            case "hasTag" -> a[0].equals(tag);
+            case "getHints" -> hint == null ? EnumSet.noneOf(ShipTypeHints.class) : EnumSet.of(hint);
+            case "isDefaultDHull" -> id.endsWith("_default_D");
+            case "isDHullOldMethod" -> false;
+            default -> throw new AssertionError(m);
+        });
+    }
+
+    // the hull joins the fleet itself, at max cr under the mothball
+    private static void mothballedHull() {
+        List<String> calls = new ArrayList<>();
+        RepairTrackerAPI repair = proxy(RepairTrackerAPI.class, (p, m, a) -> switch (m.getName()) {
+            case "getMaxCR" -> 0.7f;
+            case "setCR", "setMothballed" -> {
+                calls.add(m.getName() + " " + a[0]);
+                yield null;
+            }
+            default -> throw new AssertionError(m);
+        });
+        FleetDataAPI[] fleet = new FleetDataAPI[1];
+        FleetMemberAPI member = proxy(FleetMemberAPI.class, (p, m, a) -> switch (m.getName()) {
+            case "getFleetData" -> fleet[0];
+            case "getRepairTracker" -> repair;
+            case "setShipName" -> null;
+            default -> throw new AssertionError(m);
+        });
+        fleet[0] = proxy(FleetDataAPI.class, (p, m, a) -> switch (m.getName()) {
+            case "pickShipName" -> "name";
+            case "addFleetMember", "syncIfNeeded" -> {
+                calls.add(m.getName());
+                yield null;
+            }
+            default -> throw new AssertionError(m);
+        });
+
+        addMothballed(fleet[0], member);
+        if (!calls.equals(List.of("addFleetMember", "syncIfNeeded", "setCR 0.7", "setMothballed true"))) {
+            throw new AssertionError("hull award: " + calls);
+        }
     }
 }

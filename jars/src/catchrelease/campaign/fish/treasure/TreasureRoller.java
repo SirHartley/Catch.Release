@@ -4,19 +4,23 @@ import catchrelease.campaign.fish.constants.FishConstants;
 import catchrelease.campaign.fish.jobs.FishReward;
 import catchrelease.campaign.fish.jobs.FishRewardRoller;
 import catchrelease.config.SurvivalMode;
+import catchrelease.helper.CampaignHelper;
 import catchrelease.helper.loading.FishSpecLoader;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.CargoStackAPI;
+import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.DModManager;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
+import com.fs.starfarer.api.impl.campaign.ids.Items;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec.DropData;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.SalvageEntity;
@@ -229,8 +233,7 @@ public class TreasureRoller {
                 new WeightedRandomPicker<>();
 
         for (ShipHullSpecAPI spec : Global.getSettings().getAllShipHullSpecs()) {
-            if (spec.getHullId() == null) continue;
-            if (spec.hasTag("restricted") || spec.hasTag("no_drop")) continue;
+            if (!isLootHull(spec)) continue;
             if (spec.isCivilianNonCarrier() && MathUtils.getRandomNumberInRange(0f, 1f) < 0.5f) continue;
             if (spec.getHullSize() == null) continue;
             if (spec.getHullSize().ordinal() > maxSize.ordinal()) continue;
@@ -248,11 +251,30 @@ public class TreasureRoller {
         ShipHullSpecAPI spec = picker.pick();
         int dMods = survival ? hullDMods(spec.getBaseValue(), MathUtils.getRandom()) : 0;
 
-        Global.getSector().getPlayerFleet().getCargo().getMothballedShips()
-                .addFleetMember(createHull(spec, dMods));
+        addMothballed(Global.getSector().getPlayerFleet().getFleetData(), createHull(spec, dMods));
 
         award.items.add(new TreasureAward.Item(spec.getHullName() + "-class hull",
                 spec.getSpriteName(), 1));
+    }
+
+    // as vanilla's CustomProductionContract: no stations, modules, automated hulls, story ships or stock d-hulls
+    protected static boolean isLootHull(ShipHullSpecAPI spec) {
+        if (spec.getHullId() == null || "shuttlepod".equals(spec.getHullId())) return false;
+        if (spec.hasTag(Tags.RESTRICTED) || spec.hasTag(Tags.NO_DROP)) return false;
+        if (spec.hasTag(Tags.NO_SELL) || spec.hasTag(Items.TAG_NO_DEALER)) return false;
+        if (spec.getHints().contains(ShipTypeHints.HIDE_IN_CODEX)) return false;
+        if (spec.getHints().contains(ShipTypeHints.UNBOARDABLE)) return false;
+
+        return !spec.isDefaultDHull() && !spec.isDHullOldMethod();
+    }
+
+    // a fleet's cargo has no mothballed ship list, only markets and stations get one
+    protected static void addMothballed(FleetDataAPI data, FleetMemberAPI member) {
+        member.setShipName(data.pickShipName(member, null));
+        data.addFleetMember(member);
+        // mothballing keeps the cr from before it, so the max goes on first
+        CampaignHelper.setMaxCR(member);
+        member.getRepairTracker().setMothballed(true);
     }
 
     // cheaper hulls come clean; the cap stops a capital from rolling more than combat would add
