@@ -109,10 +109,6 @@ public class FishConstants {
     public static final float TREASURE_RARE_TECH_CHANCE = 0.26f;
     public static final float TREASURE_COMMODITY_VALUE = 2500f;
     public static final float TREASURE_RANGE_DATA_CHANCE = 0.25f;
-    // survival: a Lifting Rig hull rolls one d-mod per this much base value, the remainder as a chance
-    public static final float TREASURE_HULL_DMOD_VALUE = 50_000f;
-    // vanilla's maxDModsAddedByCombat
-    public static final int TREASURE_HULL_MAX_DMODS = 5;
     // survival: d-mods on a fishing ship the chain hands over, inclusive range
     public static final int CHAIN_SHIP_MIN_DMODS = 3;
     public static final int CHAIN_SHIP_MAX_DMODS = 5;

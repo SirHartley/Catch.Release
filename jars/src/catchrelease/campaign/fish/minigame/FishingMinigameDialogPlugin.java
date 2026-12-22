@@ -17,6 +17,7 @@ import catchrelease.campaign.fish.legendary.LegendaryChases;
 import catchrelease.campaign.fish.tackle.Tackle;
 import catchrelease.campaign.fish.tackle.TackleEffects;
 import catchrelease.campaign.fish.tackle.TackleManager;
+import catchrelease.campaign.fish.treasure.BycatchRecovery;
 import catchrelease.campaign.fish.tutorial.FishingIntro;
 import catchrelease.campaign.ponds.terrain.MaskedFishingPondTerrainPlugin;
 import catchrelease.helper.loading.FishSpecLoader;
@@ -31,6 +32,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
 import com.fs.starfarer.api.impl.MusicPlayerPluginImpl;
+import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.ShipRecoverySpecial.PerShipData;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
@@ -451,9 +453,12 @@ public class FishingMinigameDialogPlugin implements InteractionDialogPlugin {
 
         // panel closes before the dialog, unless panel-close is what triggered this
         if (!dismissed && delegate != null) delegate.dismissPanel();
-        if (dialog != null) dialog.dismiss();
+        List<PerShipData> wrecks = caught && dialog != null && delegate != null
+                ? delegate.panel.getWrecks() : List.of();
+        if (dialog != null && wrecks.isEmpty()) dialog.dismiss();
         if (callback != null) callback.onCatchResolved(caught ? specimen : null);
         catchrelease.campaign.fish.legendary.EpicHunt.reportResolved(catchTarget, caught ? specimen : null);
+        if (!wrecks.isEmpty()) BycatchRecovery.start(dialog, wrecks);
     }
 
     @Override
