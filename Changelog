@@ -13,6 +13,7 @@ None
 Adjusted - Lifting Rig ships are recovered like derelicts, with damage and D-mods
 Adjusted - Lifting Rig ships are now those the Engineering Hub accepts (IndEvo)
 Note - Works without IndEvo
+Fixed - Crash when opening cargo with a crate of fish (Fast Rendering before 1.0.8)
 Fixed - Crash when bycatch contains a ship (Lifting Rig)
 Fixed - Crash when opening the Radial.Menu wheel while aiming the harpoon
 

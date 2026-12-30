@@ -37,6 +37,8 @@ public class FishBundleItemPlugin extends BaseSpecialItemPlugin {
     // The label shrinks 80px art about 4x; a negative bias samples a sharper mip level. Below -1 it aliases.
     public static final float BOX_ICON_LOD_BIAS = -0.5f;
 
+    private static boolean lodBiasSupported = true;
+
     public List<FishCatch> getContents() {
         SpecialItemData data = stack == null ? null : stack.getSpecialDataIfSpecial();
 
@@ -104,14 +106,7 @@ public class FishBundleItemPlugin extends BaseSpecialItemPlugin {
         if (contents.isEmpty()) return;
 
         FishSpec spec = contents.get(0).getSpec();
-        // Texture-environment bias needs no texture binding; restore it before anything else draws.
-        float bias = GL11.glGetTexEnvf(GL14.GL_TEXTURE_FILTER_CONTROL, GL14.GL_TEXTURE_LOD_BIAS);
-        GL11.glTexEnvf(GL14.GL_TEXTURE_FILTER_CONTROL, GL14.GL_TEXTURE_LOD_BIAS, bias + BOX_ICON_LOD_BIAS);
-        try {
-            renderBoxIcon(x, y, w, h, alphaMult, glowMult, spec);
-        } finally {
-            GL11.glTexEnvf(GL14.GL_TEXTURE_FILTER_CONTROL, GL14.GL_TEXTURE_LOD_BIAS, bias);
-        }
+        renderBiasedBoxIcon(x, y, w, h, alphaMult, glowMult, spec);
 
         FishGrade best = FishGrade.TERRIBLE;
         for (FishCatch entry : contents) {
@@ -124,6 +119,29 @@ public class FishBundleItemPlugin extends BaseSpecialItemPlugin {
             if (ShopMarks.isWanted(entry)) {
                 ShopMarks.drawItemStar(x, y, w, alphaMult);
                 break;
+            }
+        }
+    }
+
+    protected void renderBiasedBoxIcon(float x, float y, float w, float h, float alphaMult,
+                                       float glowMult, FishSpec spec) {
+        float bias = 0f;
+        if (lodBiasSupported) {
+            // texture-environment bias needs no texture binding
+            try {
+                bias = GL11.glGetTexEnvf(GL14.GL_TEXTURE_FILTER_CONTROL, GL14.GL_TEXTURE_LOD_BIAS);
+                GL11.glTexEnvf(GL14.GL_TEXTURE_FILTER_CONTROL, GL14.GL_TEXTURE_LOD_BIAS, bias + BOX_ICON_LOD_BIAS);
+            } catch (UnsupportedOperationException e) {
+                // fast rendering before 1.0.8 throws on both calls
+                lodBiasSupported = false;
+            }
+        }
+
+        try {
+            renderBoxIcon(x, y, w, h, alphaMult, glowMult, spec);
+        } finally {
+            if (lodBiasSupported) {
+                GL11.glTexEnvf(GL14.GL_TEXTURE_FILTER_CONTROL, GL14.GL_TEXTURE_LOD_BIAS, bias);
             }
         }
     }
